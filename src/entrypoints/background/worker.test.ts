@@ -14,9 +14,10 @@ const FAST = { iterations: 1000 };
 
 let clock = START;
 let worker: Worker;
+let openWelcome = vi.fn(() => Promise.resolve());
 
 async function launch() {
-  worker = startWorker({ now: () => clock, hashOptions: FAST });
+  worker = startWorker({ now: () => clock, hashOptions: FAST, openWelcome });
   await worker.ready;
 }
 
@@ -27,6 +28,7 @@ async function setPin(pin: string) {
 beforeEach(async () => {
   fakeBrowser.reset();
   clock = START;
+  openWelcome = vi.fn(() => Promise.resolve());
   await launch();
 });
 
@@ -616,5 +618,47 @@ describe("resetting", () => {
       ok: false,
       reason: "guest-on",
     });
+  });
+});
+
+describe("the welcome page", () => {
+  type InstalledDetails = Parameters<
+    Parameters<typeof fakeBrowser.runtime.onInstalled.addListener>[0]
+  >[0];
+
+  async function installed(details: Partial<InstalledDetails>) {
+    await fakeBrowser.runtime.onInstalled.trigger(details);
+    // The change runs on the worker's queue.
+    await messages.send("marks/clear", {});
+  }
+
+  it("opens once, after the first install", async () => {
+    await installed({ reason: "install" });
+    expect(openWelcome).toHaveBeenCalledOnce();
+    expect((await readState(clock)).prefs.onboarded).toBe(true);
+
+    await installed({ reason: "install" });
+    expect(openWelcome).toHaveBeenCalledOnce();
+  });
+
+  it("never opens on updates", async () => {
+    await installed({ reason: "update", previousVersion: "0.1.0" });
+    await installed({ reason: "chrome_update" as InstalledDetails["reason"] });
+    expect(openWelcome).not.toHaveBeenCalled();
+  });
+
+  it("doesn't get in the way if it can't open", async () => {
+    openWelcome.mockRejectedValueOnce(new Error("no tabs"));
+    await installed({ reason: "install" });
+    expect(await messages.send("guest/turn-on", {})).toEqual({ ok: true });
+  });
+
+  it("stops listening when the worker stops", async () => {
+    worker.stop();
+    await fakeBrowser.runtime.onInstalled.trigger({
+      reason: "install",
+    });
+    expect(openWelcome).not.toHaveBeenCalled();
+    await launch();
   });
 });

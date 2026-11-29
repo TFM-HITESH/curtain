@@ -10,7 +10,11 @@ afterEach(() => {
 
 const allHealthy = { chatgpt: true, claude: true, gemini: true };
 const noMarks = { chatgpt: 0, claude: 0, gemini: 0 };
-const INFO = { version: "1.2.0", extensionId: "abc" };
+const INFO = {
+  version: "1.2.0",
+  extensionId: "abc",
+  welcomeUrl: "chrome-extension://abc/welcome.html",
+};
 
 function render(
   model: HomeModel,
@@ -216,6 +220,11 @@ describe("home extras while Guest mode is off", () => {
     button("Settings")?.click();
     expect(openSettings).toHaveBeenCalledOnce();
     expect(document.querySelector("[role=menu]")).not.toBeNull();
+    expect(
+      [...document.querySelectorAll("[role=menuitem]")]
+        .find((item) => item.textContent === "Welcome tour")
+        ?.getAttribute("href"),
+    ).toBe("chrome-extension://abc/welcome.html");
     const links = [...document.querySelectorAll("footer a")].map((a) => [
       a.textContent,
       a.getAttribute("href"),

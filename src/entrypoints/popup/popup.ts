@@ -12,6 +12,7 @@ import {
   extensionInfo,
   readState,
   uninstallSelf,
+  welcomePageUrl,
   type ActionResult,
   type StateChanges,
   type UpdateCheck,
@@ -207,6 +208,7 @@ export async function startPopup({
         },
         version,
         extensionId,
+        welcomeUrl: welcomePageUrl(),
         ...(formatTime ? { formatTime } : {}),
       }),
     );

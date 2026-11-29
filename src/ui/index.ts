@@ -17,6 +17,7 @@ export {
   PIN_TEXT,
   POPUP_TEXT,
   SITE_NAMES,
+  WELCOME_TEXT,
   TOOLBAR_TEXT,
 } from "./strings";
 export type { CoverText, IndicatorText, PinText, PopupText } from "./strings";
@@ -59,3 +60,5 @@ export { renderMarked } from "./popup/marked";
 export type { MarkedActions } from "./popup/marked";
 export { renderSettings } from "./popup/settings";
 export type { SettingsActions, SettingsModel } from "./popup/settings";
+export { renderWelcome } from "./welcome/welcome";
+export type { WelcomeOptions, WelcomeStep } from "./welcome/welcome";

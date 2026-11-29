@@ -18,3 +18,55 @@ export function extensionInfo(): {
     version: browser.runtime.getManifest().version,
   };
 }
+
+/** The welcome page's address, for links that reopen it. */
+export function welcomePageUrl(): string {
+  return browser.runtime.getURL("/welcome.html");
+}
+
+/** Opens the welcome page in a new tab. Needs no permission. */
+export async function openWelcomePage(): Promise<void> {
+  await browser.tabs.create({ url: welcomePageUrl() });
+}
+
+/** Closes the tab this page is in. Needs no permission. */
+export async function closeThisTab(): Promise<void> {
+  const tab = await browser.tabs.getCurrent();
+  if (tab?.id !== undefined) await browser.tabs.remove(tab.id);
+}
+
+/**
+ * The keys set for a keyboard command, like "Alt+Shift+G", or `null` if the
+ * command doesn't exist or has no keys.
+ */
+export async function commandShortcut(name: string): Promise<string | null> {
+  const commands = await browser.commands.getAll();
+  const shortcut = commands.find((command) => command.name === name)?.shortcut;
+  // An unset shortcut is an empty string.
+  return shortcut === undefined || shortcut === "" ? null : shortcut;
+}
+
+export type InstallReason = "install" | "update" | "other";
+
+/**
+ * Calls `listener` when Curtain is installed or updated. Register it as
+ * soon as the worker starts, or the event is missed.
+ */
+export function onInstalled(
+  listener: (reason: InstallReason, previousVersion?: string) => void,
+): () => void {
+  const handler = (details: {
+    reason: string;
+    previousVersion?: string | undefined;
+  }) => {
+    const reason =
+      details.reason === "install" || details.reason === "update"
+        ? details.reason
+        : "other";
+    listener(reason, details.previousVersion);
+  };
+  browser.runtime.onInstalled.addListener(handler);
+  return () => {
+    browser.runtime.onInstalled.removeListener(handler);
+  };
+}

@@ -96,6 +96,7 @@ test("the ⋯ menu works from the keyboard", async ({ context }) => {
   await expect(menu.getByRole("menuitem")).toHaveText([
     "What's new",
     "Help and FAQ",
+    "Welcome tour",
     "Report a problem",
     "Suggest a feature",
     "Source code(opens in a new tab)",
