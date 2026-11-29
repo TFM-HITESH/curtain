@@ -706,3 +706,35 @@ describe("reporting a problem", () => {
     expect(document.querySelectorAll("input:checked")).toHaveLength(0);
   });
 });
+
+describe("focus between screens", () => {
+  it("moves to a new screen's title and back to what opened it", async () => {
+    await startPopup({ activeUrl: () => url("https://claude.ai/") });
+    // The first draw leaves focus alone.
+    expect(document.activeElement).toBe(document.body);
+
+    const settingsButton = button("Settings");
+    settingsButton?.focus();
+    settingsButton?.click();
+    expect(document.activeElement?.textContent).toBe("Settings");
+    expect(document.activeElement?.tagName).toBe("H1");
+
+    button("Back")?.click();
+    expect(document.activeElement).toBe(button("Settings"));
+
+    const row = button("None on Claude");
+    row?.focus();
+    row?.click();
+    expect(document.activeElement?.tagName).toBe("H1");
+    button("Back")?.click();
+    expect(document.activeElement).toBe(button("None on Claude"));
+  });
+
+  it("falls back to the title when the control that had focus is gone", async () => {
+    await startPopup({ activeUrl: () => url("https://claude.ai/") });
+    document.querySelector<HTMLButtonElement>("[role=switch]")?.focus();
+    await writeState({ guest: createGuestState(Date.now()) });
+    expect(mode()).toBe("on");
+    expect(document.activeElement?.textContent).toBe("Curtain");
+  });
+});

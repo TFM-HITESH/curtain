@@ -89,7 +89,7 @@ export function header(
     "header",
     { "data-head": true },
     h("span", { "data-glyph": true }, icon(ICONS.glyph, 20)),
-    h("span", { "data-brand": true }, text.brand),
+    h("h1", { "data-brand": true, tabindex: -1 }, text.brand),
     onSettings &&
       h(
         "button",
@@ -105,19 +105,36 @@ export function header(
   );
 }
 
-/** An ⓘ button that explains something on hover or focus. */
+/**
+ * An ⓘ button that explains something on hover or focus. Escape hides the
+ * explanation until the pointer or focus moves away.
+ */
 export function infoTip(id: string, label: string, tip: string): HTMLElement {
-  return h(
+  const button: HTMLElement = h(
     "button",
     {
       type: "button",
       "data-info": true,
       "aria-label": label,
       "aria-describedby": id,
+      onKeydown: (event) => {
+        if (event.key !== "Escape" || button.hasAttribute("data-dismissed"))
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        button.setAttribute("data-dismissed", "");
+      },
+      onBlur: () => {
+        button.removeAttribute("data-dismissed");
+      },
+      onMouseleave: () => {
+        button.removeAttribute("data-dismissed");
+      },
     },
     icon(ICONS.info, 14),
     h("span", { id, role: "tooltip", "data-tip": true }, tip),
   );
+  return button;
 }
 
 /** The header of a screen below home, with a way back. */
@@ -139,7 +156,7 @@ export function subHeader(
       },
       icon(ICONS.back, 18),
     ),
-    h("h1", { "data-brand": true }, title),
+    h("h1", { "data-brand": true, tabindex: -1 }, title),
   );
 }
 

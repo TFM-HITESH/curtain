@@ -510,6 +510,7 @@ export function renderWelcome(options: WelcomeOptions): HTMLElement {
   const progress = h("div", {
     "data-progress": true,
     role: "progressbar",
+    "aria-label": text.progress,
     "aria-valuemin": 1,
     "aria-valuemax": 3,
   });

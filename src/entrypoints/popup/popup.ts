@@ -174,23 +174,36 @@ export async function startPopup({
   const text = POPUP_TEXT;
   const { id: extensionId, version } = info();
 
+  /** Where focus was on home, to return there from the screen it opened. */
+  let homeFocus = -1;
+
   /**
-   * Shows a screen. When the same screen is drawn again after a change, the
-   * control that had focus gets it back, so keyboard use isn't interrupted.
+   * Shows a screen. Drawn again after a change, the control that had focus
+   * gets it back. A new screen moves focus to its title, so it's announced,
+   * and coming back home returns focus to what opened the screen.
    */
   function show(next: Screen, element: HTMLElement) {
     const controls = () => [
       ...doc.body.querySelectorAll<HTMLElement>("button, a, input"),
     ];
-    const focused =
-      next === screen && doc.activeElement instanceof HTMLElement
+    const active =
+      doc.activeElement instanceof HTMLElement
         ? controls().indexOf(doc.activeElement)
         : -1;
+    const same = next === screen;
+    if (screen === "home" && !same) homeFocus = active;
     pin?.destroy();
     pin = null;
     screen = next;
     doc.body.replaceChildren(element);
-    if (focused >= 0) controls()[focused]?.focus();
+
+    const restore = same ? active : next === "home" ? homeFocus : -1;
+    // The first draw, with nothing focused yet, leaves focus to the browser.
+    const firstDraw = same && active < 0;
+    const target =
+      controls()[restore] ??
+      (firstDraw ? undefined : doc.body.querySelector<HTMLElement>("h1"));
+    target?.focus();
   }
 
   function home() {
