@@ -678,4 +678,85 @@ describe("startContent", () => {
       expect(reports.filter((r) => r.missing.length > 0)).toHaveLength(1);
     });
   });
+
+  describe("Guest mode pill", () => {
+    const withPill = defineSite({
+      ...site,
+      indicator: { anchor: "header [data-testid=incognito]" },
+    });
+
+    function pill() {
+      return document.querySelector<HTMLElement>(
+        "[data-curtain-indicator-pill]",
+      );
+    }
+
+    beforeEach(() => {
+      document.body.innerHTML =
+        "<header><button data-testid=incognito></button></header>";
+    });
+
+    it("shows only while Guest mode is on", async () => {
+      content = startContent({ hostname: "claude.ai", registry: [withPill] });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      expect(pill()).toBeNull();
+
+      await writeState({ guest: createGuestState(Date.now()) });
+      await vi.waitFor(() => {
+        expect(pill()).not.toBeNull();
+      });
+      expect(pill()?.closest("header")).not.toBeNull();
+
+      await writeState({ guest: null });
+      await vi.waitFor(() => {
+        expect(pill()).toBeNull();
+      });
+    });
+
+    it("isn't shown before Guest mode's state is known", () => {
+      content = startContent({ hostname: "claude.ai", registry: [withPill] });
+      expect(pill()).toBeNull();
+    });
+
+    it("exits Guest mode from its details", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      const turnOff = vi.fn(() => ({ ok: true as const }));
+      messages.handle({ "guest/turn-off": turnOff });
+      content = startContent({ hostname: "claude.ai", registry: [withPill] });
+      await vi.waitFor(() => {
+        expect(pill()).not.toBeNull();
+      });
+      pill()?.click();
+      document
+        .querySelector<HTMLElement>("[data-curtain-indicator-details] button")
+        ?.click();
+      await vi.waitFor(() => {
+        expect(turnOff).toHaveBeenCalledOnce();
+      });
+    });
+
+    it("uses the corner chip on a site without an anchor", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({ hostname: "claude.ai", registry });
+      await vi.waitFor(() => {
+        expect(pill()).not.toBeNull();
+      });
+      expect(
+        document.querySelector("[data-curtain-indicator-fallback]"),
+      ).not.toBeNull();
+    });
+
+    it("is removed when the content script stops", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({ hostname: "claude.ai", registry: [withPill] });
+      await vi.waitFor(() => {
+        expect(pill()).not.toBeNull();
+      });
+      content?.stop();
+      content = undefined;
+      expect(pill()).toBeNull();
+    });
+  });
 });

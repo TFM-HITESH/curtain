@@ -34,10 +34,13 @@ import {
 import { siteForHost, sites } from "@/sites";
 import {
   COVER_TEXT,
+  INDICATOR_TEXT,
   MENU_TEXT,
   createCover,
+  createIndicator,
   guestIcon,
   type Cover,
+  type IndicatorOptions,
 } from "@/ui";
 
 /**
@@ -47,7 +50,8 @@ import {
  * in place if storage never answers. Once Guest mode is known to be on, the
  * list watcher reveals what belongs to the session, and chats created in this
  * tab are reported so they join the session everywhere. A past chat's title
- * never shows in the tab bar, and the site's own menus offer Guest mode.
+ * never shows in the tab bar, the site's own menus offer Guest mode, and a
+ * quiet pill shows while it's on.
  *
  * Every feature runs through a guard. If one fails, it stops on its own, and
  * if Curtain can no longer follow Guest mode, the page goes back to hiding.
@@ -62,6 +66,7 @@ const NAVIGATION = "navigation";
 const HEALTH = "health-check";
 const TITLE = "title";
 const COVER = "cover";
+const INDICATOR = "indicator";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -72,6 +77,7 @@ export interface ContentOptions {
   readonly watcher?: ListWatcherOptions;
   readonly navigation?: WatchNavigationOptions;
   readonly health?: HealthCheckOptions;
+  readonly indicator?: Pick<IndicatorOptions, "fallbackDelayMs">;
   readonly now?: () => number;
   readonly navigate?: (href: string) => void;
 }
@@ -89,6 +95,7 @@ export function startContent({
   watcher: watcherOptions = {},
   navigation: navigationOptions = {},
   health: healthOptions = {},
+  indicator: indicatorOptions = {},
   now = Date.now,
   navigate = (href) => {
     location.assign(href);
@@ -172,6 +179,7 @@ export function startContent({
   const cover: Cover | null = site.cover
     ? createCover({
         spec: site.cover,
+        theme: site.theme,
         text: COVER_TEXT,
         doc,
         onNewChat: () => {
@@ -180,6 +188,15 @@ export function startContent({
         onExit: exitGuestMode,
       })
     : null;
+
+  const indicator = createIndicator({
+    spec: site.indicator,
+    theme: site.theme,
+    text: INDICATOR_TEXT,
+    doc,
+    onExit: exitGuestMode,
+    ...indicatorOptions,
+  });
 
   /**
    * While the page shows past content, the tab title is neutral and the chat
@@ -203,6 +220,10 @@ export function startContent({
     guard.run(RENDER, renderNow);
     updatePage();
     menus.refresh();
+    guard.run(INDICATOR, () => {
+      if (guest) indicator.show();
+      else indicator.hide();
+    });
   }
 
   function renderNow() {
@@ -277,6 +298,7 @@ export function startContent({
       cancelHealthCheck();
       title.show();
       cover?.hide();
+      indicator.hide();
       menus.stop();
       stopNavigation();
       stopListening();
