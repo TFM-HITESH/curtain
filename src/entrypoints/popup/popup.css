@@ -35,8 +35,13 @@ ul {
 
 [data-brand] {
   flex: 1;
+  margin: 0;
   font-size: 15px;
   font-weight: 600;
+}
+
+[data-brand]:focus {
+  outline: none;
 }
 
 [data-icon-button] {
@@ -550,6 +555,10 @@ ul {
 [data-info]:hover [data-tip],
 [data-info]:focus-visible [data-tip] {
   opacity: 1;
+}
+
+[data-info][data-dismissed] [data-tip] {
+  opacity: 0;
 }
 
 /* Shown in guest mode */

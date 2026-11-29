@@ -66,7 +66,11 @@ test("cancelling keeps Guest mode on and gives focus back", async ({
   for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
   await expect(frame(page)).toBeFocused();
 
-  await page.keyboard.press("Escape");
+  // Escape removes the frame as the key goes down, so the key-up lands on
+  // the page; pressing it as one action would wait on the gone frame.
+  await page.keyboard.down("Escape");
+  await expect(frame(page)).toHaveCount(0);
+  await page.keyboard.up("Escape");
   await expect(frame(page)).toHaveCount(0);
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
   await expect(pill).toBeFocused();

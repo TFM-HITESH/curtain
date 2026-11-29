@@ -169,6 +169,7 @@ export type PopupText = Readonly<Record<keyof typeof POPUP_TEXT, string>>;
 export const WELCOME_TEXT = {
   brand: "Curtain",
   step: "Step {n} of 3",
+  progress: "Welcome steps",
   introEyebrow: "Welcome to Curtain",
   introTitle: "Guest mode for your AI chats",
   introLead:
