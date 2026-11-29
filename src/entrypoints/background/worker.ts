@@ -16,6 +16,7 @@ import {
   setMark,
   startSession,
   verifyPin,
+  type ColorScheme,
   type HashOptions,
   type SessionKind,
   type SiteId,
@@ -59,6 +60,10 @@ function invalid(): never {
 
 function siteOf(value: unknown): SiteId {
   return isSiteId(value) ? value : invalid();
+}
+
+function colorSchemeOf(value: unknown): ColorScheme {
+  return value === "light" || value === "dark" ? value : invalid();
 }
 
 function idOf(value: unknown): string {
@@ -221,6 +226,16 @@ export function startWorker({
           pin: await hashPin(pin, hashOptions),
           lockout: NO_LOCKOUT,
         });
+        return OK;
+      }),
+
+    "appearance/color-scheme": ({ colorScheme }) =>
+      change(async ({ prefs }) => {
+        const scheme = colorSchemeOf(colorScheme);
+        // Every page load reports it, so only real changes are written.
+        if (prefs.colorScheme !== scheme) {
+          await writeState({ prefs: { ...prefs, colorScheme: scheme } });
+        }
         return OK;
       }),
 

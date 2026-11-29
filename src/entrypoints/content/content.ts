@@ -69,6 +69,7 @@ const TITLE = "title";
 const COVER = "cover";
 const INDICATOR = "indicator";
 const SITE_DATA = "site-data";
+const COLOR_SCHEME = "color-scheme";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -303,6 +304,23 @@ export function startContent({
 
   menus.start();
 
+  // The toolbar icon follows the browser's colour scheme, which only pages can see.
+  const darkScheme = doc.defaultView?.matchMedia(
+    "(prefers-color-scheme: dark)",
+  );
+  const reportColorScheme = guard.wrap(COLOR_SCHEME, () => {
+    if (!darkScheme) return;
+    messages
+      .send("appearance/color-scheme", {
+        colorScheme: darkScheme.matches ? "dark" : "light",
+      })
+      .catch(() => {
+        // The icon is only a hint; a lost report changes nothing else.
+      });
+  });
+  reportColorScheme();
+  darkScheme?.addEventListener("change", reportColorScheme);
+
   const cancelHealthCheck = checkHealthLater(
     site,
     guard.wrap(HEALTH, (found: string[]) => {
@@ -317,6 +335,7 @@ export function startContent({
     guard,
     stop: () => {
       cancelHealthCheck();
+      darkScheme?.removeEventListener("change", reportColorScheme);
       siteTimes.stop();
       title.show();
       cover?.hide();

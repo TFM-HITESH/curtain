@@ -121,7 +121,10 @@ export function normalizeLockout(value: unknown): Lockout {
 
 export function normalizePrefs(value: unknown): Prefs {
   const raw = isRecord(value) ? value : {};
-  return { onboarded: raw["onboarded"] === true };
+  return {
+    onboarded: raw["onboarded"] === true,
+    colorScheme: raw["colorScheme"] === "dark" ? "dark" : "light",
+  };
 }
 
 export function normalizeHealth(value: unknown): Health {

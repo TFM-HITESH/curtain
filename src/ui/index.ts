@@ -8,5 +8,5 @@ export type {
 } from "./indicator/indicator";
 export { INDICATOR_ATTRIBUTE } from "./indicator/indicator-css";
 export { guestIcon } from "./icons";
-export { COVER_TEXT, INDICATOR_TEXT, MENU_TEXT } from "./strings";
+export { COVER_TEXT, INDICATOR_TEXT, MENU_TEXT, TOOLBAR_TEXT } from "./strings";
 export type { CoverText, IndicatorText } from "./strings";
