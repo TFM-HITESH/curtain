@@ -1,6 +1,6 @@
-import { chooseFromMenu, expect, open, test } from "./fixtures.ts";
+import { chooseFromMenu, expect, extensionIn, open, test } from "./fixtures.ts";
 
-/** The two extension APIs read here, inside the extension's worker. */
+/** The two extension APIs read here, inside the extension's background. */
 declare const chrome: {
   action: { getTitle(details: object): Promise<string> };
   storage: { local: { get(key: string): Promise<Record<string, unknown>> } };
@@ -10,12 +10,10 @@ test("the toolbar icon follows Guest mode and the colour scheme", async ({
   page,
   context,
 }) => {
-  const worker =
-    context.serviceWorkers()[0] ??
-    (await context.waitForEvent("serviceworker"));
-  const title = () => worker.evaluate(() => chrome.action.getTitle({}));
+  const extension = extensionIn(context);
+  const title = () => extension.evaluate(() => chrome.action.getTitle({}));
   const colorScheme = () =>
-    worker.evaluate(async () => {
+    extension.evaluate(async () => {
       const { prefs } = await chrome.storage.local.get("prefs");
       return (prefs as { colorScheme?: string } | undefined)?.colorScheme;
     });

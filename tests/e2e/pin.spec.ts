@@ -23,19 +23,24 @@ test.beforeEach(async ({ context, page }) => {
 test("asks for the PIN to exit, in a frame the site can't read", async ({
   page,
   context,
+  browserName,
 }) => {
   await chooseFromMenu(page, "Exit guest mode");
   await expect(
     dialog(page).getByRole("heading", { name: "Exit guest mode" }),
   ).toBeVisible();
 
-  // The frame's address changes each session, so sites can't probe for it,
-  // and its document is closed to the page.
-  const worker = context.serviceWorkers()[0];
-  const staticId = new URL(worker?.url() ?? "").host;
+  // The frame's document is closed to the page. On Chromium its address
+  // also changes each session, so sites can't probe for it; Firefox gives
+  // every install its own random address already.
   const src = (await frame(page).getAttribute("src")) ?? "";
-  expect(src).toMatch(/^chrome-extension:\/\//);
-  expect(new URL(src).host).not.toBe(staticId);
+  if (browserName === "chromium") {
+    const worker = context.serviceWorkers()[0];
+    expect(src).toMatch(/^chrome-extension:\/\//);
+    expect(new URL(src).host).not.toBe(new URL(worker?.url() ?? "").host);
+  } else {
+    expect(src).toMatch(/^moz-extension:\/\//);
+  }
   expect(
     await frame(page).evaluate(
       (node) => (node as HTMLIFrameElement).contentDocument,
