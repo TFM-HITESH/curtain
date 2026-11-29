@@ -39,7 +39,20 @@ export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
 export { fill } from "./format";
 export { renderHome, renderPinScreen } from "./popup/home";
-export { LINKS, rateUrl, reportUrl } from "./popup/links";
+export { LINKS, rateUrl } from "./popup/links";
+export {
+  PROBLEMS,
+  browserInfo,
+  formatDetails,
+  renderReport,
+  reportIssueUrl,
+} from "./popup/report";
+export type {
+  Problem,
+  ReportActions,
+  ReportDetails,
+  ReportModel,
+} from "./popup/report";
 export type { HomeActions, HomeModel, HomeOptions } from "./popup/home";
 export { siteLogo } from "./popup/logos";
 export { renderMarked } from "./popup/marked";

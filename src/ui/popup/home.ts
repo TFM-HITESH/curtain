@@ -3,9 +3,9 @@ import type { UpdateCheck } from "@/platform";
 import { h } from "../dom/h";
 import { fill } from "../format";
 import { SITE_NAMES, type PopupText } from "../strings";
-import { LINKS, rateUrl, reportUrl } from "./links";
+import { LINKS, rateUrl } from "./links";
 import { siteLogo } from "./logos";
-import { moreMenu, type MenuLink } from "./menu";
+import { moreMenu, type MenuItem } from "./menu";
 import { ICONS, header, icon, infoTip, subHeader, toggle } from "./parts";
 
 /**
@@ -39,6 +39,8 @@ export interface HomeActions {
   readonly exit: () => void;
   readonly openSettings: () => void;
   readonly openMarked: () => void;
+  /** Opens Report a problem, starting with a site if one is known. */
+  readonly report: (site?: SiteId) => void;
   readonly checkForUpdate: () => Promise<UpdateCheck>;
 }
 
@@ -138,13 +140,14 @@ function notice(site: SiteId, { text, actions }: HomeOptions) {
       "div",
       { "data-notice-actions": true },
       h(
-        "a",
+        "button",
         {
-          href: reportUrl(site),
-          target: "_blank",
-          rel: "noreferrer",
+          type: "button",
           "data-small": true,
           "data-solid": true,
+          onClick: () => {
+            actions.report(site);
+          },
         },
         text.report,
       ),
@@ -259,13 +262,20 @@ function shownInGuest(
   );
 }
 
-function menuGroups(text: PopupText, extensionId: string): MenuLink[][] {
+function menuGroups(
+  text: PopupText,
+  extensionId: string,
+  report: () => void,
+): MenuItem[][] {
   return [
     [
       { label: text.whatsNew, href: LINKS.whatsNew, icon: ICONS.sparkle },
       { label: text.help, href: LINKS.help, icon: ICONS.help },
     ],
-    [{ label: text.suggest, href: LINKS.suggest, icon: ICONS.bulb }],
+    [
+      { label: text.reportProblem, onSelect: report, icon: ICONS.flag },
+      { label: text.suggest, href: LINKS.suggest, icon: ICONS.bulb },
+    ],
     [
       {
         label: text.source,
@@ -289,7 +299,12 @@ function menuGroups(text: PopupText, extensionId: string): MenuLink[][] {
   ];
 }
 
-function footer({ text, version, extensionId }: HomeOptions): HTMLElement {
+function footer({
+  text,
+  version,
+  extensionId,
+  actions,
+}: HomeOptions): HTMLElement {
   const link = (label: string, href: string) =>
     h("a", { href, target: "_blank", rel: "noreferrer" }, label);
   return h(
@@ -298,6 +313,16 @@ function footer({ text, version, extensionId }: HomeOptions): HTMLElement {
     h(
       "span",
       { "data-foot-links": true },
+      h(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            actions.report();
+          },
+        },
+        text.reportProblem,
+      ),
       link(text.helpShort, LINKS.help),
       link(text.rateShort, rateUrl(extensionId)),
     ),
@@ -321,7 +346,12 @@ export function renderHome(
       ? header(
           options.text,
           options.actions.openSettings,
-          moreMenu(options.text, menuGroups(options.text, options.extensionId)),
+          moreMenu(
+            options.text,
+            menuGroups(options.text, options.extensionId, () => {
+              options.actions.report();
+            }),
+          ),
         )
       : header(options.text),
     h(

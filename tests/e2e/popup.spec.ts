@@ -96,6 +96,7 @@ test("the ⋯ menu works from the keyboard", async ({ context }) => {
   await expect(menu.getByRole("menuitem")).toHaveText([
     "What's new",
     "Help and FAQ",
+    "Report a problem",
     "Suggest a feature",
     "Source code(opens in a new tab)",
     "Privacy policy(opens in a new tab)",
@@ -157,3 +158,33 @@ test("hides the menu, footer and marks while Guest mode is on", async ({
 declare const chrome: {
   storage: { local: { set(values: object): Promise<void> } };
 };
+
+test("reports a problem with only the listed details", async ({ context }) => {
+  const popup = await openPopup(context, `${MOCK_ORIGIN}/c/c-old-today`);
+  await popup.getByRole("button", { name: "Report a problem" }).click();
+  await popup
+    .getByRole("radio", { name: "Something that should be hidden is showing" })
+    .check();
+  await expect(popup.getByRole("radio", { name: "ChatGPT" })).toBeChecked();
+
+  const details = popup.locator("pre");
+  await expect(details).toHaveText(
+    /^Curtain \S+ · .+ · .+\nSite: ChatGPT\nPage check: .+\nPIN set: no · Pill: on · Sites off: none$/,
+  );
+  // Nothing from the tab's address goes in.
+  await expect(details).not.toContainText("c-old-today");
+  await expect(details).not.toContainText("curtain.test");
+
+  const href =
+    (await popup
+      .getByRole("link", { name: "Open report on GitHub" })
+      .getAttribute("href")) ?? "";
+  const params = new URL(href).searchParams;
+  expect([...params.keys()]).toEqual([
+    "template",
+    "site",
+    "problem",
+    "diagnostics",
+  ]);
+  expect(params.get("diagnostics")).toBe(await details.textContent());
+});

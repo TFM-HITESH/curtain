@@ -13,6 +13,7 @@ import {
   homeModel,
   markCounts,
   openChatIn,
+  reportDetails,
   settingsModel,
   startPopup,
 } from "./popup";
@@ -616,5 +617,92 @@ describe("chats shown in guest mode", () => {
     expect(screen()).toBe("marked");
     await writeState({ guest: createGuestState(Date.now()) });
     expect(screen()).toBe("home");
+  });
+});
+
+describe("reporting a problem", () => {
+  const BROWSER = { browser: "Chrome 142", os: "Linux" };
+
+  it("builds the details from stored state", () => {
+    const state = defaultState();
+    expect(
+      reportDetails(
+        {
+          ...state,
+          prefs: {
+            ...state.prefs,
+            sites: { ...state.prefs.sites, claude: false },
+          },
+        },
+        "gemini",
+        "1.0.0",
+        BROWSER,
+      ),
+    ).toEqual({
+      version: "1.0.0",
+      browser: "Chrome 142",
+      os: "Linux",
+      site: "gemini",
+      health: state.health.gemini,
+      pinSet: false,
+      showIndicator: true,
+      sitesOff: ["claude"],
+    });
+  });
+
+  it("opens from the menu with the tab's site, and from the notice", async () => {
+    const copy = vi.fn(() => Promise.resolve());
+    const { health } = defaultState();
+    await writeState({
+      health: {
+        ...health,
+        claude: { missing: ["sidebar"], failures: [], checkedAt: 1 },
+      },
+    });
+    await startPopup({
+      activeUrl: () => url("https://claude.ai/"),
+      browser: () => BROWSER,
+      copy,
+      info: () => ({ id: "abc", version: "2.0.0" }),
+    });
+
+    document.querySelector<HTMLButtonElement>("[aria-haspopup=menu]")?.click();
+    button("Report a problem")?.click();
+    expect(screen()).toBe("report");
+    const checked = () =>
+      [...document.querySelectorAll<HTMLInputElement>("input:checked")].map(
+        (input) => input.value,
+      );
+    expect(checked()).toEqual(["claude"]);
+
+    button("Back")?.click();
+    button("Report this")?.click();
+    expect(checked()).toEqual([
+      "Something is missing, empty or looks broken",
+      "claude",
+    ]);
+    expect(document.querySelector("pre")?.textContent).toBe(
+      [
+        "Curtain 2.0.0 · Chrome 142 · Linux",
+        "Site: Claude",
+        "Page check: missing sidebar",
+        "PIN set: no · Pill: on · Sites off: none",
+      ].join("\n"),
+    );
+    button("Copy details")?.click();
+    expect(copy).toHaveBeenCalledOnce();
+
+    // Changes meanwhile don't disturb it; Guest mode starting closes it.
+    await writeState({ marks: { chatgpt: ["a"], claude: [], gemini: [] } });
+    expect(screen()).toBe("report");
+    await writeState({ guest: createGuestState(Date.now()) });
+    expect(screen()).toBe("home");
+  });
+
+  it("opens from the footer with no site away from the chat sites", async () => {
+    await startPopup({ activeUrl: () => Promise.resolve(null) });
+    document.querySelector<HTMLButtonElement>("footer button")?.click();
+    expect(screen()).toBe("report");
+    expect(document.querySelectorAll("input:checked")).toHaveLength(0);
   });
 });
