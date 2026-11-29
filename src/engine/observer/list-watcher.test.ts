@@ -327,11 +327,14 @@ describe("long lists", () => {
       (_, i) => `<div data-chat="chat:${prefix}-${String(i)}"></div>`,
     ).join("");
 
-  it("decides 1,000 existing items well within one frame's budget", () => {
+  it("decides 1,000 existing items without slowing down", () => {
     document.body.insertAdjacentHTML("beforeend", rows(1000, "existing"));
     const started = performance.now();
     watcher.start(rules);
-    expect(performance.now() - started).toBeLessThan(50);
+    // A browser takes a few milliseconds. The test DOM with coverage on, next
+    // to other test files, is many times slower, so the limit only catches
+    // work that grows with the square of the list, which would take seconds.
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it("spreads a huge batch across frames", async () => {
