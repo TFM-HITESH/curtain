@@ -110,15 +110,32 @@ describe("createCover", () => {
     expect(labels).toEqual(["New chat", "Exit guest mode"]);
   });
 
-  it("offers Show this chat only when it can be used", () => {
+  it("offers Show this chat only while it can be used", () => {
     const onReveal = vi.fn();
-    make({ onReveal }).show();
-    const reveal = [
-      ...document.querySelectorAll("[data-curtain-cover] button"),
-    ].at(-1);
-    expect(reveal?.textContent).toBe("Show this chat");
-    (reveal as HTMLButtonElement).click();
+    const cover = make({ onReveal });
+    cover.show();
+    const reveal = () =>
+      [
+        ...document.querySelectorAll<HTMLButtonElement>(
+          "[data-curtain-cover] button",
+        ),
+      ].at(-1);
+    expect(reveal()?.textContent).toBe("Show this chat");
+    expect(reveal()?.hidden).toBe(true);
+
+    cover.setRevealable(true);
+    expect(reveal()?.hidden).toBe(false);
+    reveal()?.click();
     expect(onReveal).toHaveBeenCalledOnce();
+
+    cover.setRevealable(false);
+    expect(reveal()?.hidden).toBe(true);
+
+    // The choice holds for the next time the cover is built.
+    cover.setRevealable(true);
+    cover.hide();
+    cover.show();
+    expect(reveal()?.hidden).toBe(false);
   });
 
   it("calls the actions when their buttons are pressed", () => {

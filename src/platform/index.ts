@@ -10,6 +10,7 @@ export type {
 export { onStateChanged, readRawState, readState, writeState } from "./storage";
 export type { StateChanges } from "./storage";
 export { messages } from "./messages";
+export { pinPageUrl } from "./pages";
 export { setToolbarIcon, toolbarIconPaths } from "./toolbar";
 export type { ToolbarIcon } from "./toolbar";
 export type { ActionResult, CurtainMessages, Refusal } from "./messages";

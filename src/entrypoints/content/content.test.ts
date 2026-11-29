@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
+// @vitest-environment-options {"settings":{"enableIframePageLoading":true}}
 import { createGuestState, startSession } from "@/core";
 import { defineSite } from "@/engine";
-import { messages, writeState, type CurtainMessages } from "@/platform";
+import {
+  messages,
+  writeState,
+  type ActionResult,
+  type CurtainMessages,
+} from "@/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { startContent, type Content } from "./content";
@@ -676,6 +682,136 @@ describe("startContent", () => {
       document.body.insertAdjacentHTML("beforeend", "<p>more</p>");
       await settle();
       expect(reports.filter((r) => r.missing.length > 0)).toHaveLength(1);
+    });
+  });
+
+  describe("PIN dialog", () => {
+    const covered = defineSite({
+      ...site,
+      cover: { target: "main[data-thread]", newChatHref: "/new" },
+    });
+    const at = (pathname: string) => ({
+      win: {
+        location: { pathname },
+        navigation: new EventTarget(),
+      } as unknown as Window,
+    });
+
+    function frame() {
+      return document.querySelector<HTMLIFrameElement>(
+        "iframe[data-curtain-pin-frame]",
+      );
+    }
+    function frameParams() {
+      const src = frame()?.getAttribute("src") ?? "";
+      return Object.fromEntries(new URL(src).searchParams);
+    }
+    function reveal() {
+      return [
+        ...document.querySelectorAll<HTMLButtonElement>(
+          "[data-curtain-cover] button",
+        ),
+      ].find((button) => button.textContent === "Show this chat");
+    }
+    async function exitFromCover() {
+      document
+        .querySelectorAll<HTMLButtonElement>("[data-curtain-cover] button")[1]
+        ?.click();
+      await settle();
+    }
+
+    beforeEach(() => {
+      document.body.innerHTML = "<main data-thread><p>Old chat</p></main>";
+    });
+
+    async function start(turnOff: ActionResult, pin = true) {
+      const handler = vi.fn(() => turnOff);
+      messages.handle({ "guest/turn-off": handler });
+      await writeState({
+        guest: createGuestState(Date.now()),
+        pin: pin
+          ? {
+              algo: "PBKDF2-SHA256",
+              iterations: 1,
+              salt: "c2FsdA==",
+              hash: "aGFzaA==",
+            }
+          : null,
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [covered],
+        navigation: at("/chat/old"),
+        pinPage: () => "about:blank",
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      return handler;
+    }
+
+    it("isn't needed when no PIN is set", async () => {
+      const turnOff = await start({ ok: true }, false);
+      await exitFromCover();
+      expect(turnOff).toHaveBeenCalledWith({}, expect.anything());
+      expect(frame()).toBeNull();
+      expect(reveal()?.hidden).toBe(true);
+    });
+
+    it("asks for the PIN when the worker wants it", async () => {
+      await start({ ok: false, reason: "pin-required" });
+      await exitFromCover();
+      expect(frame()).not.toBeNull();
+      expect(frame()?.title).toBe("Exit guest mode");
+      expect(frameParams()).toMatchObject({ purpose: "exit", scheme: "light" });
+      expect(frameParams()).not.toHaveProperty("chat");
+    });
+
+    it("asks during a lockout too, to show the countdown", async () => {
+      await start({ ok: false, reason: "locked-out", retryInMs: 1000 });
+      await exitFromCover();
+      expect(frame()).not.toBeNull();
+    });
+
+    it("doesn't ask for other refusals or when the worker is unreachable", async () => {
+      await start({ ok: false, reason: "guest-on" });
+      await exitFromCover();
+      expect(frame()).toBeNull();
+
+      vi.spyOn(messages, "send").mockRejectedValue(new Error("gone"));
+      await exitFromCover();
+      expect(frame()).toBeNull();
+    });
+
+    it("offers Show this chat while a PIN is set, for the chat that's open", async () => {
+      await start({ ok: true });
+      expect(reveal()?.hidden).toBe(false);
+      reveal()?.click();
+      expect(frame()?.title).toBe("Show this chat");
+      expect(frameParams()).toMatchObject({
+        purpose: "reveal",
+        site: "claude",
+        chat: "old",
+      });
+
+      await writeState({ pin: null });
+      expect(reveal()?.hidden).toBe(true);
+    });
+
+    it("closes the dialog when Guest mode ends some other way", async () => {
+      await start({ ok: false, reason: "pin-required" });
+      await exitFromCover();
+      expect(frame()).not.toBeNull();
+      await writeState({ guest: null });
+      expect(frame()).toBeNull();
+    });
+
+    it("closes the dialog when the content script stops", async () => {
+      await start({ ok: false, reason: "pin-required" });
+      await exitFromCover();
+      content?.stop();
+      content = undefined;
+      expect(frame()).toBeNull();
     });
   });
 

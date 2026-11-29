@@ -93,6 +93,9 @@ ${C} button:hover {
 ${C} button[data-curtain-primary]:hover {
   background: color-mix(in srgb, var(--curtain-text) 86%, var(--curtain-surface));
 }
+${C} button[hidden] {
+  display: none;
+}
 ${C} button:focus-visible {
   outline: 2px solid var(--curtain-text);
   outline-offset: 2px;

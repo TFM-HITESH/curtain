@@ -32,3 +32,20 @@ export const INDICATOR_TEXT = {
 export type IndicatorText = Readonly<
   Record<keyof typeof INDICATOR_TEXT, string>
 >;
+
+/** The PIN dialog. `{n}` and `{time}` are filled in when shown. */
+export const PIN_TEXT = {
+  exitTitle: "Exit guest mode",
+  exitBody: "Enter your PIN to bring your chats back.",
+  revealTitle: "Show this chat",
+  revealBody: "Enter your PIN to show this chat until Guest mode ends.",
+  digit: "Digit {n}",
+  cancel: "Cancel",
+  wrongOne: "That's not it. 1 try left.",
+  wrongMany: "That's not it. {n} tries left.",
+  lockedTitle: "Too many tries",
+  lockedRetry: "Try again in {time}",
+  failed: "Something went wrong. Try again.",
+} as const;
+
+export type PinText = Readonly<Record<keyof typeof PIN_TEXT, string>>;

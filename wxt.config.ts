@@ -47,6 +47,9 @@ export default defineConfig({
       for (const script of manifest.content_scripts ?? []) {
         script.matches = add(script.matches);
       }
+      for (const entry of manifest.web_accessible_resources ?? []) {
+        if (typeof entry !== "string") entry.matches = add(entry.matches);
+      }
     },
   },
   manifest: {
@@ -56,6 +59,15 @@ export default defineConfig({
       "Hide your chat history while sharing your screen or your device. New chats still work and save.",
     permissions: ["storage"],
     host_permissions: [...MATCH_PATTERNS],
+    // The PIN dialog is framed into the sites. A dynamic URL means sites
+    // can't probe for it to tell that Curtain is installed.
+    web_accessible_resources: [
+      {
+        resources: ["pin.html"],
+        matches: [...MATCH_PATTERNS],
+        use_dynamic_url: true,
+      },
+    ],
     icons: {
       16: "icons/app-16.png",
       32: "icons/app-32.png",

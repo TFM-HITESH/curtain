@@ -9,7 +9,8 @@ const modules = ["core", "platform", "engine", "ui", "sites", "entrypoints"];
 
 const moduleImportPatterns = [
   {
-    regex: `^@/(${modules.join("|")})/.+`,
+    // Stylesheets can't go through an entry point, so pages import them directly.
+    regex: `^@/(${modules.join("|")})/.+(?<!\\.css)$`,
     message:
       "Import from the module's public entry point (for example `@/core`), not its internals.",
   },

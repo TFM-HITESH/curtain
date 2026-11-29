@@ -10,7 +10,28 @@ export { INDICATOR_ATTRIBUTE } from "./indicator/indicator-css";
 export { h, s } from "./dom/h";
 export type { AttributeValue, Child, Props } from "./dom/h";
 export { guestIcon } from "./icons";
-export { COVER_TEXT, INDICATOR_TEXT, MENU_TEXT, TOOLBAR_TEXT } from "./strings";
-export type { CoverText, IndicatorText } from "./strings";
+export {
+  COVER_TEXT,
+  INDICATOR_TEXT,
+  MENU_TEXT,
+  PIN_TEXT,
+  TOOLBAR_TEXT,
+} from "./strings";
+export type { CoverText, IndicatorText, PinText } from "./strings";
 export { THEME_ATTRIBUTE, applyTheme } from "./theme/theme";
 export type { ThemeChoice } from "./theme/theme";
+export { PIN_LENGTH, createPinDialog, formatWait } from "./pin/pin-dialog";
+export type { PinDialog, PinDialogOptions } from "./pin/pin-dialog";
+export {
+  PIN_FRAME_ATTRIBUTE,
+  PIN_MESSAGE_TAG,
+  createPinFrame,
+  isPinFrameMessage,
+} from "./pin/pin-frame";
+export type {
+  PinFrame,
+  PinFrameMessage,
+  PinFrameOptions,
+} from "./pin/pin-frame";
+export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
+export type { FrameTheme } from "./pin/frame-theme";
