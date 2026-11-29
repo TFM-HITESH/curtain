@@ -24,16 +24,17 @@ pnpm dev
 
 `pnpm dev` builds the extension and opens Chrome with it loaded, rebuilding as you edit.
 
-| Command          | What it does                                             |
-| ---------------- | -------------------------------------------------------- |
-| `pnpm dev`       | Run the extension in a development browser               |
-| `pnpm build`     | Build the production extension into `.output/`           |
-| `pnpm test`      | Run the unit tests                                       |
-| `pnpm test:e2e`  | Run the end-to-end tests against the mock chat site      |
-| `pnpm lint`      | Lint, including architecture rules                       |
-| `pnpm typecheck` | Type check                                               |
-| `pnpm format`    | Format all files                                         |
-| `pnpm check`     | Everything CI runs: lint, format, types, tests and build |
+| Command                        | What it does                                             |
+| ------------------------------ | -------------------------------------------------------- |
+| `pnpm dev`                     | Run the extension in a development browser               |
+| `pnpm build`                   | Build the production extension into `.output/`           |
+| `pnpm test`                    | Run the unit tests                                       |
+| `pnpm test:e2e`                | Run the end-to-end tests against the mock chat site      |
+| `pnpm fixtures:capture <site>` | Save fresh, scrubbed fixtures from a test account        |
+| `pnpm lint`                    | Lint, including architecture rules                       |
+| `pnpm typecheck`               | Type check                                               |
+| `pnpm format`                  | Format all files                                         |
+| `pnpm check`                   | Everything CI runs: lint, format, types, tests and build |
 
 ## Project structure
 
@@ -46,6 +47,7 @@ src/
 ├── sites/        One folder per supported site, describing it as data.
 └── entrypoints/  Extension entry points that wire everything together.
 tests/e2e/        End-to-end tests and the mock chat site they run against.
+tests/fixtures/   Tooling that captures and scrubs site fixtures.
 ```
 
 Modules depend only inward (`core` → `platform` → `engine` → `ui` → `entrypoints`), and sites never import each other. Other modules are imported only through their alias, such as `@/core`. ESLint enforces these rules, so `pnpm lint` tells you if an import crosses a boundary.
@@ -76,6 +78,16 @@ docs: explain how to refresh site fixtures
 Use the site or area as the scope when it helps (`chatgpt`, `claude`, `gemini`, `engine`, `popup`). A CI check enforces the format. Commits on `main` must be signed, and GitHub signs squash merges automatically.
 
 Every pull request runs lint, formatting, type checks, tests, a build, the end-to-end tests, CodeQL and, for workflow changes, zizmor. All checks must pass before merging.
+
+## Refreshing site fixtures
+
+Each site definition is tested against saved snapshots of the real site, kept in `src/sites/<site>/fixtures/`. When a site changes, refreshing them shows exactly what broke.
+
+1. Make a **test account** on the site with only placeholder chats. Never use your personal account.
+2. Run `pnpm fixtures:capture chatgpt` (or `claude`, `gemini`). A browser opens with a profile kept just for this; sign in to the test account the first time, then press Enter in the terminal.
+3. The script visits the pages in `tests/fixtures/recipes/<site>.ts` and saves the parts site definitions need. Before anything is written, every piece of text becomes a placeholder like `Text 4`. Only structure, IDs, links and times are kept, and anything that still looks like text stops the capture.
+4. Run `pnpm test`. A failing site test points at the selector or ID pattern that no longer matches, usually one line in `src/sites/<site>/definition.ts`.
+5. Read through the fixture diff before committing. CI checks every fixture again and fails if real-looking text slips in.
 
 ## Privacy in contributions
 

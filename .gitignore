@@ -5,3 +5,4 @@ coverage/
 *.log
 .DS_Store
 tests/e2e/results/
+tests/fixtures/.profiles/
