@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LINKS, rateUrl, reportUrl } from "./links";
+import { LINKS, rateUrl } from "./links";
 
 describe("links", () => {
   it("all go to the project's GitHub", () => {
@@ -13,13 +13,5 @@ describe("links", () => {
     expect(rateUrl("abc")).toBe(
       "https://chromewebstore.google.com/detail/abc/reviews",
     );
-  });
-
-  it("reports a site change with only the site filled in", () => {
-    const url = new URL(reportUrl("gemini"));
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      template: "site-change.yml",
-      site: "Gemini",
-    });
   });
 });

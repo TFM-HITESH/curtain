@@ -456,6 +456,12 @@ ul {
 }
 
 [data-menu-item] {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-m);
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -597,11 +603,84 @@ ul {
   gap: var(--space-3);
 }
 
-[data-foot] a {
+[data-foot] a,
+[data-foot] button {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-text-muted);
+  font-size: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-foot] a:hover,
+[data-foot] button:hover {
+  color: var(--color-text);
+}
+
+/* Report a problem */
+
+[data-choices] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[data-choices] legend {
+  padding: 0;
+}
+
+[data-choice] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+[data-choice] input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-solid);
+}
+
+[data-shared] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+[data-shared][hidden] {
+  display: none;
+}
+
+[data-details] {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--color-raised);
+  font:
+    var(--text-s) / 1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-shared] [data-primary] {
   text-decoration: none;
 }
 
-[data-foot] a:hover {
-  color: var(--color-text);
+[data-copy-row] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POPUP_TEXT } from "../strings";
 import { moreMenu } from "./menu";
 
@@ -128,5 +128,24 @@ describe("moreMenu", () => {
     expect(menu.hidden).toBe(false);
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     expect(menu.hidden).toBe(true);
+  });
+});
+
+describe("moreMenu actions", () => {
+  it("runs an action item and closes", () => {
+    const onSelect = vi.fn();
+    document.body.append(
+      moreMenu(POPUP_TEXT, [[{ label: "Do it", onSelect, icon: [] }]]),
+    );
+    const button = document.querySelector<HTMLButtonElement>("[aria-haspopup]");
+    button?.click();
+    const item = document.querySelector<HTMLButtonElement>("[role=menuitem]");
+    expect(item?.tagName).toBe("BUTTON");
+    expect(document.activeElement).toBe(item);
+    item?.click();
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(document.querySelector<HTMLElement>("[role=menu]")?.hidden).toBe(
+      true,
+    );
   });
 });

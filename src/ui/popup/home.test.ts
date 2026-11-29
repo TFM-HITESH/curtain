@@ -3,7 +3,6 @@ import type { UpdateCheck } from "@/platform";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POPUP_TEXT } from "../strings";
 import { renderHome, renderPinScreen, type HomeModel } from "./home";
-import { reportUrl } from "./links";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -24,6 +23,7 @@ function render(
     exit: vi.fn(),
     openSettings: vi.fn(),
     openMarked: vi.fn(),
+    report: vi.fn(),
     checkForUpdate,
   };
   document.body.append(
@@ -78,15 +78,15 @@ describe("renderHome", () => {
       ]);
     });
 
-    it("says when the site seems to have changed, with a report link", () => {
-      render({ ...model, healthy: { ...allHealthy, claude: false } });
+    it("says when the site seems to have changed, with a way to report it", () => {
+      const actions = render({
+        ...model,
+        healthy: { ...allHealthy, claude: false },
+      });
       const notice = document.querySelector("[data-notice]");
       expect(notice?.textContent).toContain("Claude changed recently");
-      const link = notice?.querySelector("a");
-      expect(link?.textContent).toBe("Report this");
-      expect(link?.getAttribute("href")).toBe(reportUrl("claude"));
-      expect(link?.getAttribute("target")).toBe("_blank");
-      expect(link?.getAttribute("rel")).toBe("noreferrer");
+      button("Report this")?.click();
+      expect(actions.report).toHaveBeenCalledWith("claude");
     });
 
     it.each([
@@ -171,6 +171,7 @@ describe("renderHome", () => {
               exit: vi.fn(),
               openSettings: vi.fn(),
               openMarked: vi.fn(),
+              report: vi.fn(),
               checkForUpdate: vi.fn(),
             },
           },

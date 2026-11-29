@@ -24,10 +24,14 @@ import {
   applyTheme,
   renderHome,
   renderPinScreen,
+  PROBLEMS,
+  browserInfo,
   renderMarked,
+  renderReport,
   renderSettings,
   type HomeModel,
   type PinDialog,
+  type ReportDetails,
   type SettingsModel,
 } from "@/ui";
 
@@ -49,6 +53,8 @@ export interface PopupOptions {
   readonly updateCheck?: () => Promise<UpdateCheck>;
   readonly uninstall?: () => Promise<void>;
   readonly info?: () => { readonly id: string; readonly version: string };
+  readonly browser?: () => { readonly browser: string; readonly os: string };
+  readonly copy?: (text: string) => Promise<void>;
   readonly formatTime?: (time: number) => string;
 }
 
@@ -95,6 +101,25 @@ export function markCounts(state: StorageState): Record<SiteId, number> {
   ) as Record<SiteId, number>;
 }
 
+/** The details a report shares, from stored state. Nothing else goes in. */
+export function reportDetails(
+  state: StorageState,
+  site: SiteId,
+  version: string,
+  { browser, os }: { readonly browser: string; readonly os: string },
+): ReportDetails {
+  return {
+    version,
+    browser,
+    os,
+    site,
+    health: state.health[site],
+    pinSet: state.pin !== null,
+    showIndicator: state.prefs.showIndicator,
+    sitesOff: SITE_IDS.filter((id) => !state.prefs.sites[id]),
+  };
+}
+
 export function settingsModel(state: StorageState): SettingsModel {
   return {
     pinSet: state.pin !== null,
@@ -106,7 +131,8 @@ export function settingsModel(state: StorageState): SettingsModel {
 }
 
 /** PIN screens belong to exiting, which happens while Guest mode is on, or to settings, which are only open while it's off. */
-type Screen = "home" | "settings" | "marked" | "exit-pin" | "settings-pin";
+type Screen =
+  "home" | "settings" | "marked" | "report" | "exit-pin" | "settings-pin";
 
 interface PinStep {
   /** The screen's title, naming what the PIN is for. */
@@ -133,6 +159,8 @@ export async function startPopup({
   updateCheck = checkForUpdate,
   uninstall = uninstallSelf,
   info = extensionInfo,
+  browser = browserInfo,
+  copy = (value) => navigator.clipboard.writeText(value),
   formatTime,
 }: PopupOptions = {}): Promise<void> {
   const [state, url] = await Promise.all([
@@ -174,6 +202,7 @@ export async function startPopup({
           exit,
           openSettings: settings,
           openMarked: marked,
+          report,
           checkForUpdate: updateCheck,
         },
         version,
@@ -185,6 +214,26 @@ export async function startPopup({
 
   function send(result: Promise<ActionResult>) {
     result.catch(ignore);
+  }
+
+  function report(site?: SiteId) {
+    const tabSite = homeModel(current, url);
+    const start =
+      site ?? (tabSite.kind === "off" ? (tabSite.current?.site ?? null) : null);
+    show(
+      "report",
+      renderReport(
+        {
+          site: start,
+          // Coming from the site-changed notice, the likely problem is known.
+          ...(site === undefined ? {} : { problem: PROBLEMS[1] }),
+          details: (chosen) =>
+            reportDetails(current, chosen, version, browser()),
+        },
+        text,
+        { back: home, copy },
+      ),
+    );
   }
 
   function marked() {
@@ -375,6 +424,11 @@ export async function startPopup({
         // Guest mode turned on from a site closes settings.
         if (current.guest) home();
         else settings();
+        break;
+      case "report":
+        // The details are read when the report is opened. Only Guest mode
+        // starting closes it, since the report isn't offered while it's on.
+        if (current.guest) home();
         break;
       case "marked":
         if (current.guest) home();

@@ -8,23 +8,52 @@ import { ICONS, icon } from "./parts";
  * Escape closes and returns to the button, and a click elsewhere closes it.
  */
 
-export interface MenuLink {
+interface MenuBase {
   readonly label: string;
-  readonly href: string;
   readonly icon: readonly string[];
+}
+
+/** A link out, opened in a new tab. */
+export interface MenuLink extends MenuBase {
+  readonly href: string;
   /** Marks links that leave for another site, like the store. */
   readonly external?: boolean;
 }
+
+/** Something to do inside the popup. */
+export interface MenuAction extends MenuBase {
+  readonly onSelect: () => void;
+}
+
+export type MenuItem = MenuLink | MenuAction;
 
 const MENU_ID = "curtain-more-menu";
 
 export function moreMenu(
   text: PopupText,
-  groups: readonly (readonly MenuLink[])[],
+  groups: readonly (readonly MenuItem[])[],
 ): HTMLElement {
   const items = groups.map((group) =>
-    group.map((link) =>
-      h(
+    group.map((item): HTMLElement => {
+      if ("onSelect" in item) {
+        return h(
+          "button",
+          {
+            type: "button",
+            role: "menuitem",
+            tabindex: -1,
+            "data-menu-item": true,
+            onClick: () => {
+              close(false);
+              item.onSelect();
+            },
+          },
+          icon(item.icon),
+          h("span", null, item.label),
+        );
+      }
+      const link = item;
+      return h(
         "a",
         {
           role: "menuitem",
@@ -46,8 +75,8 @@ export function moreMenu(
             icon(ICONS.external, 14),
             h("span", { "data-visually-hidden": true }, text.opensInNewTab),
           ),
-      ),
-    ),
+      );
+    }),
   );
   const all = items.flat();
 
@@ -114,7 +143,7 @@ export function moreMenu(
   }
 
   function onKey(event: KeyboardEvent) {
-    const index = all.indexOf(event.target as HTMLAnchorElement);
+    const index = all.indexOf(event.target as HTMLElement);
     const move = (to: number) => {
       event.preventDefault();
       all[(to + all.length) % all.length]?.focus();

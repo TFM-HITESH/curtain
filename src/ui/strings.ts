@@ -150,6 +150,16 @@ export const POPUP_TEXT = {
   rateShort: "Rate",
   version: "v{version}",
   opensInNewTab: "(opens in a new tab)",
+  reportProblem: "Report a problem",
+  whatHappened: "What happened?",
+  whichSite: "On which site?",
+  sharedLabel: "What will be shared",
+  sharedNote:
+    "Only this, never your chats, titles or links. You can review it on GitHub before sending.",
+  openReport: "Open report on GitHub",
+  copyDetails: "Copy details",
+  copied: "Copied.",
+  copyFailed: "Couldn't copy. Select the text above instead.",
 } as const;
 
 export type PopupText = Readonly<Record<keyof typeof POPUP_TEXT, string>>;
