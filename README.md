@@ -62,4 +62,4 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 
 [MIT](LICENSE)
 
-Curtain is an independent project and is not affiliated with, endorsed by or sponsored by OpenAI, Anthropic or Google. ChatGPT, Claude and Gemini are trademarks of their respective owners.
+Curtain is an independent project and is not affiliated with, endorsed by or sponsored by OpenAI, Anthropic or Google. ChatGPT, Claude and Gemini are trademarks of their respective owners. Their names and logos appear in Curtain only to identify the sites it works with.
