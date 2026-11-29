@@ -1,9 +1,10 @@
 import { SITE_IDS, type SiteId } from "@/core";
 import type { UpdateCheck } from "@/platform";
-import { h, s } from "../dom/h";
+import { h } from "../dom/h";
 import { fill } from "../format";
 import { SITE_NAMES, type PopupText } from "../strings";
 import { siteLogo } from "./logos";
+import { ICONS, header, icon, subHeader, toggle } from "./parts";
 
 /**
  * The popup's home screen.
@@ -32,6 +33,7 @@ export type HomeModel =
 export interface HomeActions {
   readonly turnOn: () => void;
   readonly exit: () => void;
+  readonly openSettings: () => void;
   readonly checkForUpdate: () => Promise<UpdateCheck>;
 }
 
@@ -51,45 +53,6 @@ export function reportUrl(site: SiteId): string {
     site: SITE_NAMES[site],
   });
   return `${REPORT_URL}?${params.toString()}`;
-}
-
-function icon(paths: readonly string[], size = 16) {
-  return s(
-    "svg",
-    {
-      width: size,
-      height: size,
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 2,
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    },
-    paths.map((d) => s("path", { d })),
-  );
-}
-
-export const ICONS = {
-  glyph: [
-    "M6.2 10 7.6 4.8a1.6 1.6 0 0 1 2-1.1l2.4.7 2.4-.7a1.6 1.6 0 0 1 2 1.1L17.8 10",
-    "M2.5 10.6h19",
-    "M6.5 14.4h11a2.3 2.3 0 0 1 0 4.6h-11a2.3 2.3 0 0 1 0-4.6z",
-  ],
-  lock: ["M7 11V8a5 5 0 0 1 10 0v3", "M6 11h12v10H6z"],
-  back: ["m15 6-6 6 6 6"],
-  check: ["m5 12 5 5 9-10"],
-  warning: ["M12 3 2 20h20L12 3z", "M12 10v4", "M12 17h.01"],
-} as const;
-
-export function header(text: PopupText): HTMLElement {
-  return h(
-    "header",
-    { "data-head": true },
-    h("span", { "data-glyph": true }, icon(ICONS.glyph, 20)),
-    h("span", { "data-brand": true }, text.brand),
-  );
 }
 
 function defaultFormatTime(time: number): string {
@@ -249,19 +212,12 @@ function offScreen(
           { id: "curtain-guest-title", "data-title": true },
           text.guestMode,
         ),
-        h(
-          "button",
-          {
-            type: "button",
-            role: "switch",
-            "aria-checked": "false",
-            "aria-labelledby": "curtain-guest-title",
-            "aria-describedby": "curtain-guest-body",
-            "data-switch": true,
-            onClick: actions.turnOn,
-          },
-          h("span"),
-        ),
+        toggle({
+          checked: false,
+          labelledBy: "curtain-guest-title",
+          describedBy: "curtain-guest-body",
+          onChange: actions.turnOn,
+        }),
       ),
       h(
         "p",
@@ -279,7 +235,11 @@ export function renderHome(
   return h(
     "div",
     { "data-screen": "home", "data-mode": model.kind },
-    header(options.text),
+    // Settings aren't offered while Guest mode is on: a guest might open this.
+    header(
+      options.text,
+      model.kind === "off" ? options.actions.openSettings : undefined,
+    ),
     h(
       "main",
       { "data-body": true },
@@ -290,8 +250,9 @@ export function renderHome(
   );
 }
 
-/** The screen that asks for the PIN to exit, around the shared PIN dialog. */
+/** A PIN screen in the popup, around the shared PIN dialog. */
 export function renderPinScreen(
+  title: string,
   text: PopupText,
   dialog: HTMLElement,
   onBack: () => void,
@@ -299,21 +260,7 @@ export function renderPinScreen(
   return h(
     "div",
     { "data-screen": "pin" },
-    h(
-      "header",
-      { "data-head": true },
-      h(
-        "button",
-        {
-          type: "button",
-          "data-icon-button": true,
-          "aria-label": text.back,
-          onClick: onBack,
-        },
-        icon(ICONS.back, 18),
-      ),
-      h("span", { "data-brand": true }, text.exit),
-    ),
+    subHeader(title, text, onBack),
     h(
       "main",
       { "data-body": true, "data-pin-screen": true },

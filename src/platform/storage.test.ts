@@ -1,4 +1,4 @@
-import { createGuestState, defaultState } from "@/core";
+import { createGuestState, defaultPrefs, defaultState } from "@/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
@@ -30,7 +30,9 @@ describe("readRawState", () => {
 
 describe("writeState", () => {
   it("writes only the given keys", async () => {
-    await writeState({ prefs: { onboarded: true, colorScheme: "light" } });
+    await writeState({
+      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "light" },
+    });
     const state = await readState(NOW);
     expect(state.prefs.onboarded).toBe(true);
     expect(state.guest).toBeNull();
@@ -64,7 +66,9 @@ describe("onStateChanged", () => {
     const listener = vi.fn();
     const stop = onStateChanged(listener);
     stop();
-    await writeState({ prefs: { onboarded: true, colorScheme: "light" } });
+    await writeState({
+      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "light" },
+    });
     expect(listener).not.toHaveBeenCalled();
   });
 });

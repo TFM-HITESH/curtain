@@ -58,10 +58,18 @@ export interface Lockout {
 /** The browser's colour scheme, which decides the toolbar icon's colour. */
 export type ColorScheme = "light" | "dark";
 
+/** The popup's look: the browser's, or always light or dark. */
+export type Theme = "system" | "light" | "dark";
+
 export interface Prefs {
   readonly onboarded: boolean;
   /** Last reported by a page, so the icon is right after a restart. */
   readonly colorScheme: ColorScheme;
+  /** Sites Curtain runs on. A site that's off is left completely alone. */
+  readonly sites: Readonly<Record<SiteId, boolean>>;
+  /** Whether the "Guest mode" pill shows on the sites while it's on. */
+  readonly showIndicator: boolean;
+  readonly theme: Theme;
 }
 
 /**
@@ -127,6 +135,16 @@ export function emptyHealth(): Health {
   return perSite(emptySiteHealth);
 }
 
+export function defaultPrefs(): Prefs {
+  return {
+    onboarded: false,
+    colorScheme: "light",
+    sites: perSite(() => true),
+    showIndicator: true,
+    theme: "system",
+  };
+}
+
 /** The state of a fresh install. */
 export function defaultState(): StorageState {
   return {
@@ -134,7 +152,7 @@ export function defaultState(): StorageState {
     marks: emptyMarks(),
     pin: null,
     lockout: { failures: 0, until: 0 },
-    prefs: { onboarded: false, colorScheme: "light" },
+    prefs: defaultPrefs(),
     health: emptyHealth(),
     schema: SCHEMA_VERSION,
   };

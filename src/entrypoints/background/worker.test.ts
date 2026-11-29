@@ -487,3 +487,134 @@ describe("the colour scheme", () => {
     ).rejects.toThrow("Invalid request.");
   });
 });
+
+describe("checking the PIN for a change", () => {
+  it("needs a PIN to be set", async () => {
+    expect(await messages.send("pin/verify", { pin: "1234" })).toEqual({
+      ok: false,
+      reason: "no-pin",
+    });
+  });
+
+  it("passes the right PIN and counts wrong ones", async () => {
+    await setPin("1234");
+    expect(await messages.send("pin/verify", { pin: "1234" })).toEqual({
+      ok: true,
+    });
+    expect(await messages.send("pin/verify", { pin: "0000" })).toEqual({
+      ok: false,
+      reason: "wrong-pin",
+      attemptsLeft: 4,
+    });
+  });
+
+  it("treats a missing PIN as wrong", async () => {
+    await setPin("1234");
+    expect(
+      await messages.send("pin/verify", { pin: 1234 as unknown as string }),
+    ).toMatchObject({ ok: false, reason: "wrong-pin" });
+  });
+
+  it("is refused while Guest mode is on", async () => {
+    await setPin("1234");
+    await messages.send("guest/turn-on", {});
+    expect(await messages.send("pin/verify", { pin: "1234" })).toEqual({
+      ok: false,
+      reason: "guest-on",
+    });
+  });
+});
+
+describe("settings", () => {
+  it("turns sites and the pill on and off, and picks a theme", async () => {
+    expect(
+      await messages.send("prefs/set", {
+        sites: { gemini: false },
+        showIndicator: false,
+        theme: "dark",
+      }),
+    ).toEqual({ ok: true });
+    const { prefs } = await readState(clock);
+    expect(prefs.sites).toEqual({ chatgpt: true, claude: true, gemini: false });
+    expect(prefs.showIndicator).toBe(false);
+    expect(prefs.theme).toBe("dark");
+
+    await messages.send("prefs/set", { sites: { gemini: true } });
+    const after = (await readState(clock)).prefs;
+    expect(after.sites.gemini).toBe(true);
+    expect(after.showIndicator).toBe(false);
+    expect(after.theme).toBe("dark");
+  });
+
+  it("rejects values that aren't settings", async () => {
+    await expect(
+      messages.send("prefs/set", { sites: { example: true } as never }),
+    ).rejects.toThrow("Invalid request.");
+    await expect(
+      messages.send("prefs/set", { sites: { claude: "yes" } as never }),
+    ).rejects.toThrow("Invalid request.");
+    await expect(
+      messages.send("prefs/set", { showIndicator: "no" as never }),
+    ).rejects.toThrow("Invalid request.");
+    await expect(
+      messages.send("prefs/set", { theme: "sepia" as never }),
+    ).rejects.toThrow("Invalid request.");
+  });
+
+  it("can't be changed while Guest mode is on", async () => {
+    await messages.send("guest/turn-on", {});
+    expect(
+      await messages.send("prefs/set", { sites: { claude: false } }),
+    ).toEqual({ ok: false, reason: "guest-on" });
+    expect((await readState(clock)).prefs.sites.claude).toBe(true);
+  });
+});
+
+describe("resetting", () => {
+  async function customize() {
+    await messages.send("appearance/color-scheme", { colorScheme: "dark" });
+    await messages.send("prefs/set", { theme: "light", showIndicator: false });
+    await messages.send("marks/set", {
+      site: "claude",
+      chatId: "a",
+      marked: true,
+    });
+    const state = await readState(clock);
+    await writeState({ prefs: { ...state.prefs, onboarded: true } });
+  }
+
+  it("removes the PIN, marks and settings, keeping what it learned", async () => {
+    await customize();
+    await setPin("1234");
+    expect(
+      await messages.send("data/reset", { currentPin: "0000" }),
+    ).toMatchObject({ ok: false, reason: "wrong-pin" });
+    expect(await messages.send("data/reset", { currentPin: "1234" })).toEqual({
+      ok: true,
+    });
+
+    const state = await readState(clock);
+    expect(state.pin).toBeNull();
+    expect(state.lockout).toEqual({ failures: 0, until: 0 });
+    expect(state.marks.claude).toEqual([]);
+    expect(state.prefs).toEqual({
+      ...defaultState().prefs,
+      onboarded: true,
+      colorScheme: "dark",
+    });
+  });
+
+  it("needs no PIN when none is set", async () => {
+    await customize();
+    expect(await messages.send("data/reset", {})).toEqual({ ok: true });
+    expect((await readState(clock)).prefs.theme).toBe("system");
+  });
+
+  it("is refused while Guest mode is on", async () => {
+    await messages.send("guest/turn-on", {});
+    expect(await messages.send("data/reset", {})).toEqual({
+      ok: false,
+      reason: "guest-on",
+    });
+  });
+});

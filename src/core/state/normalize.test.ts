@@ -11,6 +11,7 @@ import {
   normalizeValue,
 } from "./normalize";
 import {
+  defaultPrefs,
   SCHEMA_VERSION,
   createGuestState,
   defaultState,
@@ -179,10 +180,29 @@ describe("normalizePrefs", () => {
   it("only accepts a real true for onboarded", () => {
     expect(normalizePrefs({ onboarded: true }).onboarded).toBe(true);
     expect(normalizePrefs({ onboarded: "yes" }).onboarded).toBe(false);
-    expect(normalizePrefs(null)).toEqual({
-      onboarded: false,
-      colorScheme: "light",
+    expect(normalizePrefs(null)).toEqual(defaultPrefs());
+  });
+
+  it("keeps sites on unless they were turned off", () => {
+    expect(
+      normalizePrefs({ sites: { claude: false, gemini: "no" } }).sites,
+    ).toEqual({ chatgpt: true, claude: false, gemini: true });
+    expect(normalizePrefs({ sites: "all" }).sites).toEqual({
+      chatgpt: true,
+      claude: true,
+      gemini: true,
     });
+  });
+
+  it("shows the pill unless it was turned off", () => {
+    expect(normalizePrefs({ showIndicator: false }).showIndicator).toBe(false);
+    expect(normalizePrefs({ showIndicator: 0 }).showIndicator).toBe(true);
+  });
+
+  it("accepts only known themes", () => {
+    expect(normalizePrefs({ theme: "dark" }).theme).toBe("dark");
+    expect(normalizePrefs({ theme: "light" }).theme).toBe("light");
+    expect(normalizePrefs({ theme: "sepia" }).theme).toBe("system");
   });
 
   it("accepts only light or dark for the colour scheme", () => {

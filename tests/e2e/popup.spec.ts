@@ -36,6 +36,8 @@ test("turns on from the keyboard and keeps the open chat", async ({
   const toggle = popup.getByRole("switch", { name: "Guest mode" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await popup.keyboard.press("Tab");
+  await expect(popup.getByRole("button", { name: "Settings" })).toBeFocused();
+  await popup.keyboard.press("Tab");
   await expect(toggle).toBeFocused();
   await popup.keyboard.press("Space");
 
