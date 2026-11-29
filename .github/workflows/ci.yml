@@ -51,6 +51,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check size
+        run: pnpm size
+
   firefox:
     name: Firefox
     runs-on: ubuntu-latest

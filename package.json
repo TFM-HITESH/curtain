@@ -20,6 +20,7 @@
     "dev": "wxt",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "size": "node tests/size.ts",
     "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors",
     "zip": "wxt zip",
     "postinstall": "wxt prepare",
@@ -30,7 +31,7 @@
     "test": "vitest run --coverage",
     "fixtures:capture": "node tests/fixtures/cli.ts",
     "test:e2e": "wxt build --mode e2e && wxt build -b firefox --mode e2e && playwright test -c tests/e2e",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm size"
   },
   "prettier": {},
   "devDependencies": {

@@ -24,19 +24,20 @@ pnpm dev
 
 `pnpm dev` builds the extension and opens Chrome with it loaded, rebuilding as you edit. For Firefox, use `pnpm dev -b firefox`.
 
-| Command                        | What it does                                             |
-| ------------------------------ | -------------------------------------------------------- |
-| `pnpm dev`                     | Run the extension in a development browser               |
-| `pnpm build`                   | Build the production extension into `.output/`           |
-| `pnpm build:firefox`           | Build the Firefox version                                |
-| `pnpm lint:firefox`            | Check the Firefox build the way Firefox Add-ons does     |
-| `pnpm test`                    | Run the unit tests                                       |
-| `pnpm test:e2e`                | Run the end-to-end tests against the mock chat site      |
-| `pnpm fixtures:capture <site>` | Save fresh, scrubbed fixtures from a test account        |
-| `pnpm lint`                    | Lint, including architecture rules                       |
-| `pnpm typecheck`               | Type check                                               |
-| `pnpm format`                  | Format all files                                         |
-| `pnpm check`                   | Everything CI runs: lint, format, types, tests and build |
+| Command                        | What it does                                         |
+| ------------------------------ | ---------------------------------------------------- |
+| `pnpm dev`                     | Run the extension in a development browser           |
+| `pnpm build`                   | Build the production extension into `.output/`       |
+| `pnpm size`                    | Check the build against its size budget              |
+| `pnpm build:firefox`           | Build the Firefox version                            |
+| `pnpm lint:firefox`            | Check the Firefox build the way Firefox Add-ons does |
+| `pnpm test`                    | Run the unit tests                                   |
+| `pnpm test:e2e`                | Run the end-to-end tests against the mock chat site  |
+| `pnpm fixtures:capture <site>` | Save fresh, scrubbed fixtures from a test account    |
+| `pnpm lint`                    | Lint, including architecture rules                   |
+| `pnpm typecheck`               | Type check                                           |
+| `pnpm format`                  | Format all files                                     |
+| `pnpm check`                   | Lint, format, types, unit tests, build and size      |
 
 ## Project structure
 
