@@ -197,41 +197,75 @@ describe("anchors", () => {
 });
 
 describe("cover", () => {
-  const cover = {
-    target: "main[data-thread]",
-    newChatHref: "/",
-    theme: {
-      surface: "--main-surface",
-      text: "--text-primary",
-      fontFrom: "[data-composer]",
-    },
-  };
-
   it("accepts a well-formed cover", () => {
-    expect(siteProblems(withChanges({ cover }))).toEqual([]);
-  });
-
-  it("checks its selectors, link and tokens", () => {
     expect(
       siteProblems(
         withChanges({
-          cover: {
-            target: ".thread",
-            newChatHref: "https://chatgpt.com/",
-            theme: {
-              surface: "white",
-              border: "--border",
-              headingFontFrom: '[aria-label="Greeting"]',
-            },
-          },
+          cover: { target: "main[data-thread]", newChatHref: "/" },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("checks its selector and link", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          cover: { target: ".thread", newChatHref: "https://chatgpt.com/" },
         }),
       ),
     ).toEqual([
       'cover: ".thread" uses a class name',
-      'cover: "[aria-label="Greeting"]" uses the "aria-label" attribute',
       "cover: the new-chat link must be a path on the site",
-      'cover: "white" isn\'t a CSS custom property',
     ]);
+  });
+});
+
+describe("theme", () => {
+  it("accepts well-formed tokens", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          theme: {
+            surface: "--main-surface",
+            text: "--text-primary",
+            fontFrom: "[data-composer]",
+          },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("checks its tokens and selectors", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          theme: {
+            surface: "white",
+            border: "--border",
+            headingFontFrom: '[aria-label="Greeting"]',
+          },
+        }),
+      ),
+    ).toEqual([
+      'theme: "[aria-label="Greeting"]" uses the "aria-label" attribute',
+      'theme: "white" isn\'t a CSS custom property',
+    ]);
+  });
+});
+
+describe("indicator", () => {
+  it("checks its anchor", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          indicator: { anchor: "header [data-testid=temp-chat]" },
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      siteProblems(withChanges({ indicator: { anchor: "#temporary-chat" } })),
+    ).toEqual(['indicator: "#temporary-chat" uses an ID selector']);
   });
 });
 

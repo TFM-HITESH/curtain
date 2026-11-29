@@ -3,6 +3,7 @@ import {
   PAST_ATTRIBUTE,
   resolveTheme,
   type CoverSpec,
+  type SiteTheme,
 } from "@/engine";
 import type { CoverText } from "../strings";
 import { coverCss } from "./cover-css";
@@ -18,6 +19,8 @@ import { coverCss } from "./cover-css";
 
 export interface CoverOptions {
   readonly spec: CoverSpec;
+  /** The site's design tokens. */
+  readonly theme?: SiteTheme | undefined;
   readonly text: CoverText;
   readonly onNewChat: () => void;
   readonly onExit: () => void;
@@ -37,6 +40,7 @@ const LOCK_PATH =
 
 export function createCover({
   spec,
+  theme,
   text,
   onNewChat,
   onExit,
@@ -116,7 +120,7 @@ export function createCover({
     if (!style) {
       style = doc.createElement("style");
       style.setAttribute("data-curtain-cover-style", "");
-      style.textContent = coverCss(resolveTheme(doc, spec.theme));
+      style.textContent = coverCss(resolveTheme(doc, theme));
       doc.documentElement.append(style);
     }
     restorePosition();

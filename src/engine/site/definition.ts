@@ -73,10 +73,29 @@ export interface SiteDefinition {
    * goes missing, the site has probably changed, and the popup says so.
    */
   readonly anchors?: readonly Anchor[];
+  /**
+   * The site's design tokens. Everything Curtain draws itself, like the cover
+   * and the Guest mode pill, takes its colours and fonts from these.
+   */
+  readonly theme?: SiteTheme;
   /** Where and how a past chat is covered. */
   readonly cover?: CoverSpec;
+  /** Where the Guest mode pill goes. */
+  readonly indicator?: IndicatorSpec;
   /** Site menus that get a Guest mode item. */
   readonly menus?: readonly MenuSpec[];
+}
+
+/**
+ * The pill that shows Guest mode is on. It sits next to an element in the
+ * site's header, and falls back to a small chip in the corner if that element
+ * can't be found.
+ */
+export interface IndicatorSpec {
+  /** The header element the pill sits next to, such as the temporary-chat button. */
+  readonly anchor: Selector;
+  /** Which side of the anchor the pill goes. Defaults to "before". */
+  readonly position?: "before" | "after";
 }
 
 /**
@@ -96,27 +115,26 @@ export interface MenuSpec {
   readonly after?: Selector;
 }
 
-/**
- * The cover over a past chat. Its look comes from the site at runtime: CSS
- * custom properties where the site has them, and computed styles otherwise.
- */
+/** The cover over a past chat. */
 export interface CoverSpec {
   /** The chat area to cover: thread and composer, not the sidebar. */
   readonly target: Selector;
   /** Where "New chat" goes, such as "/" or "/new". */
   readonly newChatHref: string;
-  readonly theme?: CoverTheme;
 }
 
-/** The site's own design tokens, as CSS custom property names. */
-export interface CoverTheme {
+/**
+ * The site's own design tokens, as CSS custom property names. Anything left
+ * out is read from the live page instead.
+ */
+export interface SiteTheme {
   readonly surface?: string;
   readonly text?: string;
   readonly muted?: string;
   readonly border?: string;
-  /** An element whose font the cover copies, when `<body>`'s isn't the UI font. */
+  /** An element whose font Curtain copies, when `<body>`'s isn't the UI font. */
   readonly fontFrom?: Selector;
-  /** An element whose font the heading copies, such as a greeting. */
+  /** An element whose font headings copy, such as a greeting. */
   readonly headingFontFrom?: Selector;
 }
 
@@ -221,7 +239,13 @@ export function siteProblems(site: SiteDefinition): string[] {
     }
   }
 
+  if (site.theme) problems.push(...themeProblems(site.theme));
   if (site.cover) problems.push(...coverProblems(site.cover));
+  if (site.indicator) {
+    for (const problem of selectorProblems(site.indicator.anchor)) {
+      problems.push(`indicator: "${site.indicator.anchor}" ${problem}`);
+    }
+  }
 
   const menuIds = new Set<string>();
   for (const menu of site.menus ?? []) {
@@ -241,24 +265,27 @@ export function siteProblems(site: SiteDefinition): string[] {
 }
 
 function coverProblems(cover: CoverSpec): string[] {
-  const problems: string[] = [];
-  const selectors = [
-    cover.target,
-    cover.theme?.fontFrom,
-    cover.theme?.headingFontFrom,
-  ].filter((selector) => selector !== undefined);
-  for (const selector of selectors) {
-    for (const problem of selectorProblems(selector)) {
-      problems.push(`cover: "${selector}" ${problem}`);
-    }
-  }
+  const problems = selectorProblems(cover.target).map(
+    (problem) => `cover: "${cover.target}" ${problem}`,
+  );
   if (!cover.newChatHref.startsWith("/")) {
     problems.push("cover: the new-chat link must be a path on the site");
   }
-  const { surface, text, muted, border } = cover.theme ?? {};
+  return problems;
+}
+
+function themeProblems(theme: SiteTheme): string[] {
+  const problems: string[] = [];
+  for (const selector of [theme.fontFrom, theme.headingFontFrom]) {
+    if (selector === undefined) continue;
+    for (const problem of selectorProblems(selector)) {
+      problems.push(`theme: "${selector}" ${problem}`);
+    }
+  }
+  const { surface, text, muted, border } = theme;
   for (const name of [surface, text, muted, border]) {
     if (name !== undefined && !/^--[\w-]+$/.test(name)) {
-      problems.push(`cover: "${name}" isn't a CSS custom property`);
+      problems.push(`theme: "${name}" isn't a CSS custom property`);
     }
   }
   return problems;

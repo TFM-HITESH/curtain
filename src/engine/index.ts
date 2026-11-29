@@ -2,13 +2,14 @@ export { defineSite, siteProblems } from "./site/definition";
 export type {
   Anchor,
   CoverSpec,
-  CoverTheme,
+  IndicatorSpec,
   MenuSpec,
   IdSource,
   ItemKind,
   Routes,
   Selector,
   SiteDefinition,
+  SiteTheme,
   Surface,
 } from "./site/definition";
 export { selectorProblems } from "./site/selectors";

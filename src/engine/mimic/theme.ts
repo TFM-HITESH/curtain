@@ -1,4 +1,4 @@
-import type { CoverTheme } from "../site/definition";
+import type { SiteTheme } from "../site/definition";
 
 /**
  * Taking Curtain's look from the site.
@@ -47,7 +47,7 @@ function token(name: string | undefined, fallback: string): string {
 
 export function resolveTheme(
   doc: Document,
-  theme: CoverTheme = {},
+  theme: SiteTheme = {},
 ): ResolvedTheme {
   const view = doc.defaultView ?? window;
   const surface = token(theme.surface, pageBackground(doc, view));
