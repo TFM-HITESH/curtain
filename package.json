@@ -26,11 +26,13 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
+    "test:e2e": "wxt build --mode e2e && playwright test -c tests/e2e",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
   },
   "prettier": {},
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",

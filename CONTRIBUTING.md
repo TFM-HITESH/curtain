@@ -29,6 +29,7 @@ pnpm dev
 | `pnpm dev`       | Run the extension in a development browser               |
 | `pnpm build`     | Build the production extension into `.output/`           |
 | `pnpm test`      | Run the unit tests                                       |
+| `pnpm test:e2e`  | Run the end-to-end tests against the mock chat site      |
 | `pnpm lint`      | Lint, including architecture rules                       |
 | `pnpm typecheck` | Type check                                               |
 | `pnpm format`    | Format all files                                         |
@@ -44,9 +45,12 @@ src/
 ├── ui/           Curtain's own interface: in-page components and extension pages.
 ├── sites/        One folder per supported site, describing it as data.
 └── entrypoints/  Extension entry points that wire everything together.
+tests/e2e/        End-to-end tests and the mock chat site they run against.
 ```
 
 Modules depend only inward (`core` → `platform` → `engine` → `ui` → `entrypoints`), and sites never import each other. Other modules are imported only through their alias, such as `@/core`. ESLint enforces these rules, so `pnpm lint` tells you if an import crosses a boundary.
+
+The end-to-end tests load the built extension into Chromium and drive a small fake chat app in `tests/e2e/mock/`, so they need no accounts and make no network requests. The first time, install the browser with `pnpm exec playwright install chromium`. The fake app has the same kinds of lists, menus and pages as the real sites; when the engine learns something new, the mock usually needs a matching piece.
 
 A few principles guide every change:
 
@@ -71,7 +75,7 @@ docs: explain how to refresh site fixtures
 
 Use the site or area as the scope when it helps (`chatgpt`, `claude`, `gemini`, `engine`, `popup`). A CI check enforces the format. Commits on `main` must be signed, and GitHub signs squash merges automatically.
 
-Every pull request runs lint, formatting, type checks, tests, a build, CodeQL and, for workflow changes, zizmor. All checks must pass before merging.
+Every pull request runs lint, formatting, type checks, tests, a build, the end-to-end tests, CodeQL and, for workflow changes, zizmor. All checks must pass before merging.
 
 ## Privacy in contributions
 
