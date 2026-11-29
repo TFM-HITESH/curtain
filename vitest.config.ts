@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [WxtVitest()],
   test: {
     // The end-to-end tests in tests/e2e run with Playwright instead.
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tests/fixtures/**/*.test.ts"],
     passWithNoTests: true,
     coverage: {
       provider: "v8",
