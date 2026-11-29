@@ -40,7 +40,10 @@ export async function closeThisTab(): Promise<void> {
  * command doesn't exist or has no keys.
  */
 export async function commandShortcut(name: string): Promise<string | null> {
-  const commands = await browser.commands.getAll();
+  // Firefox has no commands API until the manifest declares a command.
+  const api = browser.commands as typeof browser.commands | undefined;
+  if (!api) return null;
+  const commands = await api.getAll();
   const shortcut = commands.find((command) => command.name === name)?.shortcut;
   // An unset shortcut is an empty string.
   return shortcut === undefined || shortcut === "" ? null : shortcut;

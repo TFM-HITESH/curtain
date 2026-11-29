@@ -20,7 +20,7 @@ export {
   welcomePageUrl,
 } from "./pages";
 export type { InstallReason } from "./pages";
-export { activeTabUrl, checkForUpdate } from "./tabs";
+export { activeTabUrl, canCheckForUpdate, checkForUpdate } from "./tabs";
 export { uninstallSelf } from "./management";
 export type { UpdateCheck } from "./tabs";
 export { setToolbarIcon, toolbarIconPaths } from "./toolbar";

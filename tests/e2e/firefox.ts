@@ -113,6 +113,11 @@ export interface FirefoxWithExtension {
   readonly context: BrowserContext;
   /** Runs a script in the extension's background page and returns its JSON result. */
   readonly evaluate: (script: string) => Promise<unknown>;
+  /**
+   * Stops the background page. The next event starts it again, and
+   * `evaluate` waits for that.
+   */
+  readonly stopBackground: () => Promise<void>;
 }
 
 export async function launchFirefoxWithExtension(
@@ -150,28 +155,47 @@ export async function launchFirefoxWithExtension(
   };
   const addon = addons?.find((entry) => entry.id === extensionId);
   if (!addon) throw new Error("The installed extension isn't listed.");
-  const watcher = await client.request(addon.actor, "getWatcher", {
+  const addonActor = addon.actor;
+  const watcher = await client.request(addonActor, "getWatcher", {
     isServerTargetSwitchingEnabled: true,
   });
-  const background = client.next(
-    (packet) =>
-      packet.type === "target-available-form" &&
-      String((packet["target"] as { url?: string }).url).endsWith(
-        "_generated_background_page.html",
-      ),
+  // The background page is a target that comes and goes: Firefox stops an
+  // idle background and starts it again on the next event. Each start is a
+  // new target, so the current one is followed as it changes.
+  interface Target {
+    consoleActor: string;
+  }
+  let target: Target | null = null;
+  let targetWaiters: ((found: Target) => void)[] = [];
+  const isBackground = (packet: Packet) =>
+    String((packet["target"] as { url?: string } | undefined)?.url).endsWith(
+      "_generated_background_page.html",
+    );
+  client.each(
+    (packet) => packet.type === "target-available-form" && isBackground(packet),
+    (packet) => {
+      const found = packet["target"] as Target;
+      target = found;
+      for (const resolve of targetWaiters) resolve(found);
+      targetWaiters = [];
+    },
   );
+  const currentTarget = (): Promise<Target> =>
+    target
+      ? Promise.resolve(target)
+      : new Promise((resolve) => targetWaiters.push(resolve));
+
   await client.request(String(watcher["actor"]), "watchTargets", {
     targetType: "frame",
   });
-  const target = (await background)["target"] as { consoleActor: string };
+  await currentTarget();
 
   // A result can arrive in the same chunk as the reply that names it, so
   // results are kept as they come in rather than waited for afterwards.
   const results = new Map<unknown, Packet>();
   const waiting = new Map<unknown, (packet: Packet) => void>();
   client.each(
-    (packet) =>
-      packet.type === "evaluationResult" && packet.from === target.consoleActor,
+    (packet) => packet.type === "evaluationResult",
     (packet) => {
       const id = packet["resultID"];
       const resolve = waiting.get(id);
@@ -185,13 +209,10 @@ export async function launchFirefoxWithExtension(
   );
 
   async function evaluateOnce(text: string): Promise<unknown> {
-    const started = await client.request(
-      target.consoleActor,
-      "evaluateJSAsync",
-      {
-        text,
-      },
-    );
+    const { consoleActor } = await currentTarget();
+    const started = await client.request(consoleActor, "evaluateJSAsync", {
+      text,
+    });
     const id = started["resultID"];
     const result =
       results.get(id) ??
@@ -227,5 +248,11 @@ export async function launchFirefoxWithExtension(
     }
   }
 
-  return { context, evaluate };
+  /** Stops the background, as Firefox does when it's idle. */
+  async function stopBackground(): Promise<void> {
+    target = null;
+    await client.request(addonActor, "terminateBackgroundScript");
+  }
+
+  return { context, evaluate, stopBackground };
 }

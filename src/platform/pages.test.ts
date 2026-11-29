@@ -73,6 +73,11 @@ describe("commandShortcut", () => {
     expect(await commandShortcut("unset")).toBeNull();
     expect(await commandShortcut("missing")).toBeNull();
   });
+
+  it("finds nothing where there's no commands API, as on Firefox", async () => {
+    vi.spyOn(browser, "commands", "get").mockReturnValue(undefined as never);
+    expect(await commandShortcut("toggle")).toBeNull();
+  });
 });
 
 describe("onInstalled", () => {
