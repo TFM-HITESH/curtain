@@ -16,7 +16,12 @@ function render(
     Promise.resolve("no_update" as const),
   ),
 ) {
-  const actions = { turnOn: vi.fn(), exit: vi.fn(), checkForUpdate };
+  const actions = {
+    turnOn: vi.fn(),
+    exit: vi.fn(),
+    openSettings: vi.fn(),
+    checkForUpdate,
+  };
   document.body.append(
     renderHome(model, {
       text: POPUP_TEXT,
@@ -156,6 +161,7 @@ describe("renderHome", () => {
             actions: {
               turnOn: vi.fn(),
               exit: vi.fn(),
+              openSettings: vi.fn(),
               checkForUpdate: vi.fn(),
             },
           },
@@ -185,7 +191,9 @@ describe("renderPinScreen", () => {
   it("wraps the dialog with a way back", () => {
     const onBack = vi.fn();
     const dialog = document.createElement("div");
-    document.body.append(renderPinScreen(POPUP_TEXT, dialog, onBack));
+    document.body.append(
+      renderPinScreen("Exit guest mode", POPUP_TEXT, dialog, onBack),
+    );
     expect(document.querySelector("[data-brand]")?.textContent).toBe(
       "Exit guest mode",
     );

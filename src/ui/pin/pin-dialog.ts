@@ -23,6 +23,8 @@ export interface PinDialogOptions {
   readonly onClose: (done: boolean) => void;
   /** Milliseconds left of a lockout that's already running. */
   readonly lockedForMs?: number;
+  /** Something to say from the start, such as why it's asking again. */
+  readonly message?: string;
   readonly now?: () => number;
 }
 
@@ -53,6 +55,7 @@ export function createPinDialog({
   submit,
   onClose,
   lockedForMs = 0,
+  message: opening,
   now = Date.now,
 }: PinDialogOptions): PinDialog {
   let closed = false;
@@ -282,6 +285,7 @@ export function createPinDialog({
     digits[0]?.focus();
   }
 
+  if (opening !== undefined) say(opening, "alert");
   if (lockedForMs > 0) lock(lockedForMs);
 
   return {

@@ -1,10 +1,16 @@
-import { SITE_IDS, type SiteId, type StorageState } from "@/core";
+import {
+  SITE_IDS,
+  lockoutRemaining,
+  type SiteId,
+  type StorageState,
+} from "@/core";
 import {
   activeTabUrl,
   checkForUpdate,
   messages,
   onStateChanged,
   readState,
+  uninstallSelf,
   type ActionResult,
   type StateChanges,
   type UpdateCheck,
@@ -14,10 +20,13 @@ import {
   PIN_TEXT,
   POPUP_TEXT,
   createPinDialog,
+  applyTheme,
   renderHome,
   renderPinScreen,
+  renderSettings,
   type HomeModel,
   type PinDialog,
+  type SettingsModel,
 } from "@/ui";
 
 /**
@@ -25,8 +34,9 @@ import {
  * the in-page menu item can't be found.
  *
  * It reads Guest mode's state, follows changes while it's open, and sends
- * every action to the background worker. Exiting with a PIN set switches to
- * the PIN screen.
+ * every action to the background worker. Anything that needs the PIN, from
+ * exiting to resetting, switches to a PIN screen first. Settings are only
+ * offered while Guest mode is off.
  */
 
 export interface PopupOptions {
@@ -35,6 +45,7 @@ export interface PopupOptions {
   /** Only tests change these. */
   readonly activeUrl?: () => Promise<URL | null>;
   readonly updateCheck?: () => Promise<UpdateCheck>;
+  readonly uninstall?: () => Promise<void>;
   readonly formatTime?: (time: number) => string;
 }
 
@@ -74,11 +85,43 @@ export function openChatIn(url: URL | null) {
   return site && chatId ? { site: site.id, chatId } : undefined;
 }
 
+export function settingsModel(state: StorageState): SettingsModel {
+  return {
+    pinSet: state.pin !== null,
+    sites: state.prefs.sites,
+    showIndicator: state.prefs.showIndicator,
+    theme: state.prefs.theme,
+    marks: SITE_IDS.reduce((sum, site) => sum + state.marks[site].length, 0),
+  };
+}
+
+/** PIN screens belong to exiting, which happens while Guest mode is on, or to settings, which are only open while it's off. */
+type Screen = "home" | "settings" | "exit-pin" | "settings-pin";
+
+interface PinStep {
+  /** The screen's title, naming what the PIN is for. */
+  readonly heading: string;
+  readonly title: string;
+  readonly body: string;
+  readonly submit: (pin: string) => Promise<ActionResult>;
+  /** Called once the PIN was accepted. */
+  readonly done: () => void;
+  /** Where Back and Cancel go. */
+  readonly back: () => void;
+  readonly message?: string;
+  /** Milliseconds left of a lockout, for steps that check the stored PIN. */
+  readonly lockedForMs?: number;
+  readonly screen: "exit-pin" | "settings-pin";
+}
+
+const ignore = () => undefined;
+
 export async function startPopup({
   doc = document,
   now = Date.now,
   activeUrl = activeTabUrl,
   updateCheck = checkForUpdate,
+  uninstall = uninstallSelf,
   formatTime,
 }: PopupOptions = {}): Promise<void> {
   const [state, url] = await Promise.all([
@@ -86,64 +129,236 @@ export async function startPopup({
     activeUrl().catch(() => null),
   ]);
   let current = state;
+  let screen: Screen = "home";
   let pin: PinDialog | null = null;
+  const text = POPUP_TEXT;
 
-  function show(screen: HTMLElement) {
-    doc.body.replaceChildren(screen);
+  /**
+   * Shows a screen. When the same screen is drawn again after a change, the
+   * control that had focus gets it back, so keyboard use isn't interrupted.
+   */
+  function show(next: Screen, element: HTMLElement) {
+    const controls = () => [
+      ...doc.body.querySelectorAll<HTMLElement>("button, a, input"),
+    ];
+    const focused =
+      next === screen && doc.activeElement instanceof HTMLElement
+        ? controls().indexOf(doc.activeElement)
+        : -1;
+    pin?.destroy();
+    pin = null;
+    screen = next;
+    doc.body.replaceChildren(element);
+    if (focused >= 0) controls()[focused]?.focus();
   }
 
   function home() {
-    pin?.destroy();
-    pin = null;
     show(
+      "home",
       renderHome(homeModel(current, url), {
-        text: POPUP_TEXT,
-        actions: { turnOn, exit, checkForUpdate: updateCheck },
+        text,
+        actions: {
+          turnOn,
+          exit,
+          openSettings: settings,
+          checkForUpdate: updateCheck,
+        },
         ...(formatTime ? { formatTime } : {}),
       }),
     );
   }
 
-  function turnOn() {
-    const openChat = openChatIn(url);
-    messages
-      .send("guest/turn-on", openChat ? { openChat } : {})
-      .catch(() => undefined);
+  function send(result: Promise<ActionResult>) {
+    result.catch(ignore);
   }
 
-  function askForPin(lockedForMs: number) {
-    pin = createPinDialog({
-      title: POPUP_TEXT.pinTitle,
-      body: POPUP_TEXT.pinBody,
+  function settings() {
+    show(
+      "settings",
+      renderSettings(settingsModel(current), text, {
+        back: home,
+        setPin: () => {
+          choosePin();
+        },
+        changePin: () => {
+          withCurrentPin(text.changePin, (currentPin) => {
+            choosePin(currentPin);
+          });
+        },
+        removePin: () => {
+          withCurrentPin(text.removePin, settings, (currentPin) =>
+            messages.send("pin/remove", { currentPin }),
+          );
+        },
+        setSite: (site, on) => {
+          send(messages.send("prefs/set", { sites: { [site]: on } }));
+        },
+        setShowIndicator: (showIndicator) => {
+          send(messages.send("prefs/set", { showIndicator }));
+        },
+        setTheme: (theme) => {
+          send(messages.send("prefs/set", { theme }));
+        },
+        clearMarks: () => {
+          send(messages.send("marks/clear", {}));
+        },
+        reset: () => {
+          if (current.pin === null) send(messages.send("data/reset", {}));
+          else
+            withCurrentPin(text.resetRow, settings, (currentPin) =>
+              messages.send("data/reset", { currentPin }),
+            );
+        },
+        uninstall: () => {
+          uninstall().catch(ignore);
+        },
+      }),
+    );
+  }
+
+  function pinStep(step: PinStep) {
+    const dialog = createPinDialog({
+      title: step.title,
+      body: step.body,
       text: PIN_TEXT,
-      submit: (value): Promise<ActionResult> =>
-        messages.send("guest/turn-off", { pin: value }),
-      onClose: home,
-      lockedForMs,
+      submit: step.submit,
+      onClose: (accepted) => {
+        if (accepted) step.done();
+        else step.back();
+      },
+      lockedForMs: step.lockedForMs ?? 0,
+      ...(step.message === undefined ? {} : { message: step.message }),
       now,
     });
-    show(renderPinScreen(POPUP_TEXT, pin.element, home));
-    pin.focus();
+    show(
+      step.screen,
+      renderPinScreen(step.heading, text, dialog.element, step.back),
+    );
+    pin = dialog;
+    dialog.focus();
+  }
+
+  /**
+   * Asks for the current PIN. With `action`, the PIN goes along with it and
+   * `done` follows; without, the PIN is only checked, then handed to `done`.
+   */
+  function withCurrentPin(
+    heading: string,
+    done: (currentPin: string) => void,
+    action?: (currentPin: string) => Promise<ActionResult>,
+  ) {
+    let entered = "";
+    pinStep({
+      heading,
+      title: text.currentPinTitle,
+      body: text.currentPinBody,
+      lockedForMs: lockoutRemaining(current.lockout, now()),
+      screen: "settings-pin",
+      submit: (value) => {
+        entered = value;
+        return action
+          ? action(value)
+          : messages.send("pin/verify", { pin: value });
+      },
+      done: () => {
+        done(entered);
+      },
+      back: settings,
+    });
+  }
+
+  /** Asks for a new PIN twice, then saves it. */
+  function choosePin(currentPin?: string, message?: string) {
+    const heading = currentPin === undefined ? text.setPin : text.changePin;
+    let first = "";
+    pinStep({
+      heading,
+      title: text.newPinTitle,
+      body: text.newPinBody,
+      screen: "settings-pin",
+      // Nothing to check yet: the new PIN is only kept until it's confirmed.
+      submit: (value) => {
+        first = value;
+        return Promise.resolve({ ok: true });
+      },
+      done: () => {
+        confirmPin(first);
+      },
+      back: settings,
+      ...(message === undefined ? {} : { message }),
+    });
+
+    function confirmPin(firstPin: string) {
+      let matched = true;
+      pinStep({
+        heading,
+        title: text.confirmPinTitle,
+        body: text.confirmPinBody,
+        screen: "settings-pin",
+        submit: (value) => {
+          matched = value === firstPin;
+          if (!matched) return Promise.resolve({ ok: true });
+          return messages.send(
+            "pin/set",
+            currentPin === undefined
+              ? { pin: value }
+              : { pin: value, currentPin },
+          );
+        },
+        done: () => {
+          if (matched) settings();
+          else choosePin(currentPin, text.pinMismatch);
+        },
+        back: settings,
+      });
+    }
+  }
+
+  function turnOn() {
+    const openChat = openChatIn(url);
+    send(messages.send("guest/turn-on", openChat ? { openChat } : {}));
   }
 
   function exit() {
-    messages.send("guest/turn-off", {}).then(
-      (result) => {
-        if (result.ok) return;
-        if (result.reason === "pin-required") askForPin(0);
-        else if (result.reason === "locked-out") askForPin(result.retryInMs);
-      },
-      () => undefined,
-    );
+    messages.send("guest/turn-off", {}).then((result) => {
+      if (result.ok) return;
+      if (result.reason !== "pin-required" && result.reason !== "locked-out")
+        return;
+      pinStep({
+        heading: text.exit,
+        title: text.pinTitle,
+        body: text.pinBody,
+        lockedForMs: result.reason === "locked-out" ? result.retryInMs : 0,
+        screen: "exit-pin",
+        submit: (value) => messages.send("guest/turn-off", { pin: value }),
+        done: home,
+        back: home,
+      });
+    }, ignore);
   }
 
   onStateChanged((changes: StateChanges) => {
     current = { ...current, ...changes };
-    if (changes.guest === undefined && changes.health === undefined) return;
-    // Stay on the PIN screen while it's in use, unless Guest mode ended.
-    if (pin && current.guest) return;
-    home();
+    if (changes.prefs) applyTheme(current.prefs.theme, doc);
+    switch (screen) {
+      case "home":
+        if (changes.guest !== undefined || changes.health !== undefined) home();
+        break;
+      case "settings":
+        // Guest mode turned on from a site closes settings.
+        if (current.guest) home();
+        else settings();
+        break;
+      case "settings-pin":
+        if (current.guest) home();
+        break;
+      case "exit-pin":
+        // Guest mode ended some other way.
+        if (!current.guest) home();
+        break;
+    }
   });
 
+  applyTheme(current.prefs.theme, doc);
   home();
 }

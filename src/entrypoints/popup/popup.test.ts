@@ -1,10 +1,15 @@
 // @vitest-environment happy-dom
-import { createGuestState, defaultState, startSession } from "@/core";
+import {
+  createGuestState,
+  defaultPrefs,
+  defaultState,
+  startSession,
+} from "@/core";
 import { defineSite } from "@/engine";
-import { messages, writeState, type ActionResult } from "@/platform";
+import { messages, readState, writeState, type ActionResult } from "@/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { homeModel, openChatIn, startPopup } from "./popup";
+import { homeModel, openChatIn, settingsModel, startPopup } from "./popup";
 
 vi.mock("@/sites", async (original) => {
   const real = await original<typeof import("@/sites")>();
@@ -277,7 +282,9 @@ describe("startPopup", () => {
       // Other changes don't interrupt it.
       await writeState({ health: defaultState().health });
       expect(screen()).toBe("pin");
-      await writeState({ prefs: { onboarded: true, colorScheme: "dark" } });
+      await writeState({
+        prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "dark" },
+      });
       expect(screen()).toBe("pin");
 
       await writeState({ guest: null });
@@ -308,5 +315,251 @@ describe("startPopup", () => {
     expect(document.querySelector("[data-status-detail]")?.textContent).toBe(
       "Since noon",
     );
+  });
+});
+
+describe("settingsModel", () => {
+  it("reads the settings and counts marks on every site", () => {
+    const state = defaultState();
+    expect(
+      settingsModel({
+        ...state,
+        marks: { chatgpt: ["a"], claude: ["b", "c"], gemini: [] },
+      }),
+    ).toEqual({
+      pinSet: false,
+      sites: { chatgpt: true, claude: true, gemini: true },
+      showIndicator: true,
+      theme: "system",
+      marks: 3,
+    });
+  });
+});
+
+describe("settings", () => {
+  const PIN = {
+    algo: "PBKDF2-SHA256",
+    iterations: 1,
+    salt: "c2FsdA==",
+    hash: "aGFzaA==",
+  } as const;
+  const title = () => document.querySelector("h1")?.textContent;
+  const dialogTitle = () =>
+    document.querySelector("[data-pin-title]")?.textContent;
+  const alert = () => document.querySelector("[role=alert]")?.textContent;
+
+  async function openSettings(options: Parameters<typeof startPopup>[0] = {}) {
+    await startPopup({ activeUrl: () => Promise.resolve(null), ...options });
+    button("Settings")?.click();
+    expect(screen()).toBe("settings");
+  }
+
+  it("goes back home", async () => {
+    await openSettings();
+    button("Back")?.click();
+    expect(screen()).toBe("home");
+  });
+
+  it("sends each setting to the worker and redraws from storage", async () => {
+    const set = vi.fn(async (request: object): Promise<ActionResult> => {
+      const { prefs } = await readState();
+      await writeState({ prefs: { ...prefs, ...request } });
+      return { ok: true };
+    });
+    const clear = vi.fn((): ActionResult => ({ ok: true }));
+    stopHandling = messages.handle({ "prefs/set": set, "marks/clear": clear });
+    await writeState({ marks: { chatgpt: ["a"], claude: [], gemini: [] } });
+    await openSettings();
+
+    button("Gemini")?.click();
+    await vi.waitFor(() => {
+      expect(set).toHaveBeenLastCalledWith(
+        { sites: { gemini: false } },
+        expect.anything(),
+      );
+    });
+    document
+      .querySelector<HTMLButtonElement>("[aria-labelledby=curtain-pill-label]")
+      ?.click();
+    await vi.waitFor(() => {
+      expect(set).toHaveBeenLastCalledWith(
+        { showIndicator: false },
+        expect.anything(),
+      );
+    });
+    button("Dark")?.click();
+    await vi.waitFor(() => {
+      expect(set).toHaveBeenLastCalledWith(
+        { theme: "dark" },
+        expect.anything(),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    });
+    expect(screen()).toBe("settings");
+
+    button("Clear all")?.click();
+    button("Clear all?")?.click();
+    await settle();
+    expect(clear).toHaveBeenCalledWith({}, expect.anything());
+    await writeState({ prefs: defaultPrefs() });
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+
+  it("keeps focus on the control that was used when it redraws", async () => {
+    await openSettings();
+    const claude = button("Claude");
+    claude?.focus();
+    await writeState({ prefs: { ...defaultPrefs(), showIndicator: false } });
+    expect(button("Claude")).not.toBe(claude);
+    expect(document.activeElement).toBe(button("Claude"));
+  });
+
+  it("goes home if Guest mode turns on meanwhile", async () => {
+    await openSettings();
+    await writeState({ guest: createGuestState(Date.now()) });
+    expect(screen()).toBe("home");
+    expect(mode()).toBe("on");
+  });
+
+  it("sets a PIN after asking for it twice", async () => {
+    const set = vi.fn(async (): Promise<ActionResult> => {
+      await writeState({ pin: PIN });
+      return { ok: true };
+    });
+    stopHandling = messages.handle({ "pin/set": set });
+    await openSettings();
+    button("Set a PIN")?.click();
+    expect(screen()).toBe("pin");
+    expect(title()).toBe("Set a PIN");
+    expect(dialogTitle()).toBe("Choose a PIN");
+
+    type("1111");
+    await vi.waitFor(() => {
+      expect(dialogTitle()).toBe("Enter it again");
+    });
+    type("2222");
+    await vi.waitFor(() => {
+      expect(alert()).toBe("Those didn't match. Try again.");
+    });
+    expect(dialogTitle()).toBe("Choose a PIN");
+    expect(set).not.toHaveBeenCalled();
+
+    type("1234");
+    await vi.waitFor(() => {
+      expect(dialogTitle()).toBe("Enter it again");
+    });
+    type("1234");
+    await vi.waitFor(() => {
+      expect(screen()).toBe("settings");
+    });
+    expect(set).toHaveBeenCalledWith({ pin: "1234" }, expect.anything());
+    expect(button("Change PIN")).toBeDefined();
+  });
+
+  it("changes a PIN after checking the current one", async () => {
+    await writeState({ pin: PIN });
+    const verify = vi.fn(({ pin }: { pin: string }): ActionResult =>
+      pin === "1234"
+        ? { ok: true }
+        : { ok: false, reason: "wrong-pin", attemptsLeft: 4 },
+    );
+    const set = vi.fn((): ActionResult => ({ ok: true }));
+    stopHandling = messages.handle({ "pin/verify": verify, "pin/set": set });
+    await openSettings();
+    button("Change PIN")?.click();
+    expect(title()).toBe("Change PIN");
+    expect(dialogTitle()).toBe("Enter your current PIN");
+    type("0000");
+    await vi.waitFor(() => {
+      expect(alert()).toContain("4 tries left");
+    });
+    type("1234");
+    await vi.waitFor(() => {
+      expect(dialogTitle()).toBe("Choose a PIN");
+    });
+    type("5678");
+    await vi.waitFor(() => {
+      expect(dialogTitle()).toBe("Enter it again");
+    });
+    type("5678");
+    await vi.waitFor(() => {
+      expect(screen()).toBe("settings");
+    });
+    expect(set).toHaveBeenCalledWith(
+      { pin: "5678", currentPin: "1234" },
+      expect.anything(),
+    );
+  });
+
+  it("removes a PIN with the current one", async () => {
+    await writeState({ pin: PIN });
+    const remove = vi.fn((): ActionResult => ({ ok: true }));
+    stopHandling = messages.handle({ "pin/remove": remove });
+    await openSettings();
+    button("Remove PIN")?.click();
+    expect(title()).toBe("Remove PIN");
+    type("1234");
+    await vi.waitFor(() => {
+      expect(screen()).toBe("settings");
+    });
+    expect(remove).toHaveBeenCalledWith(
+      { currentPin: "1234" },
+      expect.anything(),
+    );
+  });
+
+  it("shows a lockout that's already running when asking for the PIN", async () => {
+    await writeState({ pin: PIN, lockout: { failures: 0, until: 30_000 } });
+    await openSettings({ now: () => 0 });
+    button("Remove PIN")?.click();
+    expect(dialogTitle()).toBe("Too many tries");
+  });
+
+  it("goes back to settings on Cancel or Back", async () => {
+    await writeState({ pin: PIN });
+    await openSettings();
+    button("Remove PIN")?.click();
+    button("Cancel")?.click();
+    expect(screen()).toBe("settings");
+    button("Set a PIN")?.click();
+    expect(button("Set a PIN")).toBeUndefined();
+  });
+
+  it("resets with the PIN, or after asking once more without one", async () => {
+    const reset = vi.fn((): ActionResult => ({ ok: true }));
+    stopHandling = messages.handle({ "data/reset": reset });
+    await openSettings();
+    button("Reset")?.click();
+    button("Reset everything?")?.click();
+    await settle();
+    expect(reset).toHaveBeenLastCalledWith({}, expect.anything());
+
+    await writeState({ pin: PIN });
+    button("Reset")?.click();
+    expect(title()).toBe("Reset Curtain");
+    type("1234");
+    await vi.waitFor(() => {
+      expect(screen()).toBe("settings");
+    });
+    expect(reset).toHaveBeenLastCalledWith(
+      { currentPin: "1234" },
+      expect.anything(),
+    );
+  });
+
+  it("closes a PIN screen in settings if Guest mode turns on", async () => {
+    await openSettings();
+    button("Set a PIN")?.click();
+    await writeState({ guest: createGuestState(Date.now()) });
+    expect(screen()).toBe("home");
+  });
+
+  it("uninstalls through the browser", async () => {
+    const uninstall = vi.fn(() => Promise.reject(new Error("cancelled")));
+    await openSettings({ uninstall });
+    button("Uninstall Curtain")?.click();
+    expect(uninstall).toHaveBeenCalledOnce();
   });
 });

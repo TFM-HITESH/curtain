@@ -12,6 +12,7 @@ export type { StateChanges } from "./storage";
 export { messages } from "./messages";
 export { pinPageUrl } from "./pages";
 export { activeTabUrl, checkForUpdate } from "./tabs";
+export { uninstallSelf } from "./management";
 export type { UpdateCheck } from "./tabs";
 export { setToolbarIcon, toolbarIconPaths } from "./toolbar";
 export type { ToolbarIcon } from "./toolbar";

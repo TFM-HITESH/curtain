@@ -38,6 +38,8 @@ export type {
 export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
 export { fill } from "./format";
-export { header, renderHome, renderPinScreen, reportUrl } from "./popup/home";
+export { renderHome, renderPinScreen, reportUrl } from "./popup/home";
 export type { HomeActions, HomeModel, HomeOptions } from "./popup/home";
 export { siteLogo } from "./popup/logos";
+export { renderSettings } from "./popup/settings";
+export type { SettingsActions, SettingsModel } from "./popup/settings";
