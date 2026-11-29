@@ -16,3 +16,14 @@ export const MENU_TEXT = {
   turnOn: "Guest mode",
   turnOff: "Exit guest mode",
 } as const;
+
+export const INDICATOR_TEXT = {
+  label: "Guest mode",
+  announcement: "Guest mode on",
+  details: "Guest mode is on. Only chats from this session are shown.",
+  exit: "Exit guest mode",
+} as const;
+
+export type IndicatorText = Readonly<
+  Record<keyof typeof INDICATOR_TEXT, string>
+>;
