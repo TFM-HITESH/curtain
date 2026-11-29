@@ -6,16 +6,38 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
+import { hashPin } from "../../src/core/pin/pin.ts";
+import { launchFirefoxWithExtension } from "./firefox.ts";
 import { MOCK_ORIGIN } from "./mock/origin";
 
 /**
  * Runs each test in a fresh browser profile with the end-to-end build of the
- * extension loaded. Requests are answered by the mock site, and anything else
- * is blocked, so nothing leaves the machine.
+ * extension loaded, in Chromium or Firefox. Requests are answered by the mock
+ * site, and anything else is blocked, so nothing leaves the machine.
  */
 
-const extension = new URL("../../.output/chrome-mv3-e2e", import.meta.url)
-  .pathname;
+const builds = {
+  chromium: new URL("../../.output/chrome-mv3-e2e", import.meta.url).pathname,
+  firefox: new URL("../../.output/firefox-mv3-e2e", import.meta.url).pathname,
+};
+const FIREFOX_ID = "curtain@tfm-hitesh.github.io";
+
+/** Runs code in the extension's background, in either browser. */
+export interface Extension {
+  evaluate<T, A = undefined>(
+    script: (arg: A) => T | Promise<T>,
+    arg?: A,
+  ): Promise<T>;
+}
+
+const extensions = new WeakMap<BrowserContext, Extension>();
+
+/** The extension loaded into a test's browser. */
+export function extensionIn(context: BrowserContext): Extension {
+  const found = extensions.get(context);
+  if (!found) throw new Error("No extension in this context.");
+  return found;
+}
 
 const app = (name: string) =>
   readFileSync(new URL(`mock/app/${name}`, import.meta.url), "utf8");
@@ -58,6 +80,53 @@ async function serveMockSite(context: BrowserContext) {
 
 const isWelcome = (page: Page) => page.url().endsWith("/welcome.html");
 
+async function launchChromium(keepWelcome: boolean) {
+  const build = builds.chromium;
+  const context = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    args: [`--disable-extensions-except=${build}`, `--load-extension=${build}`],
+  });
+  // Installing opens the welcome page. Other tests don't want it in the way.
+  const welcome =
+    context.pages().find(isWelcome) ??
+    (await context.waitForEvent("page", { predicate: isWelcome }));
+  await welcome.waitForLoadState();
+  if (!keepWelcome) await welcome.close();
+  const worker =
+    context.serviceWorkers()[0] ??
+    (await context.waitForEvent("serviceworker"));
+  extensions.set(context, {
+    evaluate: (script, arg) => worker.evaluate(script, arg as never),
+  });
+  return context;
+}
+
+async function launchFirefox() {
+  const { context, evaluate } = await launchFirefoxWithExtension(
+    builds.firefox,
+    FIREFOX_ID,
+  );
+  extensions.set(context, {
+    evaluate: async (script, arg) =>
+      (await evaluate(
+        `(${script.toString()})(${JSON.stringify(arg ?? null)})`,
+      )) as never,
+  });
+  // Playwright can't drive Firefox's extension pages, so the welcome page is
+  // closed from the extension's side once it opens.
+  await extensionIn(context).evaluate(async () => {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const views = chrome.extension.getViews({ type: "tab" });
+      if (views.length > 0) {
+        for (const view of views) view.close();
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  });
+  return context;
+}
+
 export const test = base.extend<{
   context: BrowserContext;
   page: Page;
@@ -66,21 +135,12 @@ export const test = base.extend<{
   keepWelcome: boolean;
 }>({
   keepWelcome: [false, { option: true }],
-  context: async ({ keepWelcome }, use) => {
-    const context = await chromium.launchPersistentContext("", {
-      channel: "chromium",
-      args: [
-        `--disable-extensions-except=${extension}`,
-        `--load-extension=${extension}`,
-      ],
-    });
+  context: async ({ keepWelcome, browserName }, use) => {
+    const context =
+      browserName === "firefox"
+        ? await launchFirefox()
+        : await launchChromium(keepWelcome);
     await serveMockSite(context);
-    // Installing opens the welcome page. Other tests don't want it in the way.
-    const welcome =
-      context.pages().find(isWelcome) ??
-      (await context.waitForEvent("page", { predicate: isWelcome }));
-    await welcome.waitForLoadState();
-    if (!keepWelcome) await welcome.close();
     await use(context);
     await context.close();
   },
@@ -119,23 +179,28 @@ export async function sendFirstMessage(page: Page, text: string) {
   await expect(page).toHaveURL(/\/c\//);
 }
 
-/** Sets the Guest mode PIN, the way the popup will. */
+/** Sets the Guest mode PIN, stored the way the worker stores it. */
 export async function setPin(context: BrowserContext, pin: string) {
-  const worker =
-    context.serviceWorkers()[0] ??
-    (await context.waitForEvent("serviceworker"));
-  const id = new URL(worker.url()).host;
-  const page = await context.newPage();
-  // Any extension page can message the worker; this one has no other effect
-  // when opened without a purpose.
-  await page.goto(`chrome-extension://${id}/pin.html`);
-  const result = await page.evaluate(
-    (request) =>
-      chrome.runtime.sendMessage({ curtain: true, type: "pin/set", request }),
-    { pin },
+  const record = await hashPin(pin, { iterations: 1000 });
+  await extensionIn(context).evaluate(
+    (value) =>
+      chrome.storage.local.set({
+        pin: value,
+        lockout: { failures: 0, until: 0 },
+      }),
+    record,
   );
-  expect(result).toEqual({ ok: true, value: { ok: true } });
-  await page.close();
+}
+
+/** Writes some of the extension's stored state, in either browser. */
+export async function writeState(
+  context: BrowserContext,
+  values: Record<string, unknown>,
+) {
+  await extensionIn(context).evaluate(
+    (state) => chrome.storage.local.set(state),
+    values,
+  );
 }
 
 /**
@@ -158,8 +223,9 @@ export async function openPopup(context: BrowserContext, tabUrl?: string) {
   return popup;
 }
 
-/** The extension APIs used from pages above. */
+/** The extension APIs used above, inside the extension or its pages. */
 declare const chrome: {
-  runtime: { sendMessage(message: object): Promise<unknown> };
-  tabs: { query(query: object): Promise<unknown> };
+  extension: { getViews(filter: { type: "tab" }): Window[] };
+  storage: { local: { set(values: object): Promise<void> } };
+  tabs: { query(query: object): Promise<{ url?: string }[]> };
 };

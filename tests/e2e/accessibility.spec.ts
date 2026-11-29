@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { BrowserContext, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import {
   chooseFromMenu,
   expect,
@@ -7,6 +7,7 @@ import {
   openPopup,
   setPin,
   test,
+  writeState,
 } from "./fixtures.ts";
 import { MOCK_ORIGIN } from "./mock/origin.ts";
 
@@ -30,17 +31,6 @@ async function check(page: Page, include?: string) {
   expect(summary).toEqual([]);
 }
 
-async function workerOf(context: BrowserContext) {
-  return (
-    context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"))
-  );
-}
-
-/** The extension APIs used from the worker below. */
-declare const chrome: {
-  storage: { local: { set(values: object): Promise<void> } };
-};
-
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`in ${scheme} mode`, () => {
     test.use({ colorScheme: scheme });
@@ -48,17 +38,14 @@ for (const scheme of ["light", "dark"] as const) {
     test("popup screens", async ({ context }) => {
       // Many screens, each checked in full.
       test.setTimeout(60_000);
-      const worker = await workerOf(context);
-      await worker.evaluate(() =>
-        chrome.storage.local.set({
-          marks: { chatgpt: ["a", "b"], claude: [], gemini: [] },
-          health: {
-            chatgpt: { missing: ["sidebar"], failures: [], checkedAt: 1 },
-            claude: { missing: [], failures: [], checkedAt: 1 },
-            gemini: { missing: [], failures: [], checkedAt: 1 },
-          },
-        }),
-      );
+      await writeState(context, {
+        marks: { chatgpt: ["a", "b"], claude: [], gemini: [] },
+        health: {
+          chatgpt: { missing: ["sidebar"], failures: [], checkedAt: 1 },
+          claude: { missing: [], failures: [], checkedAt: 1 },
+          gemini: { missing: [], failures: [], checkedAt: 1 },
+        },
+      });
 
       const away = await openPopup(context);
       await expect(away.getByText("Guest mode works on")).toBeVisible();

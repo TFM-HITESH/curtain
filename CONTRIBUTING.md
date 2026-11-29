@@ -54,7 +54,7 @@ tests/fixtures/   Tooling that captures and scrubs site fixtures.
 
 Modules depend only inward (`core` → `platform` → `engine` → `ui` → `entrypoints`), and sites never import each other. Other modules are imported only through their alias, such as `@/core`. ESLint enforces these rules, so `pnpm lint` tells you if an import crosses a boundary.
 
-The end-to-end tests load the built extension into Chromium and drive a small fake chat app in `tests/e2e/mock/`, so they need no accounts and make no network requests. The first time, install the browser with `pnpm exec playwright install chromium`. The fake app has the same kinds of lists, menus and pages as the real sites; when the engine learns something new, the mock usually needs a matching piece.
+The end-to-end tests load the built extension into Chromium and Firefox and drive a small fake chat app in `tests/e2e/mock/`, so they need no accounts and make no network requests. The first time, install the browsers with `pnpm exec playwright install chromium firefox`. Playwright can't drive Firefox's extension pages, so Firefox runs the tests that happen on the sites, and the popup and welcome page tests run on Chromium. Add `--project=chromium` or `--project=firefox` to run one browser. The fake app has the same kinds of lists, menus and pages as the real sites; when the engine learns something new, the mock usually needs a matching piece.
 
 A few principles guide every change:
 

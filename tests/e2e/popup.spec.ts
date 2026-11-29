@@ -1,5 +1,12 @@
 import type { Page } from "@playwright/test";
-import { expect, open, openPopup, setPin, test } from "./fixtures.ts";
+import {
+  expect,
+  open,
+  openPopup,
+  setPin,
+  test,
+  writeState,
+} from "./fixtures.ts";
 import { MOCK_ORIGIN } from "./mock/origin.ts";
 
 const sidebar = (page: Page) => page.locator("nav[data-sidebar]");
@@ -114,15 +121,10 @@ test("the ⋯ menu works from the keyboard", async ({ context }) => {
 });
 
 test("shows and clears the chats shown in guest mode", async ({ context }) => {
-  const worker =
-    context.serviceWorkers()[0] ??
-    (await context.waitForEvent("serviceworker"));
   const popup = await openPopup(context, `${MOCK_ORIGIN}/`);
-  await worker.evaluate(() =>
-    chrome.storage.local.set({
-      marks: { chatgpt: ["a", "b"], claude: ["c"], gemini: [] },
-    }),
-  );
+  await writeState(context, {
+    marks: { chatgpt: ["a", "b"], claude: ["c"], gemini: [] },
+  });
   await popup.reload();
 
   await popup.getByRole("button", { name: "2 chats on ChatGPT" }).click();
@@ -154,11 +156,6 @@ test("hides the menu, footer and marks while Guest mode is on", async ({
   await expect(popup.getByRole("contentinfo")).toHaveCount(0);
   await expect(popup.getByText("Shown in guest mode")).toHaveCount(0);
 });
-
-/** The extension API used from the worker above. */
-declare const chrome: {
-  storage: { local: { set(values: object): Promise<void> } };
-};
 
 test("reports a problem with only the listed details", async ({ context }) => {
   const popup = await openPopup(context, `${MOCK_ORIGIN}/c/c-old-today`);
