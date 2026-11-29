@@ -38,7 +38,7 @@ Curtain is built for moments like these:
 |                               | Status         |
 | ----------------------------- | -------------- |
 | Chrome, Edge, Brave (desktop) | In development |
-| Firefox                       | Planned        |
+| Firefox (desktop)             | In development |
 | ChatGPT · Claude · Gemini     | In development |
 
 ## Contributing
