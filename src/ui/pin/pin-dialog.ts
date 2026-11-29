@@ -25,6 +25,11 @@ export interface PinDialogOptions {
   readonly lockedForMs?: number;
   /** Something to say from the start, such as why it's asking again. */
   readonly message?: string;
+  /**
+   * Part of a page rather than a dialog over it: a labelled group with no
+   * Cancel, and focus moves freely. The page offers its own way out.
+   */
+  readonly inline?: boolean;
   readonly now?: () => number;
 }
 
@@ -56,6 +61,7 @@ export function createPinDialog({
   onClose,
   lockedForMs = 0,
   message: opening,
+  inline = false,
   now = Date.now,
 }: PinDialogOptions): PinDialog {
   let closed = false;
@@ -105,20 +111,21 @@ export function createPinDialog({
   const element = h(
     "div",
     {
-      role: "dialog",
-      "aria-modal": "true",
+      role: inline ? "group" : "dialog",
+      "aria-modal": inline ? null : "true",
       "aria-labelledby": TITLE_ID,
       "aria-describedby": BODY_ID,
       "data-pin-dialog": true,
+      "data-inline": inline,
       onKeydown: (event) => {
-        onDialogKey(event);
+        if (!inline) onDialogKey(event);
       },
     },
     heading,
     h("p", { id: BODY_ID, "data-pin-body": true }, body),
     digitRow,
     message,
-    h("div", { "data-pin-actions": true }, cancel),
+    !inline && h("div", { "data-pin-actions": true }, cancel),
   );
 
   function close(done: boolean) {

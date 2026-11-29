@@ -10,7 +10,16 @@ export type {
 export { onStateChanged, readRawState, readState, writeState } from "./storage";
 export type { StateChanges } from "./storage";
 export { messages } from "./messages";
-export { extensionInfo, pinPageUrl } from "./pages";
+export {
+  closeThisTab,
+  commandShortcut,
+  extensionInfo,
+  onInstalled,
+  openWelcomePage,
+  pinPageUrl,
+  welcomePageUrl,
+} from "./pages";
+export type { InstallReason } from "./pages";
 export { activeTabUrl, checkForUpdate } from "./tabs";
 export { uninstallSelf } from "./management";
 export type { UpdateCheck } from "./tabs";

@@ -56,10 +56,17 @@ async function serveMockSite(context: BrowserContext) {
   });
 }
 
-export const test = base.extend<{ context: BrowserContext; page: Page }>({
-  // Playwright's fixture API needs the object pattern, even when empty.
-  // eslint-disable-next-line no-empty-pattern
-  context: async ({}, use) => {
+const isWelcome = (page: Page) => page.url().endsWith("/welcome.html");
+
+export const test = base.extend<{
+  context: BrowserContext;
+  page: Page;
+  /** The welcome page opened by the install. Closed unless a test asks for it. */
+  welcome: Page;
+  keepWelcome: boolean;
+}>({
+  keepWelcome: [false, { option: true }],
+  context: async ({ keepWelcome }, use) => {
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
       args: [
@@ -68,11 +75,25 @@ export const test = base.extend<{ context: BrowserContext; page: Page }>({
       ],
     });
     await serveMockSite(context);
+    // Installing opens the welcome page. Other tests don't want it in the way.
+    const welcome =
+      context.pages().find(isWelcome) ??
+      (await context.waitForEvent("page", { predicate: isWelcome }));
+    await welcome.waitForLoadState();
+    if (!keepWelcome) await welcome.close();
     await use(context);
     await context.close();
   },
   page: async ({ context }, use) => {
-    const page = context.pages()[0] ?? (await context.newPage());
+    const page =
+      context.pages().find((open) => !isWelcome(open)) ??
+      (await context.newPage());
+    await page.bringToFront();
+    await use(page);
+  },
+  welcome: async ({ context }, use) => {
+    const page = context.pages().find(isWelcome);
+    if (!page) throw new Error("The welcome page didn't open.");
     await use(page);
   },
 });

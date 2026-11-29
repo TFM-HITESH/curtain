@@ -27,6 +27,8 @@ import {
 } from "@/core";
 import {
   messages,
+  onInstalled,
+  openWelcomePage,
   readRawState,
   readState,
   writeState,
@@ -43,6 +45,8 @@ import {
 
 export interface WorkerOptions {
   readonly now?: () => number;
+  /** Opens the welcome page. Only tests change this. */
+  readonly openWelcome?: () => Promise<void>;
   /** PIN hashing settings. Only tests change these. */
   readonly hashOptions?: HashOptions;
 }
@@ -85,6 +89,7 @@ function idOf(value: unknown): string {
 
 export function startWorker({
   now = Date.now,
+  openWelcome = openWelcomePage,
   hashOptions = {},
 }: WorkerOptions = {}): Worker {
   let queue: Promise<unknown> = Promise.resolve();
@@ -148,7 +153,20 @@ export function startWorker({
     if (result.status === "migrated") await writeState(result.state);
   });
 
-  const stop = messages.handle({
+  // The welcome page opens once, after the first install, never on updates.
+  const stopInstalled = onInstalled((reason) => {
+    if (reason !== "install") return;
+    change(async (state) => {
+      if (state.prefs.onboarded) return OK;
+      await writeState({ prefs: { ...state.prefs, onboarded: true } });
+      await openWelcome();
+      return OK;
+    }).catch(() => {
+      // Guest mode works without the welcome page.
+    });
+  });
+
+  const stopHandling = messages.handle({
     "guest/turn-on": ({ openChat }) =>
       change(async ({ guest }) => {
         if (guest !== null) return OK;
@@ -325,5 +343,11 @@ export function startWorker({
       }),
   });
 
-  return { ready, stop };
+  return {
+    ready,
+    stop: () => {
+      stopInstalled();
+      stopHandling();
+    },
+  };
 }

@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
-import { extensionInfo, pinPageUrl } from "./pages";
+import { fakeBrowser } from "wxt/testing/fake-browser";
+import {
+  closeThisTab,
+  commandShortcut,
+  extensionInfo,
+  onInstalled,
+  openWelcomePage,
+  pinPageUrl,
+  welcomePageUrl,
+} from "./pages";
 
 describe("pinPageUrl", () => {
   it("asks the browser for the PIN page's address", () => {
@@ -21,5 +30,74 @@ describe("extensionInfo", () => {
       id: browser.runtime.id,
       version: "1.2.3",
     });
+  });
+});
+
+describe("the welcome page", () => {
+  it("has an address and opens in a new tab", async () => {
+    vi.spyOn(browser.runtime, "getURL").mockReturnValue(
+      "chrome-extension://abc/welcome.html",
+    );
+    expect(welcomePageUrl()).toBe("chrome-extension://abc/welcome.html");
+    const create = vi
+      .spyOn(browser.tabs, "create")
+      .mockResolvedValue({} as never);
+    await openWelcomePage();
+    expect(create).toHaveBeenCalledWith({
+      url: "chrome-extension://abc/welcome.html",
+    });
+  });
+});
+
+describe("closeThisTab", () => {
+  it("removes the page's own tab, if it has one", async () => {
+    const remove = vi.spyOn(browser.tabs, "remove").mockResolvedValue();
+    vi.spyOn(browser.tabs, "getCurrent").mockResolvedValueOnce({
+      id: 7,
+    } as never);
+    await closeThisTab();
+    expect(remove).toHaveBeenCalledWith(7);
+    vi.spyOn(browser.tabs, "getCurrent").mockResolvedValueOnce(undefined);
+    await closeThisTab();
+    expect(remove).toHaveBeenCalledOnce();
+  });
+});
+
+describe("commandShortcut", () => {
+  it("reads a command's keys, or nothing", async () => {
+    vi.spyOn(browser.commands, "getAll").mockResolvedValue([
+      { name: "toggle", shortcut: "Alt+Shift+G" },
+      { name: "unset", shortcut: "" },
+    ] as never);
+    expect(await commandShortcut("toggle")).toBe("Alt+Shift+G");
+    expect(await commandShortcut("unset")).toBeNull();
+    expect(await commandShortcut("missing")).toBeNull();
+  });
+});
+
+describe("onInstalled", () => {
+  it("passes on installs and updates, and stops when asked", async () => {
+    const listener = vi.fn();
+    const stop = onInstalled(listener);
+    await fakeBrowser.runtime.onInstalled.trigger({
+      reason: "install",
+    });
+    await fakeBrowser.runtime.onInstalled.trigger({
+      reason: "update",
+      previousVersion: "1.0.0",
+    });
+    await fakeBrowser.runtime.onInstalled.trigger({
+      reason: "chrome_update",
+    });
+    expect(listener.mock.calls).toEqual([
+      ["install", undefined],
+      ["update", "1.0.0"],
+      ["other", undefined],
+    ]);
+    stop();
+    await fakeBrowser.runtime.onInstalled.trigger({
+      reason: "install",
+    });
+    expect(listener).toHaveBeenCalledTimes(3);
   });
 });

@@ -51,6 +51,8 @@ export interface HomeOptions {
   readonly version: string;
   /** Curtain's ID, which names its store page. */
   readonly extensionId: string;
+  /** The welcome page, which Welcome tour reopens. */
+  readonly welcomeUrl: string;
   /** Formats the time Guest mode started. */
   readonly formatTime?: (time: number) => string;
 }
@@ -263,14 +265,14 @@ function shownInGuest(
 }
 
 function menuGroups(
-  text: PopupText,
-  extensionId: string,
+  { text, extensionId, welcomeUrl }: HomeOptions,
   report: () => void,
 ): MenuItem[][] {
   return [
     [
       { label: text.whatsNew, href: LINKS.whatsNew, icon: ICONS.sparkle },
       { label: text.help, href: LINKS.help, icon: ICONS.help },
+      { label: text.welcomeTour, href: welcomeUrl, icon: ICONS.video },
     ],
     [
       { label: text.reportProblem, onSelect: report, icon: ICONS.flag },
@@ -348,7 +350,7 @@ export function renderHome(
           options.actions.openSettings,
           moreMenu(
             options.text,
-            menuGroups(options.text, options.extensionId, () => {
+            menuGroups(options, () => {
               options.actions.report();
             }),
           ),

@@ -142,6 +142,7 @@ export const POPUP_TEXT = {
   more: "More",
   whatsNew: "What's new",
   help: "Help and FAQ",
+  welcomeTour: "Welcome tour",
   helpShort: "Help",
   suggest: "Suggest a feature",
   source: "Source code",
@@ -163,3 +164,70 @@ export const POPUP_TEXT = {
 } as const;
 
 export type PopupText = Readonly<Record<keyof typeof POPUP_TEXT, string>>;
+
+/** The welcome page. `{n}` is filled in. */
+export const WELCOME_TEXT = {
+  brand: "Curtain",
+  step: "Step {n} of 3",
+  introEyebrow: "Welcome to Curtain",
+  introTitle: "Guest mode for your AI chats",
+  introLead:
+    "Lend someone your laptop or share your screen without showing your chat history.",
+  pointHideTitle: "Past chats step out of view",
+  pointHideText:
+    "The sidebar, search and projects show only chats from this session.",
+  pointWorkTitle: "New chats still work and save",
+  pointWorkText: "It's your own account, just without the history on show.",
+  pointBackTitle: "Everything comes back when you exit",
+  pointBackText: "Optionally behind a 4-digit PIN that only you know.",
+  worksOn: "Works on",
+  getStarted: "Get started",
+  underAMinute: "Takes under a minute",
+  videoLabel: "Guest mode hiding past chats, then bringing them back",
+  videoCaption:
+    "Turning Guest mode on and off in ChatGPT, Claude and Gemini, recorded on test accounts",
+  standInVideo: "Stand-in until the recording is made",
+  pause: "Pause animation",
+  play: "Play animation",
+  pinEyebrow: "Optional",
+  pinTitle: "Protect exiting with a PIN",
+  pinLead:
+    "Without a PIN, anyone at your computer can exit Guest mode. With one, only you can bring your chats back.",
+  pinChoose: "Choose 4 digits",
+  pinConfirm: "Type it again",
+  pinHint:
+    "You'll type it twice. Forgot it later? Reinstalling Curtain resets it.",
+  pinMismatch: "Those didn't match. Try again.",
+  pinStored:
+    "Stored only on this device, as a salted hash. Never sent anywhere.",
+  pinAlreadySet:
+    "A PIN is already set. You can change it in the popup's settings.",
+  pinSaved: "PIN set.",
+  skip: "Skip for now",
+  continue: "Continue",
+  pinPreviewTitle: "Exit guest mode",
+  pinPreviewPrompt: "Enter your PIN",
+  pinPreviewNote: "Guest mode stays on until the right PIN is entered.",
+  pinPreviewCaption: "What someone sees if they try to exit Guest mode",
+  findEyebrow: "You're all set",
+  findTitle: "Ways to turn it on",
+  closeTab: "You can close this tab.",
+  done: "Done",
+  standInShot: "Stand-in screenshot",
+  toolbarTitle: "From your toolbar",
+  toolbarText:
+    "Chrome hides new extensions behind the puzzle piece. Pin Curtain once and it's always one click away; its icon fills in while Guest mode is on.",
+  toolbarPuzzle: "1. Puzzle piece",
+  toolbarPin: "2. Pin",
+  extensions: "Extensions",
+  anotherExtension: "Another extension",
+  menuTitle: "From each site's menu",
+  menuText:
+    "ChatGPT, Claude and Gemini each get a Guest mode item in their own profile menu, right where you'd expect it.",
+  menuCallout: "Your profile menu",
+  shortcutTitle: "With a shortcut",
+  shortcutText:
+    "Press {keys} on any chat site and Guest mode turns on everywhere. Press it again to exit.",
+} as const;
+
+export type WelcomeText = Readonly<Record<keyof typeof WELCOME_TEXT, string>>;
