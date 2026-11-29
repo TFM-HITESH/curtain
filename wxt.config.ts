@@ -1,9 +1,54 @@
-import { defineConfig } from "wxt";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Wxt } from "wxt";
 import { MATCH_PATTERNS } from "./src/sites";
+import { MOCK_ORIGIN } from "./tests/e2e/mock/origin";
+
+/**
+ * `wxt build --mode e2e` builds the extension for the end-to-end tests. The
+ * only difference from the real build is the site registry, which also holds
+ * the mock chat site, and the matching host access.
+ */
+const E2E = "e2e";
+const e2eRegistry = fileURLToPath(
+  new URL("tests/e2e/mock/registry.ts", import.meta.url),
+);
+const siteRegistry = /(^@\/sites|\/src\/sites(\/index(\.ts)?)?)$/;
+
+const isE2E = (wxt: Wxt) => wxt.config.mode === E2E;
 
 export default defineConfig({
   srcDir: "src",
   imports: false,
+  vite: ({ mode }) => ({
+    plugins:
+      mode === E2E
+        ? [
+            {
+              name: "curtain:e2e-sites",
+              enforce: "pre",
+              resolveId(source, importer) {
+                if (importer === e2eRegistry || !siteRegistry.test(source))
+                  return null;
+                return e2eRegistry;
+              },
+            },
+          ]
+        : [],
+  }),
+  hooks: {
+    "build:manifestGenerated": (wxt, manifest) => {
+      if (!isE2E(wxt)) return;
+      const add = (patterns: string[] = []) => [
+        ...new Set([...patterns, `${MOCK_ORIGIN}/*`]),
+      ];
+      manifest.host_permissions = add(
+        manifest.host_permissions as string[] | undefined,
+      );
+      for (const script of manifest.content_scripts ?? []) {
+        script.matches = add(script.matches);
+      }
+    },
+  },
   manifest: {
     name: "Guest Mode for ChatGPT, Claude & Gemini",
     short_name: "Curtain",

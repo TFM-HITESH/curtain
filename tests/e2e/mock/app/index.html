@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock Chat</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true">
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" />
+      </symbol>
+    </svg>
+    <header>
+      <span data-brand>Mock Chat</span>
+      <button type="button" data-temporary aria-label="Temporary chat">
+        ◌
+      </button>
+      <div data-account>
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="account-menu"
+        >
+          Account
+        </button>
+      </div>
+    </header>
+    <div data-layout>
+      <nav data-sidebar></nav>
+      <div data-view></div>
+    </div>
+  </body>
+</html>
