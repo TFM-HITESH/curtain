@@ -155,6 +155,8 @@ describe("createIndicator", () => {
       find("[data-curtain-indicator-details] button").click();
       expect(onExit).toHaveBeenCalledOnce();
       expect(details()).toBeNull();
+      // So the PIN dialog can give focus back to the pill.
+      expect(document.activeElement).toBe(pill());
     });
 
     it("close from the pill, Escape, a click elsewhere or scrolling", () => {

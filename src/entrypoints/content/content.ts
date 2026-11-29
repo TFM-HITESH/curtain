@@ -15,6 +15,7 @@ import {
   createTitleGuard,
   createdChat,
   installConcealer,
+  resolveTheme,
   showsPastContent,
   watchNavigation,
   type Concealer,
@@ -29,7 +30,9 @@ import {
 import {
   messages,
   onStateChanged,
+  pinPageUrl,
   readState,
+  type ActionResult,
   type StateChanges,
 } from "@/platform";
 import { siteForHost, sites } from "@/sites";
@@ -37,9 +40,13 @@ import {
   COVER_TEXT,
   INDICATOR_TEXT,
   MENU_TEXT,
+  PIN_TEXT,
   createCover,
   createIndicator,
+  createPinFrame,
+  frameTheme,
   guestIcon,
+  themeParams,
   type Cover,
   type IndicatorOptions,
 } from "@/ui";
@@ -52,7 +59,8 @@ import {
  * list watcher reveals what belongs to the session, and chats created in this
  * tab are reported so they join the session everywhere. A past chat's title
  * never shows in the tab bar, the site's own menus offer Guest mode, and a
- * quiet pill shows while it's on.
+ * quiet pill shows while it's on. When a PIN is set, exiting and showing a
+ * past chat ask for it in a frame the site can't read.
  *
  * Every feature runs through a guard. If one fails, it stops on its own, and
  * if Curtain can no longer follow Guest mode, the page goes back to hiding.
@@ -70,6 +78,7 @@ const COVER = "cover";
 const INDICATOR = "indicator";
 const SITE_DATA = "site-data";
 const COLOR_SCHEME = "color-scheme";
+const PIN = "pin";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -83,6 +92,8 @@ export interface ContentOptions {
   readonly indicator?: Pick<IndicatorOptions, "fallbackDelayMs">;
   readonly now?: () => number;
   readonly navigate?: (href: string) => void;
+  /** The PIN page's address. Only tests change this. */
+  readonly pinPage?: () => string;
 }
 
 export interface Content {
@@ -103,6 +114,7 @@ export function startContent({
   navigate = (href) => {
     location.assign(href);
   },
+  pinPage = pinPageUrl,
 }: ContentOptions = {}): Content | undefined {
   const site = siteForHost(hostname, registry);
   if (!site) return undefined;
@@ -156,6 +168,7 @@ export function startContent({
   // first read, so the read only fills in what no event has told us.
   let guest: GuestState | null | undefined;
   let marks: Marks | undefined;
+  let pinSet: boolean | undefined;
   let rules: IsVisible | null = null;
 
   function turnOn() {
@@ -169,9 +182,44 @@ export function startContent({
       .catch(() => undefined);
   }
 
+  const pinFrame = createPinFrame({ doc });
+
+  /** Asks for the PIN in a frame the site can't read. */
+  const askForPin = guard.wrap(
+    PIN,
+    (purpose: "exit" | "reveal", chatId?: string) => {
+      const params = new URLSearchParams({ purpose });
+      if (chatId !== undefined) {
+        params.set("site", siteId);
+        params.set("chat", chatId);
+      }
+      const look = frameTheme(doc, resolveTheme(doc, site.theme));
+      themeParams(look, params);
+      pinFrame.open(`${pinPage()}?${params.toString()}`, {
+        title: purpose === "exit" ? PIN_TEXT.exitTitle : PIN_TEXT.revealTitle,
+        scheme: look.scheme,
+      });
+    },
+  );
+
   function exitGuestMode() {
-    // With a PIN set, the worker refuses until the PIN dialog asks for it.
-    messages.send("guest/turn-off", {}).catch(() => undefined);
+    // Without a PIN this turns Guest mode off straight away. With one, the
+    // worker refuses, and the PIN dialog takes over.
+    messages.send("guest/turn-off", {}).then(
+      (result: ActionResult) => {
+        if (
+          !result.ok &&
+          (result.reason === "pin-required" || result.reason === "locked-out")
+        )
+          askForPin("exit");
+      },
+      () => undefined,
+    );
+  }
+
+  function revealChat() {
+    const chatId = chatRoute.exec(win.location.pathname)?.[1];
+    if (chatId) askForPin("reveal", chatId);
   }
 
   function menuItem(): MenuItem | null {
@@ -202,6 +250,7 @@ export function startContent({
           if (site.cover) navigate(site.cover.newChatHref);
         },
         onExit: exitGuestMode,
+        onReveal: revealChat,
       })
     : null;
 
@@ -246,6 +295,11 @@ export function startContent({
       if (guest) indicator.show();
       else indicator.hide();
     });
+    guard.run(PIN, () => {
+      cover?.setRevealable(pinSet === true);
+      // Guest mode ended some other way, for example from the popup.
+      if (guest === null) pinFrame.close();
+    });
   }
 
   function renderNow() {
@@ -265,9 +319,15 @@ export function startContent({
 
   const stopListening = onStateChanged(
     guard.wrap(STATE, (changes: StateChanges) => {
-      if (changes.guest === undefined && changes.marks === undefined) return;
+      if (
+        changes.guest === undefined &&
+        changes.marks === undefined &&
+        changes.pin === undefined
+      )
+        return;
       if (changes.guest !== undefined) guest = changes.guest;
       if (changes.marks !== undefined) marks = changes.marks;
+      if (changes.pin !== undefined) pinSet = changes.pin !== null;
       render();
     }),
   );
@@ -295,6 +355,7 @@ export function startContent({
     guard.wrap(STATE, (state: StorageState) => {
       guest ??= state.guest;
       marks ??= state.marks;
+      pinSet ??= state.pin !== null;
       render();
     }),
     () => {
@@ -340,6 +401,7 @@ export function startContent({
       title.show();
       cover?.hide();
       indicator.hide();
+      pinFrame.close();
       menus.stop();
       stopNavigation();
       stopListening();

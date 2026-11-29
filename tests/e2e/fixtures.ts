@@ -97,3 +97,27 @@ export async function sendFirstMessage(page: Page, text: string) {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page).toHaveURL(/\/c\//);
 }
+
+/** Sets the Guest mode PIN, the way the popup will. */
+export async function setPin(context: BrowserContext, pin: string) {
+  const worker =
+    context.serviceWorkers()[0] ??
+    (await context.waitForEvent("serviceworker"));
+  const id = new URL(worker.url()).host;
+  const page = await context.newPage();
+  // Any extension page can message the worker; this one has no other effect
+  // when opened without a purpose.
+  await page.goto(`chrome-extension://${id}/pin.html`);
+  const result = await page.evaluate(
+    (request) =>
+      chrome.runtime.sendMessage({ curtain: true, type: "pin/set", request }),
+    { pin },
+  );
+  expect(result).toEqual({ ok: true, value: { ok: true } });
+  await page.close();
+}
+
+/** The one extension API used from a page above. */
+declare const chrome: {
+  runtime: { sendMessage(message: object): Promise<unknown> };
+};

@@ -107,7 +107,8 @@ export function createIndicator({
     exit.type = "button";
     exit.textContent = text.exit;
     exit.addEventListener("click", () => {
-      close();
+      // The PIN dialog hands focus back to whatever had it, so make that the pill.
+      close({ refocus: true });
       onExit();
     });
 

@@ -24,7 +24,7 @@ export interface CoverOptions {
   readonly text: CoverText;
   readonly onNewChat: () => void;
   readonly onExit: () => void;
-  /** Shows "Show this chat". Only offered when a PIN is set. */
+  /** "Show this chat". Only offered while `setRevealable(true)`. */
   readonly onReveal?: () => void;
   readonly doc?: Document;
 }
@@ -32,6 +32,8 @@ export interface CoverOptions {
 export interface Cover {
   show(): void;
   hide(): void;
+  /** Offers "Show this chat", which needs a PIN to be set. */
+  setRevealable(revealable: boolean): void;
   readonly shown: boolean;
 }
 
@@ -52,6 +54,8 @@ export function createCover({
   let observer: MutationObserver | null = null;
   /** A chat area we made positioned, to undo on hide. */
   let positioned: HTMLElement | null = null;
+  let revealable = false;
+  let revealButton: HTMLButtonElement | null = null;
 
   function button(label: string, onClick: () => void, kind?: string) {
     const node = doc.createElement("button");
@@ -100,8 +104,11 @@ export function createCover({
     );
 
     panel.append(svg, heading, body, actions);
-    if (onReveal)
-      panel.append(button(text.reveal, onReveal, "data-curtain-link"));
+    if (onReveal) {
+      revealButton = button(text.reveal, onReveal, "data-curtain-link");
+      revealButton.hidden = !revealable;
+      panel.append(revealButton);
+    }
     root.append(panel);
     return root;
   }
@@ -148,9 +155,14 @@ export function createCover({
       observer = null;
       element?.remove();
       element = null;
+      revealButton = null;
       style?.remove();
       style = null;
       restorePosition();
+    },
+    setRevealable(value) {
+      revealable = value;
+      if (revealButton) revealButton.hidden = !value;
     },
     get shown() {
       return element !== null;
