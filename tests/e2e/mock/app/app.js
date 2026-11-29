@@ -33,7 +33,17 @@ function load() {
   } catch {
     // Start from the seed.
   }
-  return structuredClone(SEED);
+  const seed = structuredClone(SEED);
+  // `?many=3000` adds that many older chats, for the performance test.
+  const many = Number(new URLSearchParams(location.search).get("many")) || 0;
+  for (let i = 0; i < many; i++) {
+    seed.chats.push({
+      id: `c-old-many-${String(i)}`,
+      title: `Older chat ${String(i)}`,
+      group: "Previous 30 days",
+    });
+  }
+  return seed;
 }
 
 const state = load();
@@ -69,7 +79,7 @@ function renderSidebar() {
         .map((chat) => chatLink(chat, "data-project-chat")),
     ),
   );
-  const groups = ["Today", "Yesterday"].map((group) =>
+  const groups = ["Today", "Yesterday", "Previous 30 days"].map((group) =>
     el(
       "section",
       { "data-group": group },
