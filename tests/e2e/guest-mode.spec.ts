@@ -1,0 +1,147 @@
+import {
+  chooseFromMenu,
+  expect,
+  open,
+  sendFirstMessage,
+  test,
+} from "./fixtures";
+
+const sidebar = (page: import("@playwright/test").Page) =>
+  page.locator("nav[data-sidebar]");
+
+test("shows everything while Guest mode is off", async ({ page }) => {
+  await open(page);
+  await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
+  await expect(sidebar(page).getByText("Tax questions")).toBeVisible();
+  await expect(sidebar(page).getByText("Work")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guest mode" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Guest mode" }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Log out" })).toBeVisible();
+});
+
+test("hides past content and keeps new chats, through a reload", async ({
+  page,
+}) => {
+  await open(page);
+  await chooseFromMenu(page, "Guest mode");
+
+  // Past chats, the project holding only past chats, and empty groups go.
+  await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+  await expect(sidebar(page).getByText("Tax questions")).toBeHidden();
+  await expect(sidebar(page).getByText("Work")).toBeHidden();
+  await expect(sidebar(page).getByText("Today")).toBeHidden();
+  await expect(sidebar(page).getByText("New chat")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guest mode" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("menuitem", { name: "Log out" })).toBeHidden();
+  await expect(
+    page.getByRole("menuitem", { name: "Exit guest mode" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // A chat started in Guest mode appears like on a fresh account.
+  await sendFirstMessage(page, "Plan a picnic");
+  await expect(sidebar(page).getByText("Plan a picnic")).toBeVisible();
+  await expect(sidebar(page).getByText("Today")).toBeVisible();
+
+  await page.getByRole("button", { name: "Search chats" }).click();
+  const search = page.getByRole("dialog", { name: "Search chats" });
+  await expect(
+    search.getByRole("option", { name: "Plan a picnic" }),
+  ).toBeVisible();
+  await expect(search.getByRole("option", { name: "Trip plans" })).toBeHidden();
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await expect(sidebar(page).getByText("Plan a picnic")).toBeVisible();
+  await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Guest mode" })).toBeVisible();
+});
+
+test("covers a past chat and blocked pages", async ({ page }) => {
+  await open(page);
+  await chooseFromMenu(page, "Guest mode");
+  await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+
+  await open(page, "/c/c-old-yesterday");
+  await expect(
+    page.getByRole("heading", { name: "This chat is hidden" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("An earlier message in Tax questions"),
+  ).toBeHidden();
+  await expect(page).toHaveTitle("Mock Chat");
+
+  await open(page, "/archive");
+  await expect(
+    page.getByRole("heading", { name: "This chat is hidden" }),
+  ).toBeVisible();
+  await expect(page.getByText("Every chat you archived.")).toBeHidden();
+
+  await page.getByRole("button", { name: "New chat" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { name: "What can I help with?" }),
+  ).toBeVisible();
+});
+
+test("keeps the chat that was open when Guest mode turned on", async ({
+  page,
+}) => {
+  await open(page, "/c/c-old-today");
+  await chooseFromMenu(page, "Guest mode");
+  await expect(sidebar(page).getByText("Tax questions")).toBeHidden();
+  await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
+  await expect(
+    page.getByText("An earlier message in Trip plans"),
+  ).toBeVisible();
+});
+
+test("shows library files added in the session, from the site's own data", async ({
+  page,
+}) => {
+  await open(page);
+  await chooseFromMenu(page, "Guest mode");
+  await open(page, "/library");
+  await expect(page.getByText("old-notes.pdf")).toBeHidden();
+
+  await page.getByRole("button", { name: "Upload a file" }).click();
+  await expect(page.getByText(/^upload-/)).toBeVisible();
+  await expect(page.getByText("old-notes.pdf")).toBeHidden();
+});
+
+test("brings everything back on exit, in every tab", async ({
+  page,
+  context,
+}) => {
+  await open(page);
+  const other = await context.newPage();
+  await open(other, "/c/c-old-today");
+
+  await chooseFromMenu(page, "Guest mode");
+  await expect(sidebar(other).getByText("Tax questions")).toBeHidden();
+
+  await page.getByRole("button", { name: "Guest mode" }).click();
+  await page.getByRole("button", { name: "Exit guest mode" }).click();
+
+  for (const tab of [page, other]) {
+    await expect(sidebar(tab).getByText("Tax questions")).toBeVisible();
+    await expect(sidebar(tab).getByText("Work")).toBeVisible();
+    await expect(tab.getByRole("button", { name: "Guest mode" })).toHaveCount(
+      0,
+    );
+  }
+});
+
+test("turns off from the account menu too", async ({ page }) => {
+  await open(page);
+  await chooseFromMenu(page, "Guest mode");
+  await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+  await chooseFromMenu(page, "Exit guest mode");
+  await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
+});
