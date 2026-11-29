@@ -31,14 +31,47 @@ export const ICONS = {
   back: ["m15 6-6 6 6 6"],
   check: ["m5 12 5 5 9-10"],
   warning: ["M12 3 2 20h20L12 3z", "M12 10v4", "M12 17h.01"],
+  // Small circles; the stroke fills them out into dots.
+  more: [
+    "M4.2 12a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0",
+    "M11.2 12a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0",
+    "M18.2 12a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0",
+  ],
+  info: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 11v5", "M12 8h.01"],
+  chevron: ["m9 6 6 6-6 6"],
+  external: ["M7 17 17 7", "M9 7h8v8"],
+  sparkle: [
+    "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",
+  ],
+  help: [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14",
+    "M12 17h.01",
+  ],
+  bulb: [
+    "M9 18h6M10 21h4",
+    "M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z",
+  ],
+  code: ["m8 7-5 5 5 5", "m16 7 5 5-5 5"],
+  shield: ["M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"],
+  star: [
+    "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z",
+  ],
   settings: [
     "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
     "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   ],
 } as const;
 
-/** The home header: Curtain's name, and Settings when it's offered. */
-export function header(text: PopupText, onSettings?: () => void): HTMLElement {
+/**
+ * The home header: Curtain's name, then Settings and the ⋯ menu when
+ * they're offered.
+ */
+export function header(
+  text: PopupText,
+  onSettings?: () => void,
+  menu?: HTMLElement,
+): HTMLElement {
   return h(
     "header",
     { "data-head": true },
@@ -55,6 +88,22 @@ export function header(text: PopupText, onSettings?: () => void): HTMLElement {
         },
         icon(ICONS.settings, 18),
       ),
+    menu,
+  );
+}
+
+/** An ⓘ button that explains something on hover or focus. */
+export function infoTip(id: string, label: string, tip: string): HTMLElement {
+  return h(
+    "button",
+    {
+      type: "button",
+      "data-info": true,
+      "aria-label": label,
+      "aria-describedby": id,
+    },
+    icon(ICONS.info, 14),
+    h("span", { id, role: "tooltip", "data-tip": true }, tip),
   );
 }
 
@@ -113,4 +162,34 @@ export function toggle({
     },
     h("span"),
   );
+}
+
+/** A button styled as a link. */
+export function link(label: string, onClick: () => void) {
+  return h("button", { type: "button", "data-link": true, onClick }, label);
+}
+
+/**
+ * A button that asks once more before acting. The first press changes its
+ * label; the second, while it's still showing, acts.
+ */
+export function confirmLink(
+  label: string,
+  confirm: string,
+  onConfirm: () => void,
+) {
+  let armed = false;
+  const button = link(label, () => {
+    if (armed) {
+      onConfirm();
+      return;
+    }
+    armed = true;
+    button.textContent = confirm;
+  });
+  button.addEventListener("blur", () => {
+    armed = false;
+    button.textContent = label;
+  });
+  return button;
 }

@@ -7,3 +7,14 @@ import { browser } from "wxt/browser";
 export function pinPageUrl(): string {
   return browser.runtime.getURL("/pin.html");
 }
+
+/** Curtain's ID and version, as the browser knows them. */
+export function extensionInfo(): {
+  readonly id: string;
+  readonly version: string;
+} {
+  return {
+    id: browser.runtime.id,
+    version: browser.runtime.getManifest().version,
+  };
+}

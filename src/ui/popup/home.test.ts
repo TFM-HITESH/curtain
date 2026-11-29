@@ -2,13 +2,16 @@
 import type { UpdateCheck } from "@/platform";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POPUP_TEXT } from "../strings";
-import { renderHome, renderPinScreen, reportUrl, type HomeModel } from "./home";
+import { renderHome, renderPinScreen, type HomeModel } from "./home";
+import { reportUrl } from "./links";
 
 afterEach(() => {
   document.body.replaceChildren();
 });
 
 const allHealthy = { chatgpt: true, claude: true, gemini: true };
+const noMarks = { chatgpt: 0, claude: 0, gemini: 0 };
+const INFO = { version: "1.2.0", extensionId: "abc" };
 
 function render(
   model: HomeModel,
@@ -20,12 +23,14 @@ function render(
     turnOn: vi.fn(),
     exit: vi.fn(),
     openSettings: vi.fn(),
+    openMarked: vi.fn(),
     checkForUpdate,
   };
   document.body.append(
     renderHome(model, {
       text: POPUP_TEXT,
       actions,
+      ...INFO,
       formatTime: () => "2:14 PM",
     }),
   );
@@ -45,6 +50,7 @@ describe("renderHome", () => {
       kind: "off",
       current: { site: "claude", host: "claude.ai" },
       healthy: allHealthy,
+      marks: noMarks,
     };
 
     it("names the site and offers the switch", () => {
@@ -117,6 +123,7 @@ describe("renderHome", () => {
         kind: "off",
         current: null,
         healthy: { ...allHealthy, gemini: false },
+        marks: noMarks,
       });
       const rows = [...document.querySelectorAll("[data-site-row]")];
       expect(rows.map((row) => row.textContent)).toEqual([
@@ -158,10 +165,12 @@ describe("renderHome", () => {
           { kind: "on", startedAt: Date.UTC(2026, 0, 1, 14, 5), chats: 0 },
           {
             text: POPUP_TEXT,
+            ...INFO,
             actions: {
               turnOn: vi.fn(),
               exit: vi.fn(),
               openSettings: vi.fn(),
+              openMarked: vi.fn(),
               checkForUpdate: vi.fn(),
             },
           },
@@ -174,16 +183,54 @@ describe("renderHome", () => {
   });
 });
 
-describe("reportUrl", () => {
-  it("opens a site-change report with only the site filled in", () => {
-    const url = new URL(reportUrl("gemini"));
-    expect(url.origin + url.pathname).toBe(
-      "https://github.com/TFM-HITESH/curtain/issues/new",
+describe("home extras while Guest mode is off", () => {
+  const model: HomeModel = {
+    kind: "off",
+    current: { site: "claude", host: "claude.ai" },
+    healthy: allHealthy,
+    marks: { chatgpt: 0, claude: 2, gemini: 0 },
+  };
+
+  it("shows how many chats are shown on this site, leading to the list", () => {
+    const { openMarked } = render(model);
+    const row = button("2 chats on Claude");
+    expect(row).toBeDefined();
+    row?.click();
+    expect(openMarked).toHaveBeenCalledOnce();
+    expect(document.querySelector("[role=tooltip]")?.textContent).toBe(
+      POPUP_TEXT.shownInGuestTip,
     );
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      template: "site-change.yml",
-      site: "Gemini",
-    });
+  });
+
+  it("counts one, and none", () => {
+    render({ ...model, marks: { ...noMarks, claude: 1 } });
+    expect(button("1 chat on Claude")).toBeDefined();
+    document.body.replaceChildren();
+    render({ ...model, marks: noMarks });
+    expect(button("None on Claude")).toBeDefined();
+  });
+
+  it("has Settings, the ⋯ menu and a footer", () => {
+    const { openSettings } = render(model);
+    button("Settings")?.click();
+    expect(openSettings).toHaveBeenCalledOnce();
+    expect(document.querySelector("[role=menu]")).not.toBeNull();
+    const links = [...document.querySelectorAll("footer a")].map((a) => [
+      a.textContent,
+      a.getAttribute("href"),
+    ]);
+    expect(links).toEqual([
+      ["Help", "https://github.com/TFM-HITESH/curtain#readme"],
+      ["Rate", "https://chromewebstore.google.com/detail/abc/reviews"],
+      ["v1.2.0 · What's new", "https://github.com/TFM-HITESH/curtain/releases"],
+    ]);
+  });
+
+  it("leaves all of that out while Guest mode is on", () => {
+    render({ kind: "on", startedAt: 0, chats: 0 });
+    expect(button("Settings")).toBeUndefined();
+    expect(document.querySelector("[role=menu]")).toBeNull();
+    expect(document.querySelector("footer")).toBeNull();
   });
 });
 

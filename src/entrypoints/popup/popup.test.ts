@@ -9,7 +9,13 @@ import { defineSite } from "@/engine";
 import { messages, readState, writeState, type ActionResult } from "@/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { homeModel, openChatIn, settingsModel, startPopup } from "./popup";
+import {
+  homeModel,
+  markCounts,
+  openChatIn,
+  settingsModel,
+  startPopup,
+} from "./popup";
 
 vi.mock("@/sites", async (original) => {
   const real = await original<typeof import("@/sites")>();
@@ -31,6 +37,10 @@ let stopHandling: (() => void) | undefined;
 
 beforeEach(() => {
   fakeBrowser.reset();
+  // The test browser has no manifest; the footer only needs a version.
+  vi.spyOn(fakeBrowser.runtime, "getManifest").mockReturnValue({
+    version: "1.0.0",
+  } as never);
 });
 
 afterEach(() => {
@@ -97,6 +107,7 @@ describe("homeModel", () => {
       kind: "off",
       current: { site: "claude", host: "claude.ai" },
       healthy: { chatgpt: false, claude: true, gemini: false },
+      marks: { chatgpt: 0, claude: 0, gemini: 0 },
     });
   });
 
@@ -561,5 +572,49 @@ describe("settings", () => {
     await openSettings({ uninstall });
     button("Uninstall Curtain")?.click();
     expect(uninstall).toHaveBeenCalledOnce();
+  });
+});
+
+describe("chats shown in guest mode", () => {
+  it("opens from home, clears a site and follows changes", async () => {
+    const clear = vi.fn(async (): Promise<ActionResult> => {
+      await writeState({ marks: { chatgpt: [], claude: [], gemini: [] } });
+      return { ok: true };
+    });
+    stopHandling = messages.handle({ "marks/clear": clear });
+    await writeState({
+      marks: { chatgpt: [], claude: ["a", "b"], gemini: [] },
+    });
+    await startPopup({
+      activeUrl: () => url("https://claude.ai/"),
+      info: () => ({ id: "abc", version: "1.0.0" }),
+    });
+    expect(markCounts(await readState())).toEqual({
+      chatgpt: 0,
+      claude: 2,
+      gemini: 0,
+    });
+
+    button("2 chats on Claude")?.click();
+    expect(screen()).toBe("marked");
+    button("Clear")?.click();
+    button("Clear them?")?.click();
+    await vi.waitFor(() => {
+      expect(clear).toHaveBeenCalledWith({ site: "claude" }, expect.anything());
+    });
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain("ClaudeNone");
+    });
+
+    button("Back")?.click();
+    expect(button("None on Claude")).toBeDefined();
+  });
+
+  it("goes home if Guest mode turns on meanwhile", async () => {
+    await startPopup({ activeUrl: () => url("https://claude.ai/") });
+    button("None on Claude")?.click();
+    expect(screen()).toBe("marked");
+    await writeState({ guest: createGuestState(Date.now()) });
+    expect(screen()).toBe("home");
   });
 });

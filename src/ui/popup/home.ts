@@ -3,8 +3,10 @@ import type { UpdateCheck } from "@/platform";
 import { h } from "../dom/h";
 import { fill } from "../format";
 import { SITE_NAMES, type PopupText } from "../strings";
+import { LINKS, rateUrl, reportUrl } from "./links";
 import { siteLogo } from "./logos";
-import { ICONS, header, icon, subHeader, toggle } from "./parts";
+import { moreMenu, type MenuLink } from "./menu";
+import { ICONS, header, icon, infoTip, subHeader, toggle } from "./parts";
 
 /**
  * The popup's home screen.
@@ -28,31 +30,27 @@ export type HomeModel =
       readonly current: { readonly site: SiteId; readonly host: string } | null;
       /** Sites whose last check found nothing wrong. */
       readonly healthy: Readonly<Record<SiteId, boolean>>;
+      /** Chats chosen to show in Guest mode, per site. */
+      readonly marks: Readonly<Record<SiteId, number>>;
     };
 
 export interface HomeActions {
   readonly turnOn: () => void;
   readonly exit: () => void;
   readonly openSettings: () => void;
+  readonly openMarked: () => void;
   readonly checkForUpdate: () => Promise<UpdateCheck>;
 }
 
 export interface HomeOptions {
   readonly text: PopupText;
   readonly actions: HomeActions;
+  /** Curtain's version, for the footer. */
+  readonly version: string;
+  /** Curtain's ID, which names its store page. */
+  readonly extensionId: string;
   /** Formats the time Guest mode started. */
   readonly formatTime?: (time: number) => string;
-}
-
-const REPORT_URL = "https://github.com/TFM-HITESH/curtain/issues/new";
-
-/** A new site-change report with the site filled in. Nothing else is sent. */
-export function reportUrl(site: SiteId): string {
-  const params = new URLSearchParams({
-    template: "site-change.yml",
-    site: SITE_NAMES[site],
-  });
-  return `${REPORT_URL}?${params.toString()}`;
 }
 
 function defaultFormatTime(time: number): string {
@@ -225,7 +223,89 @@ function offScreen(
         text.guestModeBody,
       ),
     ),
+    shownInGuest(current.site, model.marks[current.site], options),
   ];
+}
+
+function shownInGuest(
+  site: SiteId,
+  count: number,
+  { text, actions }: HomeOptions,
+) {
+  const name = SITE_NAMES[site];
+  const label =
+    count === 0
+      ? fill(text.marksOnSiteNone, { site: name })
+      : fill(count === 1 ? text.marksOnSiteOne : text.marksOnSiteMany, {
+          n: String(count),
+          site: name,
+        });
+  return h(
+    "section",
+    { "aria-labelledby": "curtain-shown-label" },
+    h(
+      "h2",
+      { id: "curtain-shown-label", "data-label": true },
+      text.shownInGuest,
+      " ",
+      infoTip("curtain-shown-tip", text.whatsThis, text.shownInGuestTip),
+    ),
+    h(
+      "button",
+      { type: "button", "data-nav-row": true, onClick: actions.openMarked },
+      h("span", null, label),
+      icon(ICONS.chevron),
+    ),
+  );
+}
+
+function menuGroups(text: PopupText, extensionId: string): MenuLink[][] {
+  return [
+    [
+      { label: text.whatsNew, href: LINKS.whatsNew, icon: ICONS.sparkle },
+      { label: text.help, href: LINKS.help, icon: ICONS.help },
+    ],
+    [{ label: text.suggest, href: LINKS.suggest, icon: ICONS.bulb }],
+    [
+      {
+        label: text.source,
+        href: LINKS.source,
+        icon: ICONS.code,
+        external: true,
+      },
+      {
+        label: text.privacy,
+        href: LINKS.privacy,
+        icon: ICONS.shield,
+        external: true,
+      },
+      {
+        label: text.rate,
+        href: rateUrl(extensionId),
+        icon: ICONS.star,
+        external: true,
+      },
+    ],
+  ];
+}
+
+function footer({ text, version, extensionId }: HomeOptions): HTMLElement {
+  const link = (label: string, href: string) =>
+    h("a", { href, target: "_blank", rel: "noreferrer" }, label);
+  return h(
+    "footer",
+    { "data-foot": true },
+    h(
+      "span",
+      { "data-foot-links": true },
+      link(text.helpShort, LINKS.help),
+      link(text.rateShort, rateUrl(extensionId)),
+    ),
+    link(
+      `${fill(text.version, { version })} · ${text.whatsNew}`,
+      LINKS.whatsNew,
+    ),
+  );
 }
 
 export function renderHome(
@@ -235,11 +315,15 @@ export function renderHome(
   return h(
     "div",
     { "data-screen": "home", "data-mode": model.kind },
-    // Settings aren't offered while Guest mode is on: a guest might open this.
-    header(
-      options.text,
-      model.kind === "off" ? options.actions.openSettings : undefined,
-    ),
+    // While Guest mode is on, only the status and Exit: a guest might open
+    // this, so settings, the menu and the footer wait until it's off.
+    model.kind === "off"
+      ? header(
+          options.text,
+          options.actions.openSettings,
+          moreMenu(options.text, menuGroups(options.text, options.extensionId)),
+        )
+      : header(options.text),
     h(
       "main",
       { "data-body": true },
@@ -247,6 +331,7 @@ export function renderHome(
         ? onScreen(model, options)
         : offScreen(model, options),
     ),
+    model.kind === "off" && footer(options),
   );
 }
 

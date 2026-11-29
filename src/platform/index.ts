@@ -10,7 +10,7 @@ export type {
 export { onStateChanged, readRawState, readState, writeState } from "./storage";
 export type { StateChanges } from "./storage";
 export { messages } from "./messages";
-export { pinPageUrl } from "./pages";
+export { extensionInfo, pinPageUrl } from "./pages";
 export { activeTabUrl, checkForUpdate } from "./tabs";
 export { uninstallSelf } from "./management";
 export type { UpdateCheck } from "./tabs";

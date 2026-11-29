@@ -9,6 +9,7 @@ import {
   checkForUpdate,
   messages,
   onStateChanged,
+  extensionInfo,
   readState,
   uninstallSelf,
   type ActionResult,
@@ -23,6 +24,7 @@ import {
   applyTheme,
   renderHome,
   renderPinScreen,
+  renderMarked,
   renderSettings,
   type HomeModel,
   type PinDialog,
@@ -46,6 +48,7 @@ export interface PopupOptions {
   readonly activeUrl?: () => Promise<URL | null>;
   readonly updateCheck?: () => Promise<UpdateCheck>;
   readonly uninstall?: () => Promise<void>;
+  readonly info?: () => { readonly id: string; readonly version: string };
   readonly formatTime?: (time: number) => string;
 }
 
@@ -74,6 +77,7 @@ export function homeModel(state: StorageState, url: URL | null): HomeModel {
     kind: "off",
     current: site && url ? { site, host: url.hostname } : null,
     healthy,
+    marks: markCounts(state),
   };
 }
 
@@ -83,6 +87,12 @@ export function openChatIn(url: URL | null) {
   const site = siteForHost(url.hostname);
   const chatId = site?.routes.chat.exec(url.pathname)?.[1];
   return site && chatId ? { site: site.id, chatId } : undefined;
+}
+
+export function markCounts(state: StorageState): Record<SiteId, number> {
+  return Object.fromEntries(
+    SITE_IDS.map((site) => [site, state.marks[site].length]),
+  ) as Record<SiteId, number>;
 }
 
 export function settingsModel(state: StorageState): SettingsModel {
@@ -96,7 +106,7 @@ export function settingsModel(state: StorageState): SettingsModel {
 }
 
 /** PIN screens belong to exiting, which happens while Guest mode is on, or to settings, which are only open while it's off. */
-type Screen = "home" | "settings" | "exit-pin" | "settings-pin";
+type Screen = "home" | "settings" | "marked" | "exit-pin" | "settings-pin";
 
 interface PinStep {
   /** The screen's title, naming what the PIN is for. */
@@ -122,6 +132,7 @@ export async function startPopup({
   activeUrl = activeTabUrl,
   updateCheck = checkForUpdate,
   uninstall = uninstallSelf,
+  info = extensionInfo,
   formatTime,
 }: PopupOptions = {}): Promise<void> {
   const [state, url] = await Promise.all([
@@ -132,6 +143,7 @@ export async function startPopup({
   let screen: Screen = "home";
   let pin: PinDialog | null = null;
   const text = POPUP_TEXT;
+  const { id: extensionId, version } = info();
 
   /**
    * Shows a screen. When the same screen is drawn again after a change, the
@@ -161,8 +173,11 @@ export async function startPopup({
           turnOn,
           exit,
           openSettings: settings,
+          openMarked: marked,
           checkForUpdate: updateCheck,
         },
+        version,
+        extensionId,
         ...(formatTime ? { formatTime } : {}),
       }),
     );
@@ -170,6 +185,18 @@ export async function startPopup({
 
   function send(result: Promise<ActionResult>) {
     result.catch(ignore);
+  }
+
+  function marked() {
+    show(
+      "marked",
+      renderMarked(markCounts(current), text, {
+        back: home,
+        clear: (site) => {
+          send(messages.send("marks/clear", { site }));
+        },
+      }),
+    );
   }
 
   function settings() {
@@ -348,6 +375,10 @@ export async function startPopup({
         // Guest mode turned on from a site closes settings.
         if (current.guest) home();
         else settings();
+        break;
+      case "marked":
+        if (current.guest) home();
+        else marked();
         break;
       case "settings-pin":
         if (current.guest) home();

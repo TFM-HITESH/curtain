@@ -38,8 +38,11 @@ export type {
 export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
 export { fill } from "./format";
-export { renderHome, renderPinScreen, reportUrl } from "./popup/home";
+export { renderHome, renderPinScreen } from "./popup/home";
+export { LINKS, rateUrl, reportUrl } from "./popup/links";
 export type { HomeActions, HomeModel, HomeOptions } from "./popup/home";
 export { siteLogo } from "./popup/logos";
+export { renderMarked } from "./popup/marked";
+export type { MarkedActions } from "./popup/marked";
 export { renderSettings } from "./popup/settings";
 export type { SettingsActions, SettingsModel } from "./popup/settings";

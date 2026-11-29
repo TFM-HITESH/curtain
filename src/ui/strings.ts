@@ -126,6 +126,30 @@ export const POPUP_TEXT = {
   currentPinTitle: "Enter your current PIN",
   currentPinBody: "To make sure it's you.",
   pinMismatch: "Those didn't match. Try again.",
+  shownInGuest: "Shown in guest mode",
+  shownInGuestTip:
+    "Old chats you chose to keep visible while Guest mode is on. Everything else from before stays hidden.",
+  whatsThis: "What's this?",
+  marksOnSiteOne: "1 chat on {site}",
+  marksOnSiteMany: "{n} chats on {site}",
+  marksOnSiteNone: "None on {site}",
+  marksOne: "1 chat",
+  marksMany: "{n} chats",
+  clear: "Clear",
+  confirmClearSite: "Clear them?",
+  marksNote:
+    "Mark a chat from its “…” menu on the site, with “Show in guest mode”. Curtain doesn't store chat titles, so only counts appear here.",
+  more: "More",
+  whatsNew: "What's new",
+  help: "Help and FAQ",
+  helpShort: "Help",
+  suggest: "Suggest a feature",
+  source: "Source code",
+  privacy: "Privacy policy",
+  rate: "Rate Curtain",
+  rateShort: "Rate",
+  version: "v{version}",
+  opensInNewTab: "(opens in a new tab)",
 } as const;
 
 export type PopupText = Readonly<Record<keyof typeof POPUP_TEXT, string>>;

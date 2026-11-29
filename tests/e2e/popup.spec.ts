@@ -38,6 +38,8 @@ test("turns on from the keyboard and keeps the open chat", async ({
   await popup.keyboard.press("Tab");
   await expect(popup.getByRole("button", { name: "Settings" })).toBeFocused();
   await popup.keyboard.press("Tab");
+  await expect(popup.getByRole("button", { name: "More" })).toBeFocused();
+  await popup.keyboard.press("Tab");
   await expect(toggle).toBeFocused();
   await popup.keyboard.press("Space");
 
@@ -84,3 +86,74 @@ test("asks for the PIN to exit", async ({ context, page }) => {
   ).toBeVisible();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 });
+
+test("the ⋯ menu works from the keyboard", async ({ context }) => {
+  const popup = await openPopup(context);
+  const more = popup.getByRole("button", { name: "More" });
+  await more.focus();
+  await popup.keyboard.press("Enter");
+  const menu = popup.getByRole("menu", { name: "More" });
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "What's new",
+    "Help and FAQ",
+    "Suggest a feature",
+    "Source code(opens in a new tab)",
+    "Privacy policy(opens in a new tab)",
+    "Rate Curtain(opens in a new tab)",
+  ]);
+  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  await popup.keyboard.press("ArrowUp");
+  await expect(
+    menu.getByRole("menuitem", { name: /Rate Curtain/ }),
+  ).toBeFocused();
+  await popup.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(more).toBeFocused();
+});
+
+test("shows and clears the chats shown in guest mode", async ({ context }) => {
+  const worker =
+    context.serviceWorkers()[0] ??
+    (await context.waitForEvent("serviceworker"));
+  const popup = await openPopup(context, `${MOCK_ORIGIN}/`);
+  await worker.evaluate(() =>
+    chrome.storage.local.set({
+      marks: { chatgpt: ["a", "b"], claude: ["c"], gemini: [] },
+    }),
+  );
+  await popup.reload();
+
+  await popup.getByRole("button", { name: "2 chats on ChatGPT" }).click();
+  const rows = popup.getByRole("listitem");
+  await expect(rows).toHaveText([
+    /ChatGPT\s*2 chats\s*Clear/,
+    /Claude\s*1 chat\s*Clear/,
+    /Gemini\s*None/,
+  ]);
+  const clear = rows.first().getByRole("button", { name: "Clear" });
+  await clear.click();
+  await rows.first().getByRole("button", { name: "Clear them?" }).click();
+  await expect(rows.first()).toHaveText(/ChatGPT\s*None/);
+
+  await popup.getByRole("button", { name: "Back" }).click();
+  await expect(
+    popup.getByRole("button", { name: "None on ChatGPT" }),
+  ).toBeVisible();
+});
+
+test("hides the menu, footer and marks while Guest mode is on", async ({
+  context,
+}) => {
+  const popup = await openPopup(context, `${MOCK_ORIGIN}/`);
+  await expect(popup.getByRole("contentinfo")).toBeVisible();
+  await popup.getByRole("switch", { name: "Guest mode" }).click();
+  await expect(popup.getByText("Guest mode is on")).toBeVisible();
+  await expect(popup.getByRole("button", { name: "More" })).toHaveCount(0);
+  await expect(popup.getByRole("contentinfo")).toHaveCount(0);
+  await expect(popup.getByText("Shown in guest mode")).toHaveCount(0);
+});
+
+/** The extension API used from the worker above. */
+declare const chrome: {
+  storage: { local: { set(values: object): Promise<void> } };
+};
