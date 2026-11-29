@@ -174,6 +174,40 @@ describe("items that appear later", () => {
     expect(shown("#before")).toBe(false);
   });
 
+  it("show when the site's own data says they were created in the session", () => {
+    watcher.stop();
+    const times: Record<string, number> = {
+      old: START + 30_000,
+      older: START - 3_600_000,
+    };
+    watcher = createListWatcher(site, {
+      now: () => START + 60_000,
+      schedule: (callback) => queue.push(callback),
+      timeOf: (id) => times[id] ?? null,
+    });
+    watcher.start(rules);
+    expect(shown("#old")).toBe(true);
+    expect(shown("#older")).toBe(false);
+  });
+
+  it("trust the ID's time over the site's data", async () => {
+    watcher.stop();
+    const id = idAt(START - 3_600_000);
+    watcher = createListWatcher(site, {
+      now: () => START + 60_000,
+      schedule: (callback) => queue.push(callback),
+      timeOf: () => START + 30_000,
+    });
+    watcher.start(rules);
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div data-chat="chat:${id}" id="decoded"></div>`,
+    );
+    await mutations();
+    watcher.flush();
+    expect(shown("#decoded")).toBe(false);
+  });
+
   it("stay hidden when their ID can't be read", async () => {
     document.body.insertAdjacentHTML(
       "beforeend",

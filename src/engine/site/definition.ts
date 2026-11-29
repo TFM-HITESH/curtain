@@ -84,6 +84,24 @@ export interface SiteDefinition {
   readonly indicator?: IndicatorSpec;
   /** Site menus that get a Guest mode item. */
   readonly menus?: readonly MenuSpec[];
+  /**
+   * The site's own list responses to read creation times from, for items
+   * whose IDs don't carry one.
+   */
+  readonly data?: readonly DataSource[];
+}
+
+/**
+ * A list response the site already fetches, with the creation time of each
+ * item. Objects holding both keys are found wherever they sit in the response.
+ */
+export interface DataSource {
+  /** The response's URL, such as `/backend-api\/gizmos\//`. */
+  readonly url: RegExp;
+  /** The key holding an item's ID. Defaults to "id". */
+  readonly id?: string;
+  /** The key holding its creation time, in seconds, milliseconds or as a date. */
+  readonly createdAt: string;
 }
 
 /**
@@ -258,6 +276,15 @@ export function siteProblems(site: SiteDefinition): string[] {
       for (const problem of selectorProblems(selector)) {
         problems.push(`${where}: "${selector}" ${problem}`);
       }
+    }
+  }
+
+  for (const source of site.data ?? []) {
+    const where = `data "${source.url.source}"`;
+    if (source.url.source === "(?:)")
+      problems.push(`${where}: matches every URL`);
+    for (const key of [source.id, source.createdAt]) {
+      if (key?.trim() === "") problems.push(`${where}: has an empty key`);
     }
   }
 

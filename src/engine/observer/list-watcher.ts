@@ -42,6 +42,8 @@ export interface ListWatcherOptions {
   readonly budgetMs?: number;
   /** Contains errors in the watcher's callbacks. */
   readonly guard?: Guard;
+  /** Creation times from the site's own data, for IDs that don't carry one. */
+  readonly timeOf?: (id: string) => number | null;
 }
 
 export interface ListWatcher {
@@ -100,6 +102,7 @@ export function createListWatcher(
     schedule = (callback) => requestAnimationFrame(callback),
     budgetMs = 8,
     guard = createGuard(),
+    timeOf = () => null,
   }: ListWatcherOptions = {},
 ): ListWatcher {
   const targets = targetsOf(site);
@@ -115,7 +118,8 @@ export function createListWatcher(
   const pending = new Set<Element>();
 
   function createdAt(id: string): number | null {
-    return site.idTime ? plausibleIdTime(site.idTime, id, now()) : null;
+    const fromId = site.idTime ? plausibleIdTime(site.idTime, id, now()) : null;
+    return fromId ?? timeOf(id);
   }
 
   function chatsIn(element: Element, target: Target): ChatItem[] {

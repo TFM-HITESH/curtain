@@ -90,4 +90,29 @@ describe("showsPastContent", () => {
       false,
     );
   });
+
+  it("uses creation times from the site's data when the ID has none", () => {
+    const plain = defineSite({
+      id: "claude",
+      hosts: ["claude.ai"],
+      title: "Claude",
+      routes: { newChat: /^\/new$/, chat: /^\/chat\/([^/]+)$/ },
+      surfaces: [],
+    });
+    const claudeRules = visibilityRules(
+      { guest: createGuestState(START), marks: emptyMarks() },
+      "claude",
+    );
+    const timeOf = (id: string) =>
+      ({ fresh: START + 60_000, stale: START - 3_600_000 })[id] ?? null;
+    expect(
+      showsPastContent(plain, "/chat/fresh", claudeRules, START, timeOf),
+    ).toBe(false);
+    expect(
+      showsPastContent(plain, "/chat/stale", claudeRules, START, timeOf),
+    ).toBe(true);
+    expect(
+      showsPastContent(plain, "/chat/unknown", claudeRules, START, timeOf),
+    ).toBe(true);
+  });
 });
