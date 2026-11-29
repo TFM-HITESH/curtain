@@ -10,6 +10,7 @@ import {
   checkHealthLater,
   createGuard,
   createListWatcher,
+  createSiteTimes,
   createMenuInjector,
   createTitleGuard,
   createdChat,
@@ -67,6 +68,7 @@ const HEALTH = "health-check";
 const TITLE = "title";
 const COVER = "cover";
 const INDICATOR = "indicator";
+const SITE_DATA = "site-data";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -127,14 +129,27 @@ export function startContent({
     if (feature === STATE || feature === RENDER) concealer.setMode("pending");
     reportHealth();
   });
+  const win = navigationOptions.win ?? window;
+
+  // Creation times from the site's own responses, for IDs that don't carry
+  // one. New times can reveal items that were waiting, so decide again.
+  const siteTimes = createSiteTimes(
+    site,
+    guard.wrap(SITE_DATA, () => {
+      if (guest) render();
+    }),
+    { win, now },
+  );
+
   const watcher = createListWatcher(site, {
     doc,
     guard,
+    now,
+    timeOf: siteTimes.get,
     ...watcherOptions,
   });
 
   const title = createTitleGuard(doc);
-  const win = navigationOptions.win ?? window;
 
   // `undefined` means not known yet. Change events are always newer than the
   // first read, so the read only fills in what no event has told us.
@@ -205,7 +220,13 @@ export function startContent({
   const updatePage = () => {
     const past =
       guest !== null &&
-      showsPastContent(site, win.location.pathname, rules, now());
+      showsPastContent(
+        site,
+        win.location.pathname,
+        rules,
+        now(),
+        siteTimes.get,
+      );
     guard.run(TITLE, () => {
       if (past) title.hide(site.title);
       else title.show();
@@ -296,6 +317,7 @@ export function startContent({
     guard,
     stop: () => {
       cancelHealthCheck();
+      siteTimes.stop();
       title.show();
       cover?.hide();
       indicator.hide();
