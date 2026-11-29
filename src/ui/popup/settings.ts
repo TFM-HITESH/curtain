@@ -2,7 +2,7 @@ import { SITE_IDS, type SiteId, type Theme } from "@/core";
 import { h } from "../dom/h";
 import { SITE_NAMES, type PopupText } from "../strings";
 import { siteLogo } from "./logos";
-import { subHeader, toggle } from "./parts";
+import { confirmLink, link, subHeader, toggle } from "./parts";
 
 /**
  * The popup's settings. Only offered while Guest mode is off; the worker
@@ -42,31 +42,6 @@ function group(id: string, label: string, ...children: Node[]) {
 
 function row(...children: (Node | string)[]) {
   return h("div", { "data-row": true }, ...children);
-}
-
-function link(label: string, onClick: () => void) {
-  return h("button", { type: "button", "data-link": true, onClick }, label);
-}
-
-/**
- * A button that asks once more before acting. The first press changes its
- * label; the second, while it's still showing, acts.
- */
-function confirmLink(label: string, confirm: string, onConfirm: () => void) {
-  let armed = false;
-  const button = link(label, () => {
-    if (armed) {
-      onConfirm();
-      return;
-    }
-    armed = true;
-    button.textContent = confirm;
-  });
-  button.addEventListener("blur", () => {
-    armed = false;
-    button.textContent = label;
-  });
-  return button;
 }
 
 function hint(text: string) {
