@@ -16,9 +16,26 @@ const siteRegistry = /(^@\/sites|\/src\/sites(\/index(\.ts)?)?)$/;
 
 const isE2E = (wxt: Wxt) => wxt.config.mode === E2E;
 
+/**
+ * Firefox's settings. The ID is permanent once published: it's how Firefox
+ * Add-ons and every install recognise Curtain.
+ */
+const FIREFOX = {
+  gecko: {
+    id: "curtain@tfm-hitesh.github.io",
+    // The first version, on desktop and Android, that reads the data
+    // declaration below. Every supported Firefox release is newer.
+    strict_min_version: "142.0",
+    // Curtain collects nothing, and new add-ons must say so.
+    data_collection_permissions: { required: ["none"] },
+  },
+};
+
 export default defineConfig({
   srcDir: "src",
   imports: false,
+  // Manifest V3 everywhere, Firefox included.
+  manifestVersion: 3,
   vite: ({ mode }) => ({
     plugins:
       mode === E2E
@@ -52,7 +69,8 @@ export default defineConfig({
       }
     },
   },
-  manifest: {
+  manifest: ({ browser }) => ({
+    ...(browser === "firefox" ? { browser_specific_settings: FIREFOX } : {}),
     name: "Guest Mode for ChatGPT, Claude & Gemini",
     short_name: "Curtain",
     description:
@@ -81,5 +99,5 @@ export default defineConfig({
         32: "icons/toolbar-off-light-32.png",
       },
     },
-  },
+  }),
 });
