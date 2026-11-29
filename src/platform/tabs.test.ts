@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { activeTabUrl, checkForUpdate } from "./tabs";
+import { activeTabUrl, canCheckForUpdate, checkForUpdate } from "./tabs";
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -32,6 +32,15 @@ describe("activeTabUrl", () => {
     expect(await activeTabUrl()).toBeNull();
     activeTab("not a url");
     expect(await activeTabUrl()).toBeNull();
+  });
+});
+
+describe("canCheckForUpdate", () => {
+  it("is true only where the browser can be asked", () => {
+    expect(canCheckForUpdate()).toBe(true);
+    // Firefox has no update check; it updates add-ons on its own.
+    vi.spyOn(browser, "runtime", "get").mockReturnValue({} as never);
+    expect(canCheckForUpdate()).toBe(false);
   });
 });
 

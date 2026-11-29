@@ -41,7 +41,8 @@ export interface HomeActions {
   readonly openMarked: () => void;
   /** Opens Report a problem, starting with a site if one is known. */
   readonly report: (site?: SiteId) => void;
-  readonly checkForUpdate: () => Promise<UpdateCheck>;
+  /** Asks for an update, where the browser allows it. */
+  readonly checkForUpdate: (() => Promise<UpdateCheck>) | null;
 }
 
 export interface HomeOptions {
@@ -103,31 +104,36 @@ function onScreen(
 function notice(site: SiteId, { text, actions }: HomeOptions) {
   const name = SITE_NAMES[site];
   const result = h("p", { "data-muted": true, role: "status" });
-  const check = h(
-    "button",
-    {
-      type: "button",
-      "data-small": true,
-      onClick: () => {
-        check.disabled = true;
-        actions.checkForUpdate().then(
-          (status) => {
-            result.textContent =
-              status === "update_available"
-                ? text.updateAvailable
-                : status === "no_update"
-                  ? text.noUpdate
-                  : text.updateThrottled;
-          },
-          () => {
-            result.textContent = text.updateFailed;
-            check.disabled = false;
-          },
-        );
+  const ask = actions.checkForUpdate;
+  // Without a way to ask, as on Firefox, updates arrive on their own.
+  const check =
+    ask &&
+    h(
+      "button",
+      {
+        type: "button",
+        "data-small": true,
+        onClick: (event) => {
+          const button = event.currentTarget as HTMLButtonElement;
+          button.disabled = true;
+          ask().then(
+            (status) => {
+              result.textContent =
+                status === "update_available"
+                  ? text.updateAvailable
+                  : status === "no_update"
+                    ? text.noUpdate
+                    : text.updateThrottled;
+            },
+            () => {
+              result.textContent = text.updateFailed;
+              button.disabled = false;
+            },
+          );
+        },
       },
-    },
-    text.checkUpdate,
-  );
+      text.checkUpdate,
+    );
   return h(
     "section",
     { "data-notice": true, "aria-labelledby": "curtain-notice-title" },

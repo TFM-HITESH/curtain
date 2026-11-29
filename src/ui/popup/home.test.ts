@@ -18,7 +18,7 @@ const INFO = {
 
 function render(
   model: HomeModel,
-  checkForUpdate: () => Promise<UpdateCheck> = vi.fn(() =>
+  checkForUpdate: (() => Promise<UpdateCheck>) | null = vi.fn(() =>
     Promise.resolve("no_update" as const),
   ),
 ) {
@@ -108,6 +108,12 @@ describe("renderHome", () => {
           document.querySelector("[data-notice] [role=status]")?.textContent,
         ).toBe(message);
       });
+    });
+
+    it("leaves out the update check where the browser can't ask", () => {
+      render({ ...model, healthy: { ...allHealthy, claude: false } }, null);
+      expect(button("Report this")).toBeDefined();
+      expect(button("Check for update")).toBeUndefined();
     });
 
     it("lets the update check be tried again if it fails", async () => {

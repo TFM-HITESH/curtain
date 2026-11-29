@@ -6,6 +6,7 @@ import {
 } from "@/core";
 import {
   activeTabUrl,
+  canCheckForUpdate,
   checkForUpdate,
   messages,
   onStateChanged,
@@ -51,7 +52,7 @@ export interface PopupOptions {
   readonly now?: () => number;
   /** Only tests change these. */
   readonly activeUrl?: () => Promise<URL | null>;
-  readonly updateCheck?: () => Promise<UpdateCheck>;
+  readonly updateCheck?: (() => Promise<UpdateCheck>) | null;
   readonly uninstall?: () => Promise<void>;
   readonly info?: () => { readonly id: string; readonly version: string };
   readonly browser?: () => { readonly browser: string; readonly os: string };
@@ -157,7 +158,7 @@ export async function startPopup({
   doc = document,
   now = Date.now,
   activeUrl = activeTabUrl,
-  updateCheck = checkForUpdate,
+  updateCheck = canCheckForUpdate() ? checkForUpdate : null,
   uninstall = uninstallSelf,
   info = extensionInfo,
   browser = browserInfo,

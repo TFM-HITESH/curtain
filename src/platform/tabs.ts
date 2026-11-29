@@ -16,6 +16,14 @@ export async function activeTabUrl(): Promise<URL | null> {
 
 export type UpdateCheck = "update_available" | "no_update" | "throttled";
 
+/**
+ * Whether the browser can be asked for an update. Firefox can't: it updates
+ * add-ons on its own.
+ */
+export function canCheckForUpdate(): boolean {
+  return typeof browser.runtime.requestUpdateCheck === "function";
+}
+
 /** Asks the store whether a newer Curtain is out. */
 export async function checkForUpdate(): Promise<UpdateCheck> {
   const { status } = await browser.runtime.requestUpdateCheck();
