@@ -1,4 +1,4 @@
-import { createGuestState, defaultState } from "@/core";
+import { createGuestState, defaultPrefs, defaultState } from "@/core";
 import { writeState, type ToolbarIcon } from "@/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
@@ -26,7 +26,7 @@ describe("startToolbarIcon", () => {
   it("shows the stored state as soon as it starts", async () => {
     await writeState({
       guest: createGuestState(Date.now()),
-      prefs: { onboarded: true, colorScheme: "dark" },
+      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "dark" },
     });
     stop = startToolbarIcon({ setIcon });
     await vi.waitFor(() => {

@@ -8,6 +8,7 @@ import {
   type PinRecord,
   type Health,
   type Prefs,
+  type Theme,
   type SessionSets,
   type SiteId,
   type StorageKey,
@@ -119,11 +120,19 @@ export function normalizeLockout(value: unknown): Lockout {
   };
 }
 
+function isTheme(value: unknown): value is Theme {
+  return value === "system" || value === "light" || value === "dark";
+}
+
 export function normalizePrefs(value: unknown): Prefs {
   const raw = isRecord(value) ? value : {};
   return {
     onboarded: raw["onboarded"] === true,
     colorScheme: raw["colorScheme"] === "dark" ? "dark" : "light",
+    // A site is on unless it was turned off.
+    sites: perSite(raw["sites"], (on) => on !== false),
+    showIndicator: raw["showIndicator"] !== false,
+    theme: isTheme(raw["theme"]) ? raw["theme"] : "system",
   };
 }
 

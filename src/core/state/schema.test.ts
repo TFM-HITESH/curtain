@@ -15,7 +15,13 @@ describe("defaultState", () => {
       marks: { chatgpt: [], claude: [], gemini: [] },
       pin: null,
       lockout: { failures: 0, until: 0 },
-      prefs: { onboarded: false, colorScheme: "light" },
+      prefs: {
+        onboarded: false,
+        colorScheme: "light",
+        sites: { chatgpt: true, claude: true, gemini: true },
+        showIndicator: true,
+        theme: "system",
+      },
       health: {
         chatgpt: { missing: [], failures: [], checkedAt: 0 },
         claude: { missing: [], failures: [], checkedAt: 0 },

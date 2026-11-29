@@ -126,6 +126,8 @@ export function startContent({
   let missing: readonly string[] = [];
   const missingMenus = new Set<string>();
   function reportHealth() {
+    // A site that's turned off isn't Curtain's to report on.
+    if (enabled === false) return;
     messages
       .send("health/report", {
         site: siteId,
@@ -166,9 +168,22 @@ export function startContent({
 
   // `undefined` means not known yet. Change events are always newer than the
   // first read, so the read only fills in what no event has told us.
-  let guest: GuestState | null | undefined;
+  let storedGuest: GuestState | null | undefined;
   let marks: Marks | undefined;
   let pinSet: boolean | undefined;
+  /** Whether Curtain runs on this site at all. */
+  let enabled: boolean | undefined;
+  let showPill = true;
+  /**
+   * Guest mode as this page acts on it. On a site that's turned off, Curtain
+   * leaves the page alone, as if Guest mode were off.
+   */
+  let guest: GuestState | null | undefined;
+
+  function settle() {
+    // Until the settings are known, the site counts as on: the safe side.
+    guest = enabled === false && storedGuest !== undefined ? null : storedGuest;
+  }
   let rules: IsVisible | null = null;
 
   function turnOn() {
@@ -223,7 +238,7 @@ export function startContent({
   }
 
   function menuItem(): MenuItem | null {
-    if (guest === undefined) return null;
+    if (guest === undefined || enabled === false) return null;
     return guest === null
       ? { label: MENU_TEXT.turnOn, icon: guestIcon, onSelect: turnOn }
       : { label: MENU_TEXT.turnOff, icon: guestIcon, onSelect: exitGuestMode };
@@ -292,7 +307,7 @@ export function startContent({
     updatePage();
     menus.refresh();
     guard.run(INDICATOR, () => {
-      if (guest) indicator.show();
+      if (guest && showPill) indicator.show();
       else indicator.hide();
     });
     guard.run(PIN, () => {
@@ -322,12 +337,18 @@ export function startContent({
       if (
         changes.guest === undefined &&
         changes.marks === undefined &&
-        changes.pin === undefined
+        changes.pin === undefined &&
+        changes.prefs === undefined
       )
         return;
-      if (changes.guest !== undefined) guest = changes.guest;
+      if (changes.guest !== undefined) storedGuest = changes.guest;
       if (changes.marks !== undefined) marks = changes.marks;
       if (changes.pin !== undefined) pinSet = changes.pin !== null;
+      if (changes.prefs !== undefined) {
+        enabled = changes.prefs.sites[siteId];
+        showPill = changes.prefs.showIndicator;
+      }
+      settle();
       render();
     }),
   );
@@ -353,9 +374,14 @@ export function startContent({
 
   readState().then(
     guard.wrap(STATE, (state: StorageState) => {
-      guest ??= state.guest;
+      storedGuest ??= state.guest;
       marks ??= state.marks;
       pinSet ??= state.pin !== null;
+      if (enabled === undefined) {
+        enabled = state.prefs.sites[siteId];
+        showPill = state.prefs.showIndicator;
+      }
+      settle();
       render();
     }),
     () => {

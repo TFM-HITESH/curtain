@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"settings":{"enableIframePageLoading":true}}
-import { createGuestState, startSession } from "@/core";
+import { createGuestState, defaultPrefs, startSession } from "@/core";
 import { defineSite } from "@/engine";
 import {
   messages,
@@ -95,7 +95,7 @@ describe("startContent", () => {
       expect(mode()).toBe("off");
     });
     started?.concealer.setMode("guest");
-    await writeState({ prefs: { onboarded: true, colorScheme: "light" } });
+    await writeState({ lockout: { failures: 1, until: 0 } });
     expect(mode()).toBe("guest");
   });
 
@@ -812,6 +812,93 @@ describe("startContent", () => {
       content?.stop();
       content = undefined;
       expect(frame()).toBeNull();
+    });
+  });
+
+  describe("settings", () => {
+    const full = defineSite({
+      ...site,
+      indicator: { anchor: "header [data-testid=incognito]" },
+      menus: [
+        {
+          id: "user",
+          menu: "[role=menu]",
+          template: "[role=menuitem][data-kind=settings]",
+        },
+      ],
+    });
+    const pill = () => document.querySelector("[data-curtain-indicator-pill]");
+    const menuItem = () => document.querySelector("[data-curtain-menu-item]");
+    const off = (sites: Partial<Record<"claude", boolean>>, more = {}) => ({
+      prefs: {
+        ...defaultPrefs(),
+        sites: { ...defaultPrefs().sites, ...sites },
+        ...more,
+      },
+    });
+
+    beforeEach(() => {
+      document.body.innerHTML = `
+        <header><button data-testid=incognito></button></header>
+        <div role="menu">
+          <div role="menuitem" data-kind="settings"><svg></svg><span>Settings</span></div>
+        </div>`;
+    });
+
+    it("leaves a site that's turned off alone, even in Guest mode", async () => {
+      const reports: unknown[] = [];
+      messages.handle({
+        "health/report": (request) => {
+          reports.push(request);
+          return { ok: true };
+        },
+      });
+      await writeState({
+        guest: createGuestState(Date.now()),
+        ...off({ claude: false }),
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [full],
+        health: { delayMs: 0 },
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      await settle();
+      expect(pill()).toBeNull();
+      expect(menuItem()).toBeNull();
+      expect(reports).toEqual([]);
+    });
+
+    it("follows a site being turned off and back on", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({ hostname: "claude.ai", registry: [full] });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      await writeState(off({ claude: false }));
+      expect(mode()).toBe("off");
+      await writeState(off({}));
+      expect(mode()).toBe("guest");
+    });
+
+    it("hides the pill when it's turned off", async () => {
+      await writeState({
+        guest: createGuestState(Date.now()),
+        ...off({}, { showIndicator: false }),
+      });
+      content = startContent({ hostname: "claude.ai", registry: [full] });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      await settle();
+      expect(pill()).toBeNull();
+
+      await writeState(off({}));
+      await vi.waitFor(() => {
+        expect(pill()).not.toBeNull();
+      });
     });
   });
 

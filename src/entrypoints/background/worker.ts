@@ -3,6 +3,8 @@ import {
   NO_LOCKOUT,
   addToSession,
   clearMarks,
+  defaultPrefs,
+  emptyMarks,
   hashPin,
   isLockedOut,
   isSiteId,
@@ -21,6 +23,7 @@ import {
   type SessionKind,
   type SiteId,
   type StorageState,
+  type Theme,
 } from "@/core";
 import {
   messages,
@@ -64,6 +67,16 @@ function siteOf(value: unknown): SiteId {
 
 function colorSchemeOf(value: unknown): ColorScheme {
   return value === "light" || value === "dark" ? value : invalid();
+}
+
+function booleanOf(value: unknown): boolean {
+  return typeof value === "boolean" ? value : invalid();
+}
+
+function themeOf(value: unknown): Theme {
+  return value === "system" || value === "light" || value === "dark"
+    ? value
+    : invalid();
 }
 
 function idOf(value: unknown): string {
@@ -251,6 +264,54 @@ export function startWorker({
               checkedAt: now(),
             },
           },
+        });
+        return OK;
+      }),
+
+    "pin/verify": ({ pin }) =>
+      change(async (state) => {
+        if (state.guest !== null) return GUEST_ON;
+        if (state.pin === null) return { ok: false, reason: "no-pin" };
+        // Without a PIN to check, checkPin would pass, so insist on one.
+        return checkPin(state, typeof pin === "string" ? pin : "");
+      }),
+
+    "prefs/set": ({ sites, showIndicator, theme }) =>
+      change(async ({ guest, prefs }) => {
+        if (guest !== null) return GUEST_ON;
+        const changed = { ...prefs.sites };
+        if (sites !== undefined) {
+          // Anything but an object of site switches throws here or below.
+          for (const [site, on] of Object.entries(sites))
+            changed[siteOf(site)] = booleanOf(on);
+        }
+        await writeState({
+          prefs: {
+            ...prefs,
+            sites: changed,
+            showIndicator:
+              showIndicator === undefined
+                ? prefs.showIndicator
+                : booleanOf(showIndicator),
+            theme: theme === undefined ? prefs.theme : themeOf(theme),
+          },
+        });
+        return OK;
+      }),
+
+    "data/reset": ({ currentPin }) =>
+      change(async (state) => {
+        if (state.guest !== null) return GUEST_ON;
+        const check = await checkPin(state, currentPin);
+        if (!check.ok) return check;
+        // What Curtain learned about this browser stays: the welcome page
+        // isn't shown again, and the toolbar icon keeps its colour.
+        const { onboarded, colorScheme } = state.prefs;
+        await writeState({
+          pin: null,
+          lockout: NO_LOCKOUT,
+          marks: emptyMarks(),
+          prefs: { ...defaultPrefs(), onboarded, colorScheme },
         });
         return OK;
       }),

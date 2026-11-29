@@ -1,4 +1,4 @@
-import type { ColorScheme, SessionKind, SiteId } from "@/core";
+import type { ColorScheme, SessionKind, SiteId, Theme } from "@/core";
 import { createMessenger } from "./messaging";
 
 /**
@@ -103,6 +103,28 @@ export interface CurtainMessages {
       readonly missing: readonly string[];
       readonly failures: readonly string[];
     };
+    response: ActionResult;
+  };
+  /** Checks the PIN before a change that needs it, counting toward the lockout. */
+  "pin/verify": {
+    request: { readonly pin: string };
+    response: ActionResult;
+  };
+  /** Changes settings. Refused while Guest mode is on. */
+  "prefs/set": {
+    request: {
+      readonly sites?: Readonly<Partial<Record<SiteId, boolean>>>;
+      readonly showIndicator?: boolean;
+      readonly theme?: Theme;
+    };
+    response: ActionResult;
+  };
+  /**
+   * Removes the PIN, marks and settings. Needs the PIN if one is set.
+   * Refused while Guest mode is on.
+   */
+  "data/reset": {
+    request: { readonly currentPin?: string };
     response: ActionResult;
   };
   /** Removes the PIN. Needs the current one. */
