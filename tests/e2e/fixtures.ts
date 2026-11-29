@@ -24,6 +24,8 @@ const FIREFOX_ID = "curtain@tfm-hitesh.github.io";
 
 /** Runs code in the extension's background, in either browser. */
 export interface Extension {
+  /** Stops the background, where the test can; Firefox only. */
+  stopBackground?: () => Promise<void>;
   evaluate<T, A = undefined>(
     script: (arg: A) => T | Promise<T>,
     arg?: A,
@@ -102,11 +104,10 @@ async function launchChromium(keepWelcome: boolean) {
 }
 
 async function launchFirefox() {
-  const { context, evaluate } = await launchFirefoxWithExtension(
-    builds.firefox,
-    FIREFOX_ID,
-  );
+  const { context, evaluate, stopBackground } =
+    await launchFirefoxWithExtension(builds.firefox, FIREFOX_ID);
   extensions.set(context, {
+    stopBackground,
     evaluate: async (script, arg) =>
       (await evaluate(
         `(${script.toString()})(${JSON.stringify(arg ?? null)})`,

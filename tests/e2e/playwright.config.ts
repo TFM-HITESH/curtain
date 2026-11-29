@@ -19,7 +19,12 @@ export default defineConfig({
       // the same code in both browsers and run on Chromium.
       name: "firefox",
       use: { browserName: "firefox" },
-      testMatch: ["guest-mode.spec.ts", "pin.spec.ts", "toolbar.spec.ts"],
+      testMatch: [
+        "background.spec.ts",
+        "guest-mode.spec.ts",
+        "pin.spec.ts",
+        "toolbar.spec.ts",
+      ],
     },
   ],
 });
