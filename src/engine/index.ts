@@ -2,6 +2,7 @@ export { defineSite, siteProblems } from "./site/definition";
 export type {
   Anchor,
   CoverSpec,
+  DataSource,
   IndicatorSpec,
   MenuSpec,
   IdSource,
@@ -49,3 +50,6 @@ export type {
   MenuInjectorOptions,
   MenuItem,
 } from "./menu/menu-injector";
+export { installBridge } from "./bridge/bridge";
+export { MAX_REMEMBERED, createSiteTimes } from "./bridge/site-times";
+export type { SiteTimes, SiteTimesOptions } from "./bridge/site-times";

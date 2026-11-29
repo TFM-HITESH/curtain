@@ -296,3 +296,32 @@ describe("menus", () => {
     ]);
   });
 });
+
+describe("data sources", () => {
+  it("accept a well-formed source", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          data: [{ url: /\/backend-api\/gizmos\//, createdAt: "created_at" }],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("must match something specific and name their keys", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          data: [
+            { url: new RegExp(""), createdAt: "created_at" },
+            { url: /\/api\//, id: " ", createdAt: "" },
+          ],
+        }),
+      ),
+    ).toEqual([
+      'data "(?:)": matches every URL',
+      'data "\\/api\\/": has an empty key',
+      'data "\\/api\\/": has an empty key',
+    ]);
+  });
+});

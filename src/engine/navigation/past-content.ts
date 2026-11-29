@@ -7,13 +7,15 @@ import type { SiteDefinition } from "../site/definition";
  * neutral tab title and the cover.
  *
  * `isVisible` is `null` while Guest mode's state isn't known yet. A chat page
- * counts as past content until it is, so nothing shows early.
+ * counts as past content until it is, so nothing shows early. `timeOf` gives
+ * creation times read from the site's own data.
  */
 export function showsPastContent(
   site: SiteDefinition,
   path: string,
   isVisible: IsVisible | null,
   now: number,
+  timeOf: (id: string) => number | null = () => null,
 ): boolean {
   if (site.routes.blocked?.some((pattern) => pattern.test(path))) return true;
 
@@ -21,8 +23,7 @@ export function showsPastContent(
   if (!chatId) return false;
   if (isVisible === null) return true;
 
-  const createdAt = site.idTime
-    ? plausibleIdTime(site.idTime, chatId, now)
-    : null;
+  const fromId = site.idTime ? plausibleIdTime(site.idTime, chatId, now) : null;
+  const createdAt = fromId ?? timeOf(chatId);
   return !isVisible({ kind: "chat", id: chatId, createdAt });
 }

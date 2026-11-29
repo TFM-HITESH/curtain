@@ -759,4 +759,97 @@ describe("startContent", () => {
       expect(pill()).toBeNull();
     });
   });
+
+  describe("creation times from the site's data", () => {
+    const withData = defineSite({
+      ...site,
+      surfaces: [
+        {
+          kind: "filter",
+          id: "library",
+          item: "[data-file]",
+          itemKind: "item",
+          idFrom: { attribute: "data-file" },
+        },
+      ],
+      data: [{ url: /\/api\/files/, createdAt: "created_at" }],
+    });
+
+    /** A page window whose messages reach the content script. */
+    function pageWindow() {
+      const target = new EventTarget();
+      const postMessage = vi.fn();
+      const win = Object.assign(target, {
+        location: { pathname: "/new", origin: "https://claude.ai" },
+        navigation: new EventTarget(),
+        postMessage,
+      });
+      return {
+        win: win as unknown as Window,
+        postMessage,
+        times(times: unknown) {
+          target.dispatchEvent(
+            Object.assign(new Event("message"), {
+              data: { tag: "curtain-bridge", kind: "times", times },
+              source: win,
+              origin: "https://claude.ai",
+            }),
+          );
+        },
+      };
+    }
+
+    const shown = (id: string) =>
+      document
+        .querySelector(`[data-file="${id}"]`)
+        ?.hasAttribute("data-curtain-ok");
+
+    it("reveal items created in the session as their times arrive", async () => {
+      const started = Date.now();
+      await writeState({ guest: createGuestState(started) });
+      document.body.innerHTML =
+        '<div data-file="new"></div><div data-file="old"></div>';
+      const page = pageWindow();
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withData],
+        navigation: { win: page.win },
+        watcher: {
+          schedule: (callback) => {
+            callback();
+          },
+        },
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      expect(page.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "watch" }),
+        "https://claude.ai",
+      );
+      expect(shown("new")).toBe(false);
+
+      page.times([
+        ["new", started + 5_000],
+        ["old", started - 3_600_000],
+      ]);
+      expect(shown("new")).toBe(true);
+      expect(shown("old")).toBe(false);
+    });
+
+    it("are kept but change nothing while Guest mode is off", async () => {
+      document.body.innerHTML = '<div data-file="new"></div>';
+      const page = pageWindow();
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withData],
+        navigation: { win: page.win },
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      page.times([["new", Date.now()]]);
+      expect(mode()).toBe("off");
+    });
+  });
 });
