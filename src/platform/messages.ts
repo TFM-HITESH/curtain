@@ -1,4 +1,4 @@
-import type { SessionKind, SiteId } from "@/core";
+import type { ColorScheme, SessionKind, SiteId } from "@/core";
 import { createMessenger } from "./messaging";
 
 /**
@@ -92,6 +92,11 @@ export interface CurtainMessages {
    * What a page found about a site's health: missing anchors and features
    * that stopped. Recorded on this device only.
    */
+  /** The browser's colour scheme, seen by a page. Picks the toolbar icon's colour. */
+  "appearance/color-scheme": {
+    request: { readonly colorScheme: ColorScheme };
+    response: ActionResult;
+  };
   "health/report": {
     request: {
       readonly site: SiteId;

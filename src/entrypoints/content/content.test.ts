@@ -89,7 +89,7 @@ describe("startContent", () => {
       expect(mode()).toBe("off");
     });
     started?.concealer.setMode("guest");
-    await writeState({ prefs: { onboarded: true } });
+    await writeState({ prefs: { onboarded: true, colorScheme: "light" } });
     expect(mode()).toBe("guest");
   });
 
@@ -850,6 +850,55 @@ describe("startContent", () => {
       });
       page.times([["new", Date.now()]]);
       expect(mode()).toBe("off");
+    });
+  });
+
+  describe("colour scheme", () => {
+    function fakeScheme(dark: boolean) {
+      const query = Object.assign(new EventTarget(), { matches: dark });
+      vi.spyOn(window, "matchMedia").mockReturnValue(
+        query as unknown as MediaQueryList,
+      );
+      return query;
+    }
+
+    function captureSchemes() {
+      const reported: string[] = [];
+      messages.handle({
+        "appearance/color-scheme": ({ colorScheme }) => {
+          reported.push(colorScheme);
+          return { ok: true };
+        },
+      });
+      return reported;
+    }
+
+    it("is reported when the page loads and when it changes", async () => {
+      const query = fakeScheme(true);
+      const reported = captureSchemes();
+      content = startContent({ hostname: "claude.ai", registry });
+      await vi.waitFor(() => {
+        expect(reported).toEqual(["dark"]);
+      });
+
+      query.matches = false;
+      query.dispatchEvent(new Event("change"));
+      await vi.waitFor(() => {
+        expect(reported).toEqual(["dark", "light"]);
+      });
+
+      content?.stop();
+      content = undefined;
+      query.dispatchEvent(new Event("change"));
+      await settle();
+      expect(reported).toEqual(["dark", "light"]);
+    });
+
+    it("doesn't matter if the report is lost", async () => {
+      fakeScheme(false);
+      content = startContent({ hostname: "claude.ai", registry });
+      await settle();
+      expect(content?.guard.failures).toEqual([]);
     });
   });
 });

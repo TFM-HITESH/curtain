@@ -5,7 +5,7 @@ import {
   hashPin,
 } from "@/core";
 import { messages, readState, writeState } from "@/platform";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { startWorker, type Worker } from "./worker";
 
@@ -461,5 +461,29 @@ describe("site health", () => {
       failures: [],
     });
     expect((await readState(clock)).health.claude.missing).toEqual([]);
+  });
+});
+
+describe("the colour scheme", () => {
+  it("is stored when a page reports a new one", async () => {
+    expect(
+      await messages.send("appearance/color-scheme", { colorScheme: "dark" }),
+    ).toEqual({ ok: true });
+    expect((await readState(clock)).prefs.colorScheme).toBe("dark");
+  });
+
+  it("isn't written again when it hasn't changed", async () => {
+    const set = vi.spyOn(fakeBrowser.storage.local, "set");
+    await messages.send("appearance/color-scheme", { colorScheme: "light" });
+    expect(set).not.toHaveBeenCalled();
+    set.mockRestore();
+  });
+
+  it("must be light or dark", async () => {
+    await expect(
+      messages.send("appearance/color-scheme", {
+        colorScheme: "purple" as "dark",
+      }),
+    ).rejects.toThrow("Invalid request.");
   });
 });

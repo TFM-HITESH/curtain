@@ -177,9 +177,18 @@ describe("normalizeLockout", () => {
 
 describe("normalizePrefs", () => {
   it("only accepts a real true for onboarded", () => {
-    expect(normalizePrefs({ onboarded: true })).toEqual({ onboarded: true });
-    expect(normalizePrefs({ onboarded: "yes" })).toEqual({ onboarded: false });
-    expect(normalizePrefs(null)).toEqual({ onboarded: false });
+    expect(normalizePrefs({ onboarded: true }).onboarded).toBe(true);
+    expect(normalizePrefs({ onboarded: "yes" }).onboarded).toBe(false);
+    expect(normalizePrefs(null)).toEqual({
+      onboarded: false,
+      colorScheme: "light",
+    });
+  });
+
+  it("accepts only light or dark for the colour scheme", () => {
+    expect(normalizePrefs({ colorScheme: "dark" }).colorScheme).toBe("dark");
+    expect(normalizePrefs({ colorScheme: "light" }).colorScheme).toBe("light");
+    expect(normalizePrefs({ colorScheme: "purple" }).colorScheme).toBe("light");
   });
 });
 

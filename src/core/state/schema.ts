@@ -55,8 +55,13 @@ export interface Lockout {
   readonly until: number;
 }
 
+/** The browser's colour scheme, which decides the toolbar icon's colour. */
+export type ColorScheme = "light" | "dark";
+
 export interface Prefs {
   readonly onboarded: boolean;
+  /** Last reported by a page, so the icon is right after a restart. */
+  readonly colorScheme: ColorScheme;
 }
 
 /**
@@ -129,7 +134,7 @@ export function defaultState(): StorageState {
     marks: emptyMarks(),
     pin: null,
     lockout: { failures: 0, until: 0 },
-    prefs: { onboarded: false },
+    prefs: { onboarded: false, colorScheme: "light" },
     health: emptyHealth(),
     schema: SCHEMA_VERSION,
   };

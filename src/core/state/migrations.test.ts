@@ -68,7 +68,10 @@ describe("migrate", () => {
   describe("with several migrations", () => {
     const steps: Migration[] = [
       { version: 1, migrate: (s) => s },
-      { version: 2, migrate: (s) => ({ ...s, prefs: { onboarded: true } }) },
+      {
+        version: 2,
+        migrate: (s) => ({ ...s, prefs: { onboarded: true } }),
+      },
       {
         version: 3,
         migrate: (s) => ({ ...s, lockout: { failures: 1, until: 0 } }),

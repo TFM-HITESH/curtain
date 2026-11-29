@@ -12,6 +12,11 @@ export const COVER_TEXT = {
 
 export type CoverText = Readonly<Record<keyof typeof COVER_TEXT, string>>;
 
+export const TOOLBAR_TEXT = {
+  off: "Curtain",
+  on: "Guest mode is on",
+} as const;
+
 export const MENU_TEXT = {
   turnOn: "Guest mode",
   turnOff: "Exit guest mode",
