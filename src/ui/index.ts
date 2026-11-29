@@ -7,6 +7,10 @@ export type {
   IndicatorPlacement,
 } from "./indicator/indicator";
 export { INDICATOR_ATTRIBUTE } from "./indicator/indicator-css";
+export { h, s } from "./dom/h";
+export type { AttributeValue, Child, Props } from "./dom/h";
 export { guestIcon } from "./icons";
 export { COVER_TEXT, INDICATOR_TEXT, MENU_TEXT, TOOLBAR_TEXT } from "./strings";
 export type { CoverText, IndicatorText } from "./strings";
+export { THEME_ATTRIBUTE, applyTheme } from "./theme/theme";
+export type { ThemeChoice } from "./theme/theme";
