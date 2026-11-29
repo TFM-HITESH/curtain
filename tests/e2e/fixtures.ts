@@ -117,7 +117,28 @@ export async function setPin(context: BrowserContext, pin: string) {
   await page.close();
 }
 
-/** The one extension API used from a page above. */
+/**
+ * Opens the popup in a tab. A real popup sees the tab it was opened over;
+ * here, `tabUrl` stands in for that tab's address.
+ */
+export async function openPopup(context: BrowserContext, tabUrl?: string) {
+  const worker =
+    context.serviceWorkers()[0] ??
+    (await context.waitForEvent("serviceworker"));
+  const id = new URL(worker.url()).host;
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 600 });
+  if (tabUrl !== undefined) {
+    await popup.addInitScript((url) => {
+      chrome.tabs.query = () => Promise.resolve([{ url }]);
+    }, tabUrl);
+  }
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  return popup;
+}
+
+/** The extension APIs used from pages above. */
 declare const chrome: {
   runtime: { sendMessage(message: object): Promise<unknown> };
+  tabs: { query(query: object): Promise<unknown> };
 };

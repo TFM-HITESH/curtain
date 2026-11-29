@@ -49,3 +49,44 @@ export const PIN_TEXT = {
 } as const;
 
 export type PinText = Readonly<Record<keyof typeof PIN_TEXT, string>>;
+
+export const SITE_NAMES = {
+  chatgpt: "ChatGPT",
+  claude: "Claude",
+  gemini: "Gemini",
+} as const;
+
+/** The popup's home screen. `{site}`, `{time}` and `{n}` are filled in. */
+export const POPUP_TEXT = {
+  brand: "Curtain",
+  guestMode: "Guest mode",
+  guestModeBody:
+    "Hide your past chats while someone else is looking. New chats still work and save.",
+  worksOn: "Guest mode works on",
+  working: "Working",
+  mayNeedUpdate: "May need an update",
+  turnOn: "Turn on guest mode",
+  turnOnHint: "It applies to every open chat site at once.",
+  onStatus: "Guest mode is on",
+  since: "Since {time}",
+  chatsOne: "1 chat this session",
+  chatsMany: "{n} chats this session",
+  exit: "Exit guest mode",
+  onNote:
+    "Only chats from this session are shown on ChatGPT, Claude and Gemini. Your other chats are safe and come back when you exit.",
+  changedTitle: "{site} changed recently",
+  changedBody:
+    "Hidden content stays hidden, but some parts of {site} may look empty until Curtain is updated.",
+  report: "Report this",
+  checkUpdate: "Check for update",
+  updateAvailable:
+    "An update is ready. It installs when you restart the browser.",
+  noUpdate: "You have the latest version. A fix is on its way.",
+  updateThrottled: "Checked recently. Try again in a few minutes.",
+  updateFailed: "Couldn't check right now.",
+  back: "Back",
+  pinTitle: "Enter your PIN",
+  pinBody: "Guest mode stays on until the right PIN is entered.",
+} as const;
+
+export type PopupText = Readonly<Record<keyof typeof POPUP_TEXT, string>>;

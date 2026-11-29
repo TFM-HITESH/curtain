@@ -15,9 +15,11 @@ export {
   INDICATOR_TEXT,
   MENU_TEXT,
   PIN_TEXT,
+  POPUP_TEXT,
+  SITE_NAMES,
   TOOLBAR_TEXT,
 } from "./strings";
-export type { CoverText, IndicatorText, PinText } from "./strings";
+export type { CoverText, IndicatorText, PinText, PopupText } from "./strings";
 export { THEME_ATTRIBUTE, applyTheme } from "./theme/theme";
 export type { ThemeChoice } from "./theme/theme";
 export { PIN_LENGTH, createPinDialog, formatWait } from "./pin/pin-dialog";
@@ -35,3 +37,7 @@ export type {
 } from "./pin/pin-frame";
 export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
+export { fill } from "./format";
+export { header, renderHome, renderPinScreen, reportUrl } from "./popup/home";
+export type { HomeActions, HomeModel, HomeOptions } from "./popup/home";
+export { siteLogo } from "./popup/logos";

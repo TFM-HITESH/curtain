@@ -1,5 +1,6 @@
 import type { ActionResult } from "@/platform";
 import { h } from "../dom/h";
+import { fill } from "../format";
 import type { PinText } from "../strings";
 
 /**
@@ -37,13 +38,6 @@ export interface PinDialog {
 
 const TITLE_ID = "curtain-pin-title";
 const BODY_ID = "curtain-pin-body";
-
-function fill(template: string, values: Readonly<Record<string, string>>) {
-  return template.replace(
-    /\{(\w+)\}/g,
-    (match, key: string) => values[key] ?? match,
-  );
-}
 
 /** `24000` as `0:24`. */
 export function formatWait(ms: number): string {
