@@ -4,6 +4,8 @@ import { WxtVitest } from "wxt/testing/vitest-plugin";
 export default defineConfig({
   plugins: [WxtVitest()],
   test: {
+    // The end-to-end tests in tests/e2e run with Playwright instead.
+    include: ["src/**/*.test.ts"],
     passWithNoTests: true,
     coverage: {
       provider: "v8",
