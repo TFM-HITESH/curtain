@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Wxt } from "wxt";
-import { MATCH_PATTERNS } from "./src/sites";
+import { MATCH_PATTERNS } from "./src/sites/hosts";
 import { MOCK_ORIGIN } from "./tests/e2e/mock/origin";
 
 /**

@@ -1,26 +1,19 @@
 import type { SiteDefinition } from "@/engine";
+import { chatgpt } from "./chatgpt";
+import { MATCH_PATTERNS, SITE_HOSTS } from "./hosts";
 
 type SiteId = SiteDefinition["id"];
 
-/** Where the extension runs. Used for host access and content scripts. */
-export const MATCH_PATTERNS = [
-  "https://chatgpt.com/*",
-  "https://claude.ai/*",
-  "https://gemini.google.com/*",
-] as const;
+// Checks the host list covers exactly the known sites.
+const hostsBySite: Record<SiteId, string> = SITE_HOSTS;
 
-/** Each site's host name. */
-export const SITE_HOSTS = {
-  chatgpt: "chatgpt.com",
-  claude: "claude.ai",
-  gemini: "gemini.google.com",
-} as const satisfies Record<SiteId, string>;
+export { MATCH_PATTERNS, SITE_HOSTS };
 
 /**
  * Every supported site. Adding a site means adding its folder and one entry
  * here; the engine needs no changes.
  */
-export const sites: readonly SiteDefinition[] = [];
+export const sites: readonly SiteDefinition[] = [chatgpt];
 
 /** The site running on a host name, if it's supported. */
 export function siteForHost(
@@ -40,7 +33,7 @@ export function siteIdForHost(
 ): SiteId | undefined {
   const known = siteForHost(hostname, registry)?.id;
   if (known) return known;
-  const entry = Object.entries(SITE_HOSTS).find(
+  const entry = Object.entries(hostsBySite).find(
     ([, host]) => host === hostname,
   );
   return entry?.[0] as SiteId | undefined;

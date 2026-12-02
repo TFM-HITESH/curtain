@@ -1,0 +1,314 @@
+<!--
+  ChatGPT's sidebar, written by hand after its real structure (December
+  2026). Text and IDs are made up. The day before Guest mode started is
+  6b0970c0; an hour after is 6b0ad050.
+-->
+<nav aria-label="Main" data-app-navigation-rail="true">
+  <button type="button" data-sidebar-destination="builtin:home">Home</button>
+  <button type="button" aria-haspopup="menu" aria-label="Open profile menu">
+    <img src="/avatar.png" alt="" />
+  </button>
+</nav>
+<nav role="navigation" aria-label="Chat history">
+  <div data-sidebar-project-container-id="pinned">
+    <section
+      data-app-action-sidebar-section=""
+      data-app-action-sidebar-section-collapsed="false"
+      data-app-action-sidebar-section-heading="Pinned"
+    >
+      <button
+        type="button"
+        data-app-action-sidebar-section-toggle=""
+        aria-expanded="true"
+      >
+        Pinned
+      </button>
+      <div>
+        <div
+          role="listitem"
+          data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000001"
+        >
+          <div data-sidebar-archive-motion="idle">
+            <div
+              role="group"
+              aria-label="Old pinned chat"
+              data-sidebar-archive-chatgpt-id="6b0970c0-0000-8000-8000-000000000001"
+              data-sidebar-cycle-item=""
+            >
+              <div data-thread-title-trigger="Old pinned chat">
+                <a
+                  href="/c/6b0970c0-0000-8000-8000-000000000001"
+                  aria-label="Old pinned chat"
+                  data-interactive-row-link="true"
+                  draggable="false"
+                  ><span>Old pinned chat</span></a
+                >
+              </div>
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-label="Open conversation options"
+                command="toggle-popover"
+                commandfor="--native-popover-r1-menu"
+                data-size="3xs"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div>
+    <section
+      data-app-action-sidebar-section=""
+      data-app-action-sidebar-section-collapsed="false"
+      data-app-action-sidebar-section-heading="Projects"
+    >
+      <button
+        type="button"
+        data-app-action-sidebar-section-toggle=""
+        aria-expanded="true"
+      >
+        Projects
+      </button>
+      <button type="button">New project</button>
+      <div
+        data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000001"
+      >
+        <button type="button" aria-expanded="true">
+          <span
+            data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000001"
+            >Old project</span
+          >
+        </button>
+        <div>
+          <div
+            role="listitem"
+            data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000004"
+          >
+            <div data-sidebar-archive-motion="idle">
+              <div
+                role="group"
+                aria-label="Old project chat"
+                data-sidebar-archive-chatgpt-id="6b0970c0-0000-8000-8000-000000000004"
+                data-sidebar-cycle-item=""
+              >
+                <div data-thread-title-trigger="Old project chat">
+                  <a
+                    href="/g/g-p-6b0970c0000000000000000000000001/c/6b0970c0-0000-8000-8000-000000000004"
+                    aria-label="Old project chat"
+                    data-interactive-row-link="true"
+                    draggable="false"
+                    ><span>Old project chat</span></a
+                  >
+                </div>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-label="Open conversation options"
+                  command="toggle-popover"
+                  commandfor="--native-popover-r1-menu"
+                  data-size="3xs"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-sidebar-project-container-id="project:g-p-6b0ad050000000000000000000000002"
+      >
+        <button type="button" aria-expanded="true">
+          <span
+            data-sidebar-project-container-id="project:g-p-6b0ad050000000000000000000000002"
+            >New project from the session</span
+          >
+        </button>
+        <div>
+          <div
+            role="listitem"
+            data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0ad050-0000-8000-8000-000000000005"
+          >
+            <div data-sidebar-archive-motion="idle">
+              <div
+                role="group"
+                aria-label="New project chat"
+                data-sidebar-archive-chatgpt-id="6b0ad050-0000-8000-8000-000000000005"
+                data-sidebar-cycle-item=""
+              >
+                <div data-thread-title-trigger="New project chat">
+                  <a
+                    href="/g/g-p-6b0ad050000000000000000000000002/c/6b0ad050-0000-8000-8000-000000000005"
+                    aria-label="New project chat"
+                    data-interactive-row-link="true"
+                    draggable="false"
+                    ><span>New project chat</span></a
+                  >
+                </div>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-label="Open conversation options"
+                  command="toggle-popover"
+                  commandfor="--native-popover-r1-menu"
+                  data-size="3xs"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000003"
+      >
+        <button type="button" aria-expanded="true">
+          <span
+            data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000003"
+            >Old project with a new chat</span
+          >
+        </button>
+        <div>
+          <div
+            role="listitem"
+            data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000006"
+          >
+            <div data-sidebar-archive-motion="idle">
+              <div
+                role="group"
+                aria-label="Old chat in it"
+                data-sidebar-archive-chatgpt-id="6b0970c0-0000-8000-8000-000000000006"
+                data-sidebar-cycle-item=""
+              >
+                <div data-thread-title-trigger="Old chat in it">
+                  <a
+                    href="/g/g-p-6b0970c0000000000000000000000003/c/6b0970c0-0000-8000-8000-000000000006"
+                    aria-label="Old chat in it"
+                    data-interactive-row-link="true"
+                    draggable="false"
+                    ><span>Old chat in it</span></a
+                  >
+                </div>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-label="Open conversation options"
+                  command="toggle-popover"
+                  commandfor="--native-popover-r1-menu"
+                  data-size="3xs"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <div
+            role="listitem"
+            data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0ad050-0000-8000-8000-000000000007"
+          >
+            <div data-sidebar-archive-motion="idle">
+              <div
+                role="group"
+                aria-label="New chat in it"
+                data-sidebar-archive-chatgpt-id="6b0ad050-0000-8000-8000-000000000007"
+                data-sidebar-cycle-item=""
+              >
+                <div data-thread-title-trigger="New chat in it">
+                  <a
+                    href="/g/g-p-6b0970c0000000000000000000000003/c/6b0ad050-0000-8000-8000-000000000007"
+                    aria-label="New chat in it"
+                    data-interactive-row-link="true"
+                    draggable="false"
+                    ><span>New chat in it</span></a
+                  >
+                </div>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-label="Open conversation options"
+                  command="toggle-popover"
+                  commandfor="--native-popover-r1-menu"
+                  data-size="3xs"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section
+    data-app-action-sidebar-section=""
+    data-app-action-sidebar-section-collapsed="false"
+    data-app-action-sidebar-section-heading="Recents"
+  >
+    <button
+      type="button"
+      data-app-action-sidebar-section-toggle=""
+      aria-expanded="true"
+    >
+      Recents
+    </button>
+    <div>
+      <div
+        role="listitem"
+        data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0ad050-0000-8000-8000-000000000003"
+      >
+        <div data-sidebar-archive-motion="idle">
+          <div
+            role="group"
+            aria-label="New chat from the session"
+            data-sidebar-archive-chatgpt-id="6b0ad050-0000-8000-8000-000000000003"
+            data-sidebar-cycle-item=""
+          >
+            <div data-thread-title-trigger="New chat from the session">
+              <a
+                href="/c/6b0ad050-0000-8000-8000-000000000003"
+                aria-label="New chat from the session"
+                data-interactive-row-link="true"
+                draggable="false"
+                ><span>New chat from the session</span></a
+              >
+            </div>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-label="Open conversation options"
+              command="toggle-popover"
+              commandfor="--native-popover-r1-menu"
+              data-size="3xs"
+            ></button>
+          </div>
+        </div>
+      </div>
+      <div
+        role="listitem"
+        data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000002"
+      >
+        <div data-sidebar-archive-motion="idle">
+          <div
+            role="group"
+            aria-label="Old recent chat"
+            data-sidebar-archive-chatgpt-id="6b0970c0-0000-8000-8000-000000000002"
+            data-sidebar-cycle-item=""
+          >
+            <div data-thread-title-trigger="Old recent chat">
+              <a
+                href="/c/6b0970c0-0000-8000-8000-000000000002"
+                aria-label="Old recent chat"
+                data-interactive-row-link="true"
+                draggable="false"
+                ><span>Old recent chat</span></a
+              >
+            </div>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-label="Open conversation options"
+              command="toggle-popover"
+              commandfor="--native-popover-r1-menu"
+              data-size="3xs"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</nav>
