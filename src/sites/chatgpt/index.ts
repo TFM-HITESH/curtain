@@ -19,6 +19,14 @@ const chatLink = { href: new RegExp(`/c/(${CHAT_ID})`) };
 // chat's ID. The rows around it are marked differently in each section.
 const CHAT_ROW = "[role=group][data-sidebar-archive-chatgpt-id]";
 
+// Settings sections a guest may open, by the slug in their address.
+const SETTINGS_ALLOWED = [
+  "general-settings",
+  "appearance",
+  "voice",
+  "keyboard-shortcuts",
+];
+
 // The profile menu opens from the avatar at the bottom of the left rail. Its
 // items have no names in the markup, so they're told apart by their icons,
 // which come from a sprite with stable names.
@@ -37,6 +45,14 @@ export const chatgpt = defineSite({
     newChat: /^\/$/,
     // Chats inside a project live under /g/<project>/c/<id>.
     chat: new RegExp(`^/(?:g/g-p-[^/]+/)?c/(${CHAT_ID})`),
+    // A guest can change how ChatGPT looks and sounds, and nothing else: no
+    // account, billing, memory, archived chats, data or connected apps.
+    settings: {
+      pattern: /^\/settings\/([^/]+)/,
+      allowed: SETTINGS_ALLOWED,
+      fallback: "/settings/general-settings",
+      panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
+    },
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -68,6 +84,14 @@ export const chatgpt = defineSite({
       id: "sections",
       group:
         "section[data-app-action-sidebar-section]:not(:has([data-app-action-sidebar-project-create]))",
+    },
+    {
+      // The other sections' buttons in Settings aren't rendered.
+      kind: "remove",
+      id: "settings-sections",
+      match: `[data-settings-panel-slug]:not(${SETTINGS_ALLOWED.map(
+        (slug) => `[data-settings-panel-slug="${slug}"]`,
+      ).join(", ")})`,
     },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
