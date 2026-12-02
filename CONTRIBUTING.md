@@ -24,20 +24,19 @@ pnpm dev
 
 `pnpm dev` builds the extension and opens Chrome with it loaded, rebuilding as you edit. For Firefox, use `pnpm dev -b firefox`.
 
-| Command                        | What it does                                         |
-| ------------------------------ | ---------------------------------------------------- |
-| `pnpm dev`                     | Run the extension in a development browser           |
-| `pnpm build`                   | Build the production extension into `.output/`       |
-| `pnpm size`                    | Check the build against its size budget              |
-| `pnpm build:firefox`           | Build the Firefox version                            |
-| `pnpm lint:firefox`            | Check the Firefox build the way Firefox Add-ons does |
-| `pnpm test`                    | Run the unit tests                                   |
-| `pnpm test:e2e`                | Run the end-to-end tests against the mock chat site  |
-| `pnpm fixtures:capture <site>` | Save fresh, scrubbed fixtures from a test account    |
-| `pnpm lint`                    | Lint, including architecture rules                   |
-| `pnpm typecheck`               | Type check                                           |
-| `pnpm format`                  | Format all files                                     |
-| `pnpm check`                   | Lint, format, types, unit tests, build and size      |
+| Command              | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `pnpm dev`           | Run the extension in a development browser           |
+| `pnpm build`         | Build the production extension into `.output/`       |
+| `pnpm size`          | Check the build against its size budget              |
+| `pnpm build:firefox` | Build the Firefox version                            |
+| `pnpm lint:firefox`  | Check the Firefox build the way Firefox Add-ons does |
+| `pnpm test`          | Run the unit tests                                   |
+| `pnpm test:e2e`      | Run the end-to-end tests against the mock chat site  |
+| `pnpm lint`          | Lint, including architecture rules                   |
+| `pnpm typecheck`     | Type check                                           |
+| `pnpm format`        | Format all files                                     |
+| `pnpm check`         | Lint, format, types, unit tests, build and size      |
 
 ## Project structure
 
@@ -50,7 +49,6 @@ src/
 ├── sites/        One folder per supported site, describing it as data.
 └── entrypoints/  Extension entry points that wire everything together.
 tests/e2e/        End-to-end tests and the mock chat site they run against.
-tests/fixtures/   Tooling that captures and scrubs site fixtures.
 ```
 
 Modules depend only inward (`core` → `platform` → `engine` → `ui` → `entrypoints`), and sites never import each other. Other modules are imported only through their alias, such as `@/core`. ESLint enforces these rules, so `pnpm lint` tells you if an import crosses a boundary.
@@ -82,19 +80,21 @@ Use the site or area as the scope when it helps (`chatgpt`, `claude`, `gemini`, 
 
 Every pull request runs lint, formatting, type checks, tests, a build, the end-to-end tests, CodeQL and, for workflow changes, zizmor. All checks must pass before merging.
 
-## Refreshing site fixtures
+## Site fixtures
 
-Each site definition is tested against saved snapshots of the real site, kept in `src/sites/<site>/fixtures/`. When a site changes, refreshing them shows exactly what broke.
+Each site definition is tested against small hand-written HTML files in `src/sites/<site>/fixtures/`. They copy the site's real structure (element types, roles, `data-*` attributes and link shapes) with made-up text and IDs, and only as much of the page as the definition needs.
 
-1. Make a **test account** on the site with only placeholder chats. Never use your personal account.
-2. Run `pnpm fixtures:capture chatgpt` (or `claude`, `gemini`). A browser opens with a profile kept just for this; sign in to the test account the first time, then press Enter in the terminal.
-3. The script visits the pages in `tests/fixtures/recipes/<site>.ts` and saves the parts site definitions need. Before anything is written, every piece of text becomes a placeholder like `Text 4`. Only structure, IDs, links and times are kept, and anything that still looks like text stops the capture.
-4. Run `pnpm test`. A failing site test points at the selector or ID pattern that no longer matches, usually one line in `src/sites/<site>/definition.ts`.
-5. Read through the fixture diff before committing. CI checks every fixture again and fails if real-looking text slips in.
+When a site changes:
+
+1. Open the site in your own browser and look at the part that changed in the developer tools. Only the structure matters, never the text in it.
+2. Update the fixture to match, keeping the text made up.
+3. Run `pnpm test`. A failing site test points at the selector or ID pattern to fix in `src/sites/<site>/index.ts`.
+
+The sites block browsers driven by scripts, so fixtures aren't captured automatically, and we don't try to get around that.
 
 ## Privacy in contributions
 
-Never include real chat titles, chat content or personal data in issues, screenshots, test fixtures or commits. Use test accounts with placeholder content.
+Never include real chat titles, chat content or personal data in issues, screenshots, test fixtures or commits. Fixtures use made-up text and IDs.
 
 ## License
 
