@@ -87,8 +87,10 @@ export interface SiteDefinition {
   readonly cover?: CoverSpec;
   /** Where the Guest mode pill goes. */
   readonly indicator?: IndicatorSpec;
-  /** Site menus that get a Guest mode item. */
+  /** Site menus that get an item of ours. */
   readonly menus?: readonly MenuSpec[];
+  /** How a chat chosen to show in Guest mode is marked while it's off. */
+  readonly marker?: MarkerSpec;
   /**
    * The site's own list responses to read creation times from, for items
    * whose IDs don't carry one.
@@ -136,6 +138,24 @@ export interface MenuSpec {
   readonly template: Selector;
   /** Our item goes right after this one. Defaults to the template. */
   readonly after?: Selector;
+  /**
+   * For items that draw their icon as a CSS mask rather than an `<svg>`: the
+   * element inside the item that holds the mask.
+   */
+  readonly iconMask?: Selector;
+  /**
+   * For a menu that belongs to one chat, such as a sidebar row's "…" menu:
+   * the chat's row, found around the menu or the button that opens it. The
+   * menu then gets the item for choosing whether that chat shows in Guest
+   * mode, instead of the one for turning Guest mode on and off.
+   */
+  readonly chat?: { readonly item: Selector; readonly idFrom: IdSource };
+}
+
+/** The quiet marker on chats chosen to show in Guest mode. */
+export interface MarkerSpec {
+  /** The element inside a chat's row that the marker is drawn at the end of. */
+  readonly target: Selector;
 }
 
 /** The cover over a past chat. */
@@ -289,12 +309,26 @@ export function siteProblems(site: SiteDefinition): string[] {
     const where = `menu "${menu.id}"`;
     if (menuIds.has(menu.id)) problems.push(`${where} is defined twice`);
     menuIds.add(menu.id);
-    const selectors = [menu.menu, menu.trigger, menu.template, menu.after];
+    const selectors = [
+      menu.menu,
+      menu.trigger,
+      menu.template,
+      menu.after,
+      menu.iconMask,
+      menu.chat?.item,
+    ];
     for (const selector of selectors) {
       if (selector === undefined) continue;
       for (const problem of selectorProblems(selector)) {
         problems.push(`${where}: "${selector}" ${problem}`);
       }
+    }
+    if (menu.chat) problems.push(...idSourceProblems(where, menu.chat.idFrom));
+  }
+
+  if (site.marker) {
+    for (const problem of selectorProblems(site.marker.target)) {
+      problems.push(`marker: "${site.marker.target}" ${problem}`);
     }
   }
 

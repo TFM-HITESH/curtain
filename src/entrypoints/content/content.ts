@@ -10,6 +10,7 @@ import {
   checkHealthLater,
   createGuard,
   createListWatcher,
+  createMarkedChats,
   createSiteTimes,
   createMenuInjector,
   createTitleGuard,
@@ -24,6 +25,7 @@ import {
   type Guard,
   type HealthCheckOptions,
   type ListWatcherOptions,
+  type MenuContext,
   type MenuItem,
   type RouteChange,
   type SiteDefinition,
@@ -245,8 +247,27 @@ export function startContent({
     if (chatId) askForPin("reveal", chatId);
   }
 
-  function menuItem(): MenuItem | null {
+  /**
+   * A chat's own menu chooses whether it shows in Guest mode. That can only
+   * change while Guest mode is off.
+   */
+  function chatMenuItem(chatId: string): MenuItem | null {
+    if (guest !== null || marks === undefined) return null;
+    const marked = marks[siteId].includes(chatId);
+    return {
+      label: marked ? MENU_TEXT.hideChat : MENU_TEXT.showChat,
+      icon: guestIcon,
+      onSelect: () => {
+        messages
+          .send("marks/set", { site: siteId, chatId, marked: !marked })
+          .catch(() => undefined);
+      },
+    };
+  }
+
+  function menuItem(_menuId: string, { chatId }: MenuContext): MenuItem | null {
     if (guest === undefined || enabled === false) return null;
+    if (chatId !== null) return chatMenuItem(chatId);
     return guest === null
       ? { label: MENU_TEXT.turnOn, icon: guestIcon, onSelect: turnOn }
       : { label: MENU_TEXT.turnOff, icon: guestIcon, onSelect: exitGuestMode };
@@ -262,6 +283,8 @@ export function startContent({
       reportHealth();
     },
   });
+
+  const markedChats = createMarkedChats(site, { doc, guard, icon: guestIcon });
 
   const cover: Cover | null = site.cover
     ? createCover({
@@ -333,6 +356,10 @@ export function startContent({
     guard.run(RENDER, renderNow);
     updatePage();
     menus.refresh();
+    // Marked chats are marked only while Guest mode is off, when marks can change.
+    if (guest === null && enabled !== false && marks !== undefined)
+      markedChats.show(new Set(marks[siteId]));
+    else markedChats.stop();
     guard.run(INDICATOR, () => {
       if (guest && showPill) indicator.show();
       else indicator.hide();
@@ -457,6 +484,7 @@ export function startContent({
       indicator.hide();
       pinFrame.close();
       menus.stop();
+      markedChats.stop();
       stopNavigation();
       stopListening();
       watcher.stop();

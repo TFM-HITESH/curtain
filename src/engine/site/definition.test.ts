@@ -310,6 +310,30 @@ describe("menus", () => {
       'menu "profile": ".settings" uses a class name',
     ]);
   });
+
+  it("check a chat menu's icon, row and ID, and the marker", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          menus: [
+            {
+              id: "chat",
+              menu: "[role=menu]",
+              template: "[role=menuitem]",
+              iconMask: ".icon",
+              chat: { item: ".row", idFrom: { attribute: "class" } },
+            },
+          ],
+          marker: { target: "a:hover" },
+        }),
+      ),
+    ).toEqual([
+      'menu "chat": ".icon" uses a class name',
+      'menu "chat": ".row" uses a class name',
+      `menu "chat": reads the "class" attribute, which isn't a stable hook`,
+      'marker: "a:hover" uses the ":hover" pseudo-class',
+    ]);
+  });
 });
 
 describe("data sources", () => {

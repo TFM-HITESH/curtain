@@ -1,3 +1,5 @@
+import { svgImageUrl } from "../mimic/svg-url";
+import { readId } from "../observer/read-id";
 import { createGuard, type Guard } from "../safety/guard";
 import type { MenuSpec, SiteDefinition } from "../site/definition";
 
@@ -9,6 +11,9 @@ import type { MenuSpec, SiteDefinition } from "../site/definition";
  * the site's markup and attributes, so it inherits the site's styles in light
  * and dark mode. Menus are often rendered fresh each time they open, so the
  * item is put back whenever it goes missing.
+ *
+ * A menu that belongs to one chat, like a sidebar row's "…" menu, gets an
+ * item about that chat. If the chat can't be told, the menu gets no item.
  */
 
 /** The attribute that marks our item, holding the menu's ID. */
@@ -19,6 +24,12 @@ export interface MenuItem {
   /** Builds the icon, which replaces the copied item's own. */
   readonly icon?: (doc: Document) => SVGSVGElement;
   readonly onSelect: () => void;
+}
+
+/** What an open menu is about. */
+export interface MenuContext {
+  /** The chat a chat's menu belongs to, or `null` for other menus. */
+  readonly chatId: string | null;
 }
 
 export interface MenuInjectorOptions {
@@ -47,13 +58,14 @@ const COPIED_ATTRIBUTES_TO_DROP = [
   "data-highlighted",
   "data-disabled",
   "aria-disabled",
+  "aria-keyshortcuts",
 ];
 
 const SVG_ATTRIBUTES_TO_KEEP = ["class", "width", "height", "aria-hidden"];
 
 export function createMenuInjector(
   site: SiteDefinition,
-  itemFor: (menuId: string) => MenuItem | null,
+  itemFor: (menuId: string, context: MenuContext) => MenuItem | null,
   {
     doc = document,
     guard = createGuard(),
@@ -64,6 +76,7 @@ export function createMenuInjector(
   let observer: MutationObserver | null = null;
   /** The label each placed item was built with, to know when to rebuild. */
   const labels = new WeakMap<Element, string>();
+  const icons = new Map<MenuItem["icon"], string>();
 
   function firstNative(menu: Element, selector: string): Element | null {
     for (const element of menu.querySelectorAll(selector)) {
@@ -78,6 +91,33 @@ export function createMenuInjector(
     return [...doc.querySelectorAll(spec.trigger)].some(
       (trigger) => trigger.getAttribute("aria-controls") === menu.id,
     );
+  }
+
+  /** The elements that open a menu, by the ways pages link the two. */
+  function triggersOf(menu: Element): Element[] {
+    const ids = [menu.id, menu.closest("[popover]")?.id].filter(
+      (id): id is string => Boolean(id),
+    );
+    return [
+      ...doc.querySelectorAll("[aria-controls], [commandfor], [popovertarget]"),
+    ].filter((element) =>
+      ["aria-controls", "commandfor", "popovertarget"].some((name) => {
+        const value = element.getAttribute(name);
+        return value !== null && ids.includes(value);
+      }),
+    );
+  }
+
+  /** The chat a chat's menu belongs to, found around the menu or its button. */
+  function chatOf(menu: Element, spec: MenuSpec): string | null {
+    const { chat } = spec;
+    if (!chat) return null;
+    const row =
+      menu.closest(chat.item) ??
+      triggersOf(menu)
+        .map((trigger) => trigger.closest(chat.item))
+        .find((found) => found !== null);
+    return row ? readId(row, chat.idFrom) : null;
   }
 
   function setLabel(root: Element, label: string) {
@@ -96,9 +136,34 @@ export function createMenuInjector(
     for (const text of rest) text.nodeValue = "";
   }
 
-  function setIcon(root: Element, icon: SVGSVGElement) {
+  /** The icon as an image URL, for items that draw icons as masks. */
+  function maskUrl(build: NonNullable<MenuItem["icon"]>): string {
+    let url = icons.get(build);
+    if (url === undefined) {
+      url = svgImageUrl(build(doc));
+      icons.set(build, url);
+    }
+    return url;
+  }
+
+  function setIcon(
+    root: Element,
+    build: NonNullable<MenuItem["icon"]>,
+    spec: MenuSpec,
+  ) {
     const original = root.querySelector("svg");
-    if (!original) return;
+    if (!original) {
+      const mask =
+        spec.iconMask === undefined
+          ? null
+          : root.querySelector<HTMLElement>(spec.iconMask);
+      if (!mask) return;
+      const url = maskUrl(build);
+      mask.style.setProperty("mask-image", url);
+      mask.style.setProperty("-webkit-mask-image", url);
+      return;
+    }
+    const icon = build(doc);
     for (const name of SVG_ATTRIBUTES_TO_KEEP) {
       const value = original.getAttribute(name);
       if (value !== null) icon.setAttribute(name, value);
@@ -124,7 +189,7 @@ export function createMenuInjector(
     }
     copy.setAttribute(MENU_ITEM_ATTRIBUTE, spec.id);
     setLabel(copy, item.label);
-    if (item.icon) setIcon(copy, item.icon(doc));
+    if (item.icon) setIcon(copy, item.icon, spec);
 
     const select = (event: Event) => {
       event.preventDefault();
@@ -134,6 +199,10 @@ export function createMenuInjector(
       menu.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
       );
+      // A menu in a native popover closes with the popover.
+      const popover = menu.closest<HTMLElement>("[popover]");
+      if (popover?.isConnected && "hidePopover" in popover)
+        popover.hidePopover();
     };
     copy.addEventListener("click", select);
     copy.addEventListener("keydown", (event) => {
@@ -160,7 +229,9 @@ export function createMenuInjector(
     const existing = menu.querySelector(
       `[${MENU_ITEM_ATTRIBUTE}="${spec.id}"]`,
     );
-    const item = itemFor(spec.id);
+    const chatId = chatOf(menu, spec);
+    const item =
+      spec.chat && chatId === null ? null : itemFor(spec.id, { chatId });
     if (!item) {
       existing?.remove();
       return;

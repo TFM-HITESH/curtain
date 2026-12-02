@@ -20,6 +20,8 @@ export const TOOLBAR_TEXT = {
 export const MENU_TEXT = {
   turnOn: "Guest mode",
   turnOff: "Exit guest mode",
+  showChat: "Show in guest mode",
+  hideChat: "Don't show in guest mode",
 } as const;
 
 export const INDICATOR_TEXT = {

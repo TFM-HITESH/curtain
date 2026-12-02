@@ -178,7 +178,22 @@ export const chatgpt = defineSite({
       // "Guest mode" is a copy of Settings, placed right after it.
       template: '[role=menuitem]:has(use[href*="icon-gear"])',
     },
+    {
+      id: "chat",
+      // Each row's "…" menu, a native popover inside the row.
+      menu: `${CHAT_ROW} [data-native-menu-root] > [role=menu]`,
+      // A copy of the first plain item, Pin, placed right after it. Its icon
+      // is a CSS mask.
+      template:
+        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
+      iconMask: "[data-leading-icon-slot] > span",
+      chat: {
+        item: CHAT_ROW,
+        idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+      },
+    },
   ],
+  marker: { target: "a[data-interactive-row-link]" },
   data: [
     {
       url: /\/backend-api\/files\/library(?:\?|$)/,

@@ -4,6 +4,7 @@ export type {
   CoverSpec,
   DataSource,
   IndicatorSpec,
+  MarkerSpec,
   MenuSpec,
   IdSource,
   ItemKind,
@@ -49,10 +50,13 @@ export { resolveTheme } from "./mimic/theme";
 export type { ResolvedTheme } from "./mimic/theme";
 export { MENU_ITEM_ATTRIBUTE, createMenuInjector } from "./menu/menu-injector";
 export type {
+  MenuContext,
   MenuInjector,
   MenuInjectorOptions,
   MenuItem,
 } from "./menu/menu-injector";
+export { MARKED_ATTRIBUTE, createMarkedChats } from "./observer/marked-chats";
+export type { MarkedChats, MarkedChatsOptions } from "./observer/marked-chats";
 export { installBridge } from "./bridge/bridge";
 export { extractTimes } from "./bridge/protocol";
 export { MAX_REMEMBERED, createSiteTimes } from "./bridge/site-times";
