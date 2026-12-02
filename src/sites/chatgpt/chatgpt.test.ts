@@ -11,6 +11,7 @@ import {
 import {
   createListWatcher,
   createMenuInjector,
+  resolveTheme,
   siteProblems,
   type ListWatcher,
 } from "@/engine";
@@ -226,5 +227,29 @@ describe("ChatGPT's profile menu", () => {
         (item) => item.closest("[role=menu]") === profileMenu(),
       ),
     ).toBe(true);
+  });
+});
+
+describe("ChatGPT's Guest mode pill", () => {
+  it("anchors on the Temporary chat button", () => {
+    document.body.innerHTML = fixture("header");
+    const anchor = chatgpt.indicator
+      ? document.querySelectorAll(chatgpt.indicator.anchor)
+      : [];
+    expect(anchor).toHaveLength(1);
+    expect(anchor[0]?.querySelector("use")?.getAttribute("href")).toContain(
+      "icon-incognito",
+    );
+    // The pill goes before it, the default.
+    expect(chatgpt.indicator?.position).toBeUndefined();
+  });
+
+  it("takes ChatGPT's own colours", () => {
+    document.body.innerHTML = fixture("header");
+    const theme = resolveTheme(document, chatgpt.theme);
+    expect(theme.surface).toMatch(/^var\(--color-token-main-surface-primary,/);
+    expect(theme.text).toMatch(/^var\(--color-token-text-primary,/);
+    expect(theme.muted).toMatch(/^var\(--color-token-text-tertiary,/);
+    expect(theme.border).toMatch(/^var\(--color-token-border-default,/);
   });
 });

@@ -1,0 +1,33 @@
+<!--
+  ChatGPT's header, written by hand after its real structure (December
+  2026). Buttons are told apart by their sprite icons; text is made up.
+-->
+<main data-app-shell-main-surface="browser">
+  <header data-app-shell-titlebar="true">
+    <div data-app-shell-header-slot="">
+      <button type="button" aria-haspopup="menu" aria-label="Model">
+        <svg aria-hidden="true">
+          <use
+            href="/cdn/assets/sprites-core.svg#codex-icon-chevron-down-light-16"
+          ></use>
+        </svg>
+      </button>
+    </div>
+    <div data-app-shell-header-slot="">
+      <button
+        type="button"
+        aria-label="Temporary chat"
+        data-pill=""
+        data-variant="ghost"
+      >
+        <svg aria-hidden="true">
+          <use
+            href="/cdn/assets/sprites-core.svg#codex-icon-incognito-light-20"
+          ></use>
+        </svg>
+      </button>
+      <button type="button" aria-pressed="true">Chat</button>
+      <button type="button" aria-pressed="false">Work</button>
+    </div>
+  </header>
+</main>
