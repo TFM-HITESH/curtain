@@ -1,0 +1,100 @@
+<!--
+  A sidebar chat row with its "…" menu open, written by hand after ChatGPT's
+  real structure (December 2026). The menu is a native popover inside the
+  row, and its icons are CSS masks. Text and IDs are made up.
+-->
+<nav role="navigation" aria-label="Chat history">
+  <div
+    role="group"
+    aria-label="Old chat"
+    data-sidebar-archive-chatgpt-id="6b0970c0-0000-8000-8000-000000000002"
+    data-sidebar-cycle-item=""
+  >
+    <div>
+      <div data-thread-title-trigger="true">
+        <a
+          href="/c/6b0970c0-0000-8000-8000-000000000002"
+          data-interactive-row-link="true"
+          draggable="false"
+          ><span data-thread-title="true">Old chat</span></a
+        >
+      </div>
+    </div>
+    <div>
+      <div role="presentation" data-dropdown-overlay-side="auto">
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="true"
+          aria-controls="--native-popover-r2-menu-items"
+          id="--native-popover-r2-menu-trigger"
+          command="toggle-popover"
+          commandfor="--native-popover-r2-menu"
+          data-state="open"
+        ></button>
+        <div
+          data-native-menu-root=""
+          data-native-menu-surface="--native-popover-r2-menu-trigger"
+          id="--native-popover-r2-menu"
+          tabindex="-1"
+          popover="auto"
+        >
+          <div
+            role="menu"
+            id="--native-popover-r2-menu-items"
+            aria-labelledby="--native-popover-r2-menu-trigger"
+            data-state="open"
+          >
+            <button role="menuitem" type="button" aria-keyshortcuts="P">
+              <div data-menu-row-content="true">
+                <span
+                  ><span
+                    ><span data-leading-icon-slot="menu"
+                      ><span
+                        aria-hidden="true"
+                        style="mask-image: url(/icons/pin.svg)"
+                      ></span></span
+                    ><span>Pin</span><span aria-hidden="true">P</span></span
+                  ></span
+                >
+              </div>
+            </button>
+            <button role="menuitem" type="button" aria-keyshortcuts="R">
+              <div data-menu-row-content="true">
+                <span
+                  ><span
+                    ><span data-leading-icon-slot="menu"
+                      ><span
+                        aria-hidden="true"
+                        style="mask-image: url(/icons/pencil.svg)"
+                      ></span></span
+                    ><span>Rename</span><span aria-hidden="true">R</span></span
+                  ></span
+                >
+              </div>
+            </button>
+            <button role="menuitem" type="button" aria-haspopup="menu">
+              <div data-menu-row-content="true">
+                <span>Move to project</span>
+              </div>
+            </button>
+            <button role="menuitem" type="button" aria-keyshortcuts="A">
+              <div data-menu-row-content="true">
+                <span
+                  ><span
+                    ><span data-leading-icon-slot="menu"
+                      ><span
+                        aria-hidden="true"
+                        style="mask-image: url(/icons/archive.svg)"
+                      ></span></span
+                    ><span>Archive</span><span aria-hidden="true">A</span></span
+                  ></span
+                >
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

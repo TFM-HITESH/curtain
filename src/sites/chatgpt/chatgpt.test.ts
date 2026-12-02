@@ -7,9 +7,12 @@ import {
   emptyMarks,
   visibilityRules,
   type GuestState,
+  type Marks,
 } from "@/core";
 import {
+  MARKED_ATTRIBUTE,
   createListWatcher,
+  createMarkedChats,
   createMenuInjector,
   extractTimes,
   resolveTheme,
@@ -60,6 +63,7 @@ function start(
   html: string,
   guest: GuestState = createGuestState(START),
   timeOf: (id: string) => number | null = () => null,
+  marks: Marks = emptyMarks(),
 ) {
   document.body.innerHTML = html;
   watcher = createListWatcher(chatgpt, {
@@ -71,7 +75,7 @@ function start(
     },
     budgetMs: Number.POSITIVE_INFINITY,
   });
-  watcher.start(visibilityRules({ guest, marks: emptyMarks() }, "chatgpt"));
+  watcher.start(visibilityRules({ guest, marks }, "chatgpt"));
 }
 
 /** Every selector Curtain hides by default until it decides otherwise. */
@@ -234,6 +238,68 @@ describe("ChatGPT's profile menu", () => {
         (item) => item.closest("[role=menu]") === profileMenu(),
       ),
     ).toBe(true);
+  });
+});
+
+describe("ChatGPT's chat menus", () => {
+  const chatId = "6b0970c0-0000-8000-8000-000000000002";
+
+  it("get an item for the row's chat right after Pin", () => {
+    document.body.innerHTML = fixture("chat-menu");
+    const itemFor = vi.fn(() => ({
+      label: "Show in guest mode",
+      icon: (doc: Document) =>
+        doc.createElementNS("http://www.w3.org/2000/svg", "svg"),
+      onSelect: vi.fn(),
+    }));
+    const menus = createMenuInjector(chatgpt, itemFor);
+    menus.start();
+
+    expect(itemFor).toHaveBeenCalledWith("chat", { chatId });
+    expect(itemFor).not.toHaveBeenCalledWith("profile", expect.anything());
+    const items = [
+      ...document.querySelectorAll("[role=menu] > [role=menuitem]"),
+    ];
+    const ours = items.findIndex((item) =>
+      item.hasAttribute("data-curtain-menu-item"),
+    );
+    expect(ours).toBe(1);
+    expect(items[0]?.getAttribute("aria-keyshortcuts")).toBe("P");
+    const element = items[ours];
+    expect(element?.textContent.trim()).toBe("Show in guest mode");
+    const mask = element?.querySelector<HTMLElement>(
+      "[data-leading-icon-slot] > span",
+    );
+    expect(mask?.style.getPropertyValue("mask-image")).toContain(
+      "data:image/svg+xml",
+    );
+    menus.stop();
+  });
+
+  it("mark chosen chats in the sidebar, at the end of their link", () => {
+    document.body.innerHTML = fixture("sidebar");
+    const marked = createMarkedChats(chatgpt);
+    marked.show(new Set([ids.pinnedOld, ids.projectChatOld]));
+    const rows = [...document.querySelectorAll(`[${MARKED_ATTRIBUTE}]`)];
+    expect(rows).toEqual([row(ids.pinnedOld), row(ids.projectChatOld)]);
+    for (const element of rows) {
+      expect(
+        element.querySelector(chatgpt.marker?.target ?? "none"),
+      ).not.toBeNull();
+    }
+    marked.stop();
+  });
+
+  it("show marked chats in Guest mode, with their project", () => {
+    const marks = {
+      ...emptyMarks(),
+      chatgpt: [ids.recentOld, ids.projectChatOld],
+    };
+    start(fixture("sidebar"), createGuestState(START), () => null, marks);
+    expect(shown(row(ids.recentOld))).toBe(true);
+    expect(shown(row(ids.projectChatOld))).toBe(true);
+    expect(shown(project(ids.projectOld))).toBe(true);
+    expect(shown(row(ids.pinnedOld))).toBe(false);
   });
 });
 

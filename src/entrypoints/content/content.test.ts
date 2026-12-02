@@ -755,6 +755,111 @@ describe("startContent", () => {
     });
   });
 
+  describe("chat menus and marks", () => {
+    const withChatMenu = defineSite({
+      ...site,
+      menus: [
+        {
+          id: "chat",
+          menu: "[role=menu]",
+          template: "[role=menuitem]",
+          chat: { item: "[data-row]", idFrom: { attribute: "data-row" } },
+        },
+      ],
+      marker: { target: "a" },
+    });
+
+    const chatRow = () =>
+      document.querySelector('a[data-chat-row][href="/chat/abc"]');
+    const menuItem = () =>
+      document.querySelector<HTMLElement>("[data-curtain-menu-item]");
+
+    beforeEach(() => {
+      document.body.innerHTML = `
+        <a data-chat-row href="/chat/abc">Chat</a>
+        <div data-row="abc">
+          <div role="menu"><div role="menuitem"><svg></svg><span>Rename</span></div></div>
+        </div>`;
+    });
+
+    it("offers marking a chat while Guest mode is off, and marks it", async () => {
+      const setMark = vi.fn(
+        async (request: CurtainMessages["marks/set"]["request"]) => {
+          await writeState({
+            marks: {
+              chatgpt: [],
+              claude: request.marked ? [request.chatId] : [],
+              gemini: [],
+            },
+          });
+          return { ok: true as const };
+        },
+      );
+      messages.handle({ "marks/set": setMark });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Show in guest mode");
+      });
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+
+      menuItem()?.click();
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Don't show in guest mode");
+      });
+      expect(setMark).toHaveBeenCalledWith(
+        { site: "claude", chatId: "abc", marked: true },
+        expect.anything(),
+      );
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(true);
+
+      menuItem()?.click();
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Show in guest mode");
+      });
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+    });
+
+    it("can't change marks, and shows no marker, while Guest mode is on", async () => {
+      await writeState({
+        guest: createGuestState(Date.now()),
+        marks: { chatgpt: [], claude: ["abc"], gemini: [] },
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      expect(menuItem()).toBeNull();
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+      // The marked chat shows in the session.
+      expect(chatRow()?.hasAttribute("data-curtain-ok")).toBe(true);
+    });
+
+    it("leaves a site that's turned off alone", async () => {
+      await writeState({
+        marks: { chatgpt: [], claude: ["abc"], gemini: [] },
+        prefs: {
+          ...defaultPrefs(),
+          sites: { ...defaultPrefs().sites, claude: false },
+        },
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      expect(menuItem()).toBeNull();
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+    });
+  });
+
   describe("PIN dialog", () => {
     const covered = defineSite({
       ...site,
