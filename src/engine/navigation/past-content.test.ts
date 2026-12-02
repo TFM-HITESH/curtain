@@ -7,7 +7,7 @@ import {
 } from "@/core";
 import { describe, expect, it } from "vitest";
 import { defineSite } from "../site/definition";
-import { showsPastContent } from "./past-content";
+import { isDisallowedSettings, showsPastContent } from "./past-content";
 
 const START = Date.UTC(2026, 10, 28, 12, 0, 0);
 
@@ -19,6 +19,11 @@ const site = defineSite({
     newChat: /^\/$/,
     chat: /^\/c\/([0-9a-z-]+)$/,
     blocked: [/^\/scheduled\/archive/],
+    settings: {
+      pattern: /^\/settings\/([^/]+)/,
+      allowed: ["general", "voice"],
+      fallback: "/settings/general",
+    },
   },
   idTime: decodeChatGptIdTime,
   surfaces: [],
@@ -114,5 +119,31 @@ describe("showsPastContent", () => {
     expect(
       showsPastContent(plain, "/chat/unknown", claudeRules, START, timeOf),
     ).toBe(true);
+  });
+});
+
+describe("isDisallowedSettings", () => {
+  it("is true only for a settings section outside the allowed ones", () => {
+    expect(isDisallowedSettings(site, "/settings/account")).toBe(true);
+    expect(isDisallowedSettings(site, "/settings/general")).toBe(false);
+    expect(isDisallowedSettings(site, "/settings/voice/more")).toBe(false);
+    expect(isDisallowedSettings(site, "/c/abc")).toBe(false);
+  });
+
+  it("is false on a site without settings routes", () => {
+    const plain = defineSite({
+      ...site,
+      routes: { newChat: site.routes.newChat, chat: site.routes.chat },
+    });
+    expect(isDisallowedSettings(plain, "/settings/account")).toBe(false);
+  });
+
+  it("makes a disallowed section count as past content", () => {
+    expect(showsPastContent(site, "/settings/account", rules, START)).toBe(
+      true,
+    );
+    expect(showsPastContent(site, "/settings/general", rules, START)).toBe(
+      false,
+    );
   });
 });

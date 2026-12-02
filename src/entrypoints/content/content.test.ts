@@ -468,6 +468,76 @@ describe("startContent", () => {
     });
   });
 
+  describe("settings a guest may not open", () => {
+    const withSettings = defineSite({
+      ...site,
+      routes: {
+        ...site.routes,
+        settings: {
+          pattern: /^\/settings\/([^/]+)/,
+          allowed: ["general"],
+          fallback: "/settings/general",
+        },
+      },
+    });
+
+    function at(pathname: string) {
+      const location = { pathname };
+      const navigation = new EventTarget();
+      return {
+        win: { location, navigation } as unknown as Window,
+        go(path: string) {
+          location.pathname = path;
+          navigation.dispatchEvent(
+            Object.assign(new Event("currententrychange"), {
+              navigationType: "push",
+            }),
+          );
+        },
+      };
+    }
+
+    it("go to an allowed section in Guest mode, without a new history entry", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      const redirect = vi.fn();
+      const nav = at("/settings/account");
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withSettings],
+        navigation: { win: nav.win },
+        redirect,
+      });
+      await vi.waitFor(() => {
+        expect(redirect).toHaveBeenCalledWith("/settings/general");
+      });
+      // The page counts as past content until it's gone, so it stays hidden.
+      expect(document.documentElement.hasAttribute("data-curtain-past")).toBe(
+        true,
+      );
+
+      redirect.mockClear();
+      nav.go("/settings/general");
+      expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it("are left alone while Guest mode is off", async () => {
+      const redirect = vi.fn();
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withSettings],
+        navigation: { win: at("/settings/account").win },
+        redirect,
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      expect(redirect).not.toHaveBeenCalled();
+      expect(document.documentElement.hasAttribute("data-curtain-past")).toBe(
+        false,
+      );
+    });
+  });
+
   describe("cover", () => {
     const covered = defineSite({
       ...site,

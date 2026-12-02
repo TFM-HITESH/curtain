@@ -83,6 +83,16 @@ describe("siteProblems", () => {
     expect(siteProblems(withChanges({ routes }))).toEqual([]);
   });
 
+  it("checks the settings panel's selector", () => {
+    const routes = {
+      ...example.routes,
+      settings: { ...settings, panel: ".settings-panel" },
+    };
+    expect(siteProblems(withChanges({ routes }))).toEqual([
+      'settings panel: ".settings-panel" uses a class name',
+    ]);
+  });
+
   it("checks the settings route", () => {
     const noGroup = {
       ...example.routes,

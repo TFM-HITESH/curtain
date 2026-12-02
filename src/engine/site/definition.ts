@@ -53,6 +53,11 @@ export interface Routes {
     readonly allowed: readonly string[];
     /** Where a disallowed section sends the guest. Must be an allowed section's URL. */
     readonly fallback: string;
+    /**
+     * The settings panel. It's hidden while a disallowed section is open, so
+     * nothing in it shows before the guest is sent to the fallback.
+     */
+    readonly panel?: Selector;
   };
   /** Pages that list past content and are never shown in Guest mode. */
   readonly blocked?: readonly RegExp[];
@@ -236,6 +241,11 @@ export function siteProblems(site: SiteDefinition): string[] {
     const section = settings.pattern.exec(settings.fallback)?.[1];
     if (section === undefined || !settings.allowed.includes(section)) {
       problems.push("the settings fallback isn't an allowed section");
+    }
+    if (settings.panel !== undefined) {
+      for (const problem of selectorProblems(settings.panel)) {
+        problems.push(`settings panel: "${settings.panel}" ${problem}`);
+      }
     }
   }
 

@@ -302,3 +302,54 @@ describe("ChatGPT's cover", () => {
     expect(hidden[0]?.querySelector("button")).toBeNull();
   });
 });
+
+describe("ChatGPT's settings", () => {
+  it("allows only how ChatGPT looks and sounds", () => {
+    const settings = chatgpt.routes.settings;
+    expect(settings?.allowed).toEqual([
+      "general-settings",
+      "appearance",
+      "voice",
+      "keyboard-shortcuts",
+    ]);
+    expect(settings?.pattern.exec("/settings/archived-chats")?.[1]).toBe(
+      "archived-chats",
+    );
+    expect(settings?.fallback).toBe("/settings/general-settings");
+  });
+
+  it("hides every other section's button", () => {
+    document.body.innerHTML = fixture("settings");
+    const removed = new Set(
+      chatgpt.surfaces
+        .flatMap((surface) =>
+          surface.kind === "remove" ? [surface.match] : [],
+        )
+        .flatMap((match) => [...document.querySelectorAll(match)]),
+    );
+    const kept = [
+      ...document.querySelectorAll("[data-settings-panel-slug]"),
+    ].filter((button) => !removed.has(button));
+    expect(
+      kept.map((button) => button.getAttribute("data-settings-panel-slug")),
+    ).toEqual([
+      "general-settings",
+      "appearance",
+      "voice",
+      "keyboard-shortcuts",
+    ]);
+    expect(
+      [...removed].some((element) =>
+        element.matches('[data-settings-panel-slug="account"]'),
+      ),
+    ).toBe(true);
+  });
+
+  it("finds the panel on the active page, to hide before sending the guest on", () => {
+    document.body.innerHTML = fixture("settings");
+    const panel = chatgpt.routes.settings?.panel ?? "";
+    const found = document.querySelectorAll(panel);
+    expect(found).toHaveLength(1);
+    expect(found[0]?.querySelector("h1")?.textContent).toBe("Account");
+  });
+});

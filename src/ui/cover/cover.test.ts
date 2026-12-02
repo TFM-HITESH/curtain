@@ -113,6 +113,29 @@ describe("createCover", () => {
       expect(invisible(find("#share"))).toBe(false);
     });
 
+    it("include a settings panel a guest may not see", () => {
+      concealer.stop();
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<div data-settings-panel><h1 id="account">Account</h1></div>`,
+      );
+      concealer = installConcealer({
+        ...site,
+        routes: {
+          ...site.routes,
+          settings: {
+            pattern: /^\/settings\/([^/]+)/,
+            allowed: ["general"],
+            fallback: "/settings/general",
+            panel: "[data-settings-panel]",
+          },
+        },
+      });
+      concealer.setMode("guest");
+      make().show();
+      expect(invisible(find("#account"))).toBe(true);
+    });
+
     it("show as usual when nothing is covered", () => {
       make();
       expect(invisible(find("#header-title"))).toBe(false);
