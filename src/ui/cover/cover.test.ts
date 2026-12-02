@@ -87,6 +87,38 @@ describe("createCover", () => {
     expect(invisible(find("[data-curtain-cover]"))).toBe(false);
   });
 
+  describe("other parts that name the chat", () => {
+    // happy-dom keeps computed styles once read, so each check reads an
+    // element for the first time.
+    beforeEach(() => {
+      concealer.stop();
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        `<header data-page-header>
+          <div id="header-title"><span id="header-text">Old chat title</span></div>
+          <button id="share">Share</button>
+        </header>`,
+      );
+      concealer = installConcealer({
+        ...site,
+        cover: { ...spec, alsoHide: ["[data-page-header] > div:first-child"] },
+      });
+      concealer.setMode("guest");
+    });
+
+    it("are hidden while the chat is covered", () => {
+      make().show();
+      expect(invisible(find("#header-title"))).toBe(true);
+      expect(invisible(find("#header-text"))).toBe(true);
+      expect(invisible(find("#share"))).toBe(false);
+    });
+
+    it("show as usual when nothing is covered", () => {
+      make();
+      expect(invisible(find("#header-title"))).toBe(false);
+    });
+  });
+
   it("keeps hidden content hidden even if it asks to be visible", () => {
     find("#text").style.visibility = "visible";
     make().show();

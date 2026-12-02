@@ -135,10 +135,19 @@ export interface MenuSpec {
 
 /** The cover over a past chat. */
 export interface CoverSpec {
-  /** The chat area to cover: thread and composer, not the sidebar. */
+  /**
+   * The chat area to cover: thread and composer, not the sidebar. It mustn't
+   * scroll itself, or the cover scrolls away with the conversation; pick the
+   * container around the scrolling part.
+   */
   readonly target: Selector;
   /** Where "New chat" goes, such as "/" or "/new". */
   readonly newChatHref: string;
+  /**
+   * Other parts of the page that name the chat, such as its title in the
+   * header. They're hidden for as long as the chat is covered.
+   */
+  readonly alsoHide?: readonly Selector[];
 }
 
 /**
@@ -292,8 +301,11 @@ export function siteProblems(site: SiteDefinition): string[] {
 }
 
 function coverProblems(cover: CoverSpec): string[] {
-  const problems = selectorProblems(cover.target).map(
-    (problem) => `cover: "${cover.target}" ${problem}`,
+  const problems = [cover.target, ...(cover.alsoHide ?? [])].flatMap(
+    (selector) =>
+      selectorProblems(selector).map(
+        (problem) => `cover: "${selector}" ${problem}`,
+      ),
   );
   if (!cover.newChatHref.startsWith("/")) {
     problems.push("cover: the new-chat link must be a path on the site");

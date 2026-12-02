@@ -211,11 +211,16 @@ describe("cover", () => {
     expect(
       siteProblems(
         withChanges({
-          cover: { target: ".thread", newChatHref: "https://chatgpt.com/" },
+          cover: {
+            target: ".thread",
+            newChatHref: "https://chatgpt.com/",
+            alsoHide: ["#title"],
+          },
         }),
       ),
     ).toEqual([
       'cover: ".thread" uses a class name',
+      'cover: "#title" uses an ID selector',
       "cover: the new-chat link must be a path on the site",
     ]);
   });

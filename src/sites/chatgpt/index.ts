@@ -109,6 +109,19 @@ export const chatgpt = defineSite({
     muted: "--color-token-text-tertiary",
     border: "--color-token-border-default",
   },
+  // A past chat opened by its link is covered: the conversation and its
+  // message box, in the page that's showing. ChatGPT keeps other pages
+  // around in the background, so only the active one counts. The cover goes
+  // in the container around the scrolling conversation, so it stays in
+  // view. The header's title part names the chat, so it's hidden too.
+  cover: {
+    target:
+      '[data-app-shell-active-page="true"] [data-request-input-activity-root]',
+    newChatHref: "/",
+    alsoHide: [
+      "[data-app-shell-page-header] [data-app-shell-header-toolbar] > div:first-child",
+    ],
+  },
   // The pill sits just before the "Temporary chat" button, found by its icon.
   indicator: {
     anchor:
