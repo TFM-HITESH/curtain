@@ -1,0 +1,156 @@
+// @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  createGuestState,
+  emptyMarks,
+  visibilityRules,
+  type GuestState,
+} from "@/core";
+import { createListWatcher, siteProblems, type ListWatcher } from "@/engine";
+import { afterEach, describe, expect, it } from "vitest";
+import { chatgpt } from ".";
+
+/**
+ * ChatGPT's definition against hand-written fixtures of its sidebar and
+ * search dialog. The fixtures follow ChatGPT's real structure with made-up
+ * text and IDs; their IDs are dated the day before Guest mode started, or an
+ * hour after.
+ */
+
+const START = Date.UTC(2026, 10, 28, 12, 0, 0);
+const NOW = START + 2 * 60 * 60 * 1000;
+
+const ids = {
+  pinnedOld: "6b0970c0-0000-8000-8000-000000000001",
+  recentOld: "6b0970c0-0000-8000-8000-000000000002",
+  recentNew: "6b0ad050-0000-8000-8000-000000000003",
+  projectOld: "g-p-6b0970c0000000000000000000000001",
+  projectNew: "g-p-6b0ad050000000000000000000000002",
+  projectMixed: "g-p-6b0970c0000000000000000000000003",
+  projectChatOld: "6b0970c0-0000-8000-8000-000000000004",
+  projectChatNew: "6b0ad050-0000-8000-8000-000000000005",
+  mixedChatOld: "6b0970c0-0000-8000-8000-000000000006",
+  mixedChatNew: "6b0ad050-0000-8000-8000-000000000007",
+};
+
+const here = dirname(fileURLToPath(import.meta.url));
+const fixture = (name: string) =>
+  readFileSync(join(here, "fixtures", `${name}.html`), "utf8");
+
+let watcher: ListWatcher | undefined;
+
+afterEach(() => {
+  watcher?.stop();
+  watcher = undefined;
+  document.body.replaceChildren();
+});
+
+function start(html: string, guest: GuestState = createGuestState(START)) {
+  document.body.innerHTML = html;
+  watcher = createListWatcher(chatgpt, {
+    now: () => NOW,
+    // Decide everything at once.
+    schedule: (callback) => {
+      callback();
+    },
+    budgetMs: Number.POSITIVE_INFINITY,
+  });
+  watcher.start(visibilityRules({ guest, marks: emptyMarks() }, "chatgpt"));
+}
+
+function shown(element: Element | null): boolean {
+  if (!element) throw new Error("No such element in the fixture");
+  return element.hasAttribute("data-curtain-ok");
+}
+
+const row = (id: string) =>
+  document.querySelector(
+    `[data-sidebar-chatgpt-conversation-key="chatgpt:conversation:${id}"]`,
+  );
+const project = (id: string) =>
+  document.querySelector(
+    `div[data-sidebar-project-container-id="project:${id}"]`,
+  );
+const section = (heading: string) =>
+  document.querySelector(
+    `[data-app-action-sidebar-section-heading="${heading}"]`,
+  );
+const option = (id: string) => document.querySelector(`a[href="/c/${id}"]`);
+
+describe("ChatGPT", () => {
+  it("follows the definition rules", () => {
+    expect(siteProblems(chatgpt)).toEqual([]);
+  });
+
+  it("reads chat IDs from chat and project-chat addresses", () => {
+    const { chat } = chatgpt.routes;
+    expect(chat.exec(`/c/${ids.recentOld}`)?.[1]).toBe(ids.recentOld);
+    expect(chat.exec(`/g/${ids.projectOld}/c/${ids.projectChatOld}`)?.[1]).toBe(
+      ids.projectChatOld,
+    );
+    expect(chat.exec(`/g/${ids.projectOld}/project`)).toBeNull();
+    expect(chatgpt.routes.newChat.test("/")).toBe(true);
+  });
+
+  describe("sidebar", () => {
+    it("shows only chats from the session", () => {
+      start(fixture("sidebar"));
+      expect(shown(row(ids.recentNew))).toBe(true);
+      expect(shown(row(ids.recentOld))).toBe(false);
+      expect(shown(row(ids.pinnedOld))).toBe(false);
+    });
+
+    it("shows a project made in the session, or holding a session chat", () => {
+      start(fixture("sidebar"));
+      expect(shown(project(ids.projectOld))).toBe(false);
+      expect(shown(project(ids.projectNew))).toBe(true);
+      expect(shown(project(ids.projectMixed))).toBe(true);
+      // Inside a project, only session chats show.
+      expect(shown(row(ids.projectChatNew))).toBe(true);
+      expect(shown(row(ids.mixedChatNew))).toBe(true);
+      expect(shown(row(ids.mixedChatOld))).toBe(false);
+      expect(shown(row(ids.projectChatOld))).toBe(false);
+    });
+
+    it("drops sections left empty, but keeps Projects for New project", () => {
+      start(fixture("sidebar"));
+      expect(shown(section("Pinned"))).toBe(false);
+      expect(shown(section("Recents"))).toBe(true);
+      // Projects is never treated as a group that empties, so its
+      // "New project" button stays usable.
+      const groups = chatgpt.surfaces.flatMap((surface) =>
+        surface.kind === "collapse-empty" ? [surface.group] : [],
+      );
+      expect(groups.some((group) => section("Projects")?.matches(group))).toBe(
+        false,
+      );
+    });
+
+    it("shows chats the session already knows about", () => {
+      const guest = createGuestState(START);
+      start(fixture("sidebar"), {
+        ...guest,
+        session: {
+          ...guest.session,
+          chatgpt: { ...guest.session.chatgpt, chats: [ids.recentOld] },
+        },
+      });
+      expect(shown(row(ids.recentOld))).toBe(true);
+      expect(shown(row(ids.pinnedOld))).toBe(false);
+    });
+  });
+
+  describe("search", () => {
+    it("lists only session chats, and drops empty date groups", () => {
+      start(fixture("search"));
+      expect(shown(option(ids.recentNew))).toBe(true);
+      expect(shown(option(ids.recentOld))).toBe(false);
+      expect(shown(option(ids.pinnedOld))).toBe(false);
+      const [today, yesterday] = document.querySelectorAll("li[role=group]");
+      expect(shown(today ?? null)).toBe(true);
+      expect(shown(yesterday ?? null)).toBe(false);
+    });
+  });
+});
