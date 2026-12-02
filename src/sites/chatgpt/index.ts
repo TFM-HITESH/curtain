@@ -93,6 +93,25 @@ export const chatgpt = defineSite({
         (slug) => `[data-settings-panel-slug="${slug}"]`,
       ).join(", ")})`,
     },
+    {
+      // The library (Space): images, files, pages and sites. Their IDs carry
+      // no time, so creation times come from ChatGPT's own list response.
+      // Every entry is matched, cards and list rows alike. Anything without
+      // an ID on it, like a published site or a row holding its ID further
+      // in, or without a known time, stays hidden.
+      kind: "filter",
+      id: "library",
+      item: "[data-library-item]",
+      itemKind: "item",
+      idFrom: { attribute: "data-library-selection-id" },
+    },
+    {
+      // Scheduled tasks have no creation time anywhere, so the list isn't
+      // rendered in Guest mode.
+      kind: "remove",
+      id: "scheduled",
+      match: "[data-scheduled-tasks-main]",
+    },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
     {
@@ -158,6 +177,12 @@ export const chatgpt = defineSite({
       trigger: PROFILE_TRIGGER,
       // "Guest mode" is a copy of Settings, placed right after it.
       template: '[role=menuitem]:has(use[href*="icon-gear"])',
+    },
+  ],
+  data: [
+    {
+      url: /\/backend-api\/files\/library(?:\?|$)/,
+      createdAt: "record_creation_time",
     },
   ],
   anchors: [

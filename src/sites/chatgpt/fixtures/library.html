@@ -1,0 +1,70 @@
+<!--
+  ChatGPT's library (Space), written by hand after its real structure
+  (December 2026). Item IDs carry no time; creation times come from
+  library-response.json. Text and IDs are made up.
+-->
+<div role="grid" aria-multiselectable="true" tabindex="-1" aria-label="Library">
+  <div role="presentation">
+    <div
+      data-library-item=""
+      data-library-selection-id="libfile_00000000000000000000000000000001"
+      data-library-selection-key="libfile_00000000000000000000000000000001"
+      draggable="true"
+    >
+      <a href="/space/f/libfile_00000000000000000000000000000001">Old photo</a>
+    </div>
+    <div
+      data-library-item=""
+      data-library-selection-id="libfile_00000000000000000000000000000002"
+      data-library-selection-key="libfile_00000000000000000000000000000002"
+      draggable="true"
+    >
+      <a href="/space/f/libfile_00000000000000000000000000000002"
+        >New image from the session</a
+      >
+    </div>
+    <div
+      data-library-item=""
+      data-library-selection-id="page_00000000000000000000000000000003"
+      data-library-selection-key="page_00000000000000000000000000000003"
+      draggable="true"
+    >
+      <a href="/space/p/page_00000000000000000000000000000003"
+        >A page with no known time</a
+      >
+    </div>
+  </div>
+</div>
+<!-- The list view: rows hold their ID further in, and published sites have
+     none at all. -->
+<div
+  role="grid"
+  aria-multiselectable="true"
+  tabindex="-1"
+  aria-label="Library list"
+>
+  <div role="presentation">
+    <div data-library-item="true">
+      <div
+        data-library-item=""
+        data-library-selection-id="page_00000000000000000000000000000004"
+      >
+        <span data-library-item-title="">An old page</span>
+      </div>
+      <span data-library-item-metadata="">Edited last week</span>
+    </div>
+    <div data-library-item="true">
+      <span data-library-item-title="">A published site</span>
+      <a href="https://example.chatgpt.site">Open</a>
+    </div>
+  </div>
+</div>
+<main>
+  <div data-scheduled-tasks-main="">
+    <ul>
+      <li data-automation-card="">
+        <button type="button">A suggested task</button>
+      </li>
+    </ul>
+  </div>
+</main>

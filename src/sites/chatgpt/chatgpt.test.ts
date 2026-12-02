@@ -11,6 +11,7 @@ import {
 import {
   createListWatcher,
   createMenuInjector,
+  extractTimes,
   resolveTheme,
   showsPastContent,
   siteProblems,
@@ -55,10 +56,15 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function start(html: string, guest: GuestState = createGuestState(START)) {
+function start(
+  html: string,
+  guest: GuestState = createGuestState(START),
+  timeOf: (id: string) => number | null = () => null,
+) {
   document.body.innerHTML = html;
   watcher = createListWatcher(chatgpt, {
     now: () => NOW,
+    timeOf,
     // Decide everything at once.
     schedule: (callback) => {
       callback();
@@ -351,5 +357,63 @@ describe("ChatGPT's settings", () => {
     const found = document.querySelectorAll(panel);
     expect(found).toHaveLength(1);
     expect(found[0]?.querySelector("h1")?.textContent).toBe("Account");
+  });
+});
+
+describe("ChatGPT's library and scheduled tasks", () => {
+  const response: unknown = JSON.parse(
+    readFileSync(join(here, "fixtures", "library-response.json"), "utf8"),
+  );
+  const source = chatgpt.data?.[0];
+  const times = new Map(
+    source ? extractTimes(response, source.id ?? "id", source.createdAt) : [],
+  );
+  const item = (id: string) =>
+    document.querySelector(`[data-library-selection-id="${id}"]`);
+
+  it("reads creation times from the library's own response", () => {
+    expect(
+      source?.url.test(
+        "https://chatgpt.com/backend-api/files/library?limit=50&cursor=abc",
+      ),
+    ).toBe(true);
+    expect(
+      source?.url.test(
+        "https://chatgpt.com/backend-api/files/library/directories/path",
+      ),
+    ).toBe(false);
+    expect(times.size).toBe(2);
+  });
+
+  it("shows only items made in the session, and hides what it can't date", () => {
+    start(
+      fixture("library"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    expect(shown(item("libfile_00000000000000000000000000000002"))).toBe(true);
+    expect(shown(item("libfile_00000000000000000000000000000001"))).toBe(false);
+    expect(shown(item("page_00000000000000000000000000000003"))).toBe(false);
+  });
+
+  it("hides list rows and published sites, which carry no ID of their own", () => {
+    start(
+      fixture("library"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    const rows = document.querySelectorAll('[data-library-item="true"]');
+    expect(rows).toHaveLength(2);
+    for (const row of rows) expect(shown(row)).toBe(false);
+  });
+
+  it("doesn't render scheduled tasks in Guest mode", () => {
+    document.body.innerHTML = fixture("library");
+    const removed = chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+    expect(removed).toContain(
+      document.querySelector("[data-scheduled-tasks-main]"),
+    );
   });
 });
