@@ -23,10 +23,22 @@
       >
         Pinned
       </button>
-      <div>
+      <!-- Pinned rows are marked differently from the others, and pinned
+           projects sit among them. -->
+      <div role="list">
+        <div
+          data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000004"
+        >
+          <button type="button" aria-expanded="false">
+            <span
+              data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000004"
+              >Old pinned project</span
+            >
+          </button>
+        </div>
         <div
           role="listitem"
-          data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000001"
+          data-pinned-content-tab-drop-key="chatgpt:conversation:6b0970c0-0000-8000-8000-000000000001"
         >
           <div data-sidebar-archive-motion="idle">
             <div
@@ -71,7 +83,11 @@
       >
         Projects
       </button>
-      <button type="button">New project</button>
+      <button
+        type="button"
+        aria-label="New project"
+        data-app-action-sidebar-project-create=""
+      ></button>
       <div
         data-sidebar-project-container-id="project:g-p-6b0970c0000000000000000000000001"
       >

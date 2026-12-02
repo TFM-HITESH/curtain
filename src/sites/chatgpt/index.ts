@@ -5,9 +5,9 @@ import { defineSite } from "@/engine";
  * ChatGPT. Chat and project IDs start with their creation time, so past
  * content is recognised from its ID alone, with no need for ChatGPT's data.
  *
- * The sidebar has Pinned, Projects and Recents sections. Chats are rows
- * carrying a conversation key; projects are expandable containers holding
- * their own chats. Search is a dialog listing chats in date groups.
+ * The sidebar has Pinned, Projects and Recents sections. Each chat row holds
+ * an element carrying the chat's ID; projects are expandable containers
+ * holding their own chats. Search is a dialog listing chats in date groups.
  */
 
 const CHAT_ID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -15,7 +15,18 @@ const chatLink = { href: new RegExp(`/c/(${CHAT_ID})`) };
 
 // Items are matched without relying on their ancestors: the attributes are
 // specific enough, and the engine also searches inside single elements.
-const CHAT_ROW = "[role=listitem][data-sidebar-chatgpt-conversation-key]";
+// Every chat row, pinned, recent or in a project, holds this element with the
+// chat's ID. The rows around it are marked differently in each section.
+const CHAT_ROW = "[role=group][data-sidebar-archive-chatgpt-id]";
+
+// The profile menu opens from the avatar at the bottom of the left rail. Its
+// items have no names in the markup, so they're told apart by their icons,
+// which come from a sprite with stable names.
+const PROFILE_TRIGGER =
+  'nav[data-app-navigation-rail] button[aria-haspopup="menu"]:has(img)';
+const PROFILE_MENU = '[role=menu]:has(use[href*="icon-gear"])';
+const profileItem = (icon: string) =>
+  `${PROFILE_MENU} [role=menuitem]:has(use[href*="${icon}"])`;
 const PROJECT = 'div[data-sidebar-project-container-id^="project:"]';
 
 export const chatgpt = defineSite({
@@ -34,7 +45,7 @@ export const chatgpt = defineSite({
       id: "chats",
       item: CHAT_ROW,
       itemKind: "chat",
-      idFrom: chatLink,
+      idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
     },
     {
       kind: "filter",
@@ -45,14 +56,37 @@ export const chatgpt = defineSite({
         attribute: "data-sidebar-project-container-id",
         match: /^project:(g-p-[0-9a-f]{32})$/,
       },
-      chats: { item: CHAT_ROW, idFrom: chatLink },
+      chats: {
+        item: CHAT_ROW,
+        idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+      },
     },
     {
       // Pinned and Recents go when they'd be left empty. The Projects section
       // holds "New project", so it always stays.
       kind: "collapse-empty",
       id: "sections",
-      group: `section[data-app-action-sidebar-section]:not(:has(${PROJECT}))`,
+      group:
+        "section[data-app-action-sidebar-section]:not(:has([data-app-action-sidebar-project-create]))",
+    },
+    // In Guest mode the profile menu keeps only Settings, Help and our Exit:
+    // nothing that names the account, manages it or signs out.
+    {
+      kind: "remove",
+      id: "account",
+      match: `${PROFILE_MENU} [role=menuitem][aria-haspopup=menu]:has(img)`,
+    },
+    { kind: "remove", id: "upgrade", match: profileItem("icon-sparkles") },
+    {
+      kind: "remove",
+      id: "personalization",
+      match: profileItem("icon-personalization"),
+    },
+    { kind: "remove", id: "profile", match: profileItem("icon-person-circle") },
+    {
+      kind: "remove",
+      id: "log-out",
+      match: profileItem("icon-open-base-arrow-forward"),
     },
     {
       kind: "filter",
@@ -65,6 +99,15 @@ export const chatgpt = defineSite({
       kind: "collapse-empty",
       id: "search-groups",
       group: "[role=listbox] li[role=group]",
+    },
+  ],
+  menus: [
+    {
+      id: "profile",
+      menu: "[role=menu]",
+      trigger: PROFILE_TRIGGER,
+      // "Guest mode" is a copy of Settings, placed right after it.
+      template: '[role=menuitem]:has(use[href*="icon-gear"])',
     },
   ],
   anchors: [
