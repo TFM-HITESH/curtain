@@ -14,7 +14,9 @@ import {
   createMenuInjector,
   createTitleGuard,
   createdChat,
+  PAST_ATTRIBUTE,
   installConcealer,
+  isDisallowedSettings,
   resolveTheme,
   showsPastContent,
   watchNavigation,
@@ -79,6 +81,7 @@ const INDICATOR = "indicator";
 const SITE_DATA = "site-data";
 const COLOR_SCHEME = "color-scheme";
 const PIN = "pin";
+const SETTINGS = "settings";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -92,6 +95,8 @@ export interface ContentOptions {
   readonly indicator?: Pick<IndicatorOptions, "fallbackDelayMs">;
   readonly now?: () => number;
   readonly navigate?: (href: string) => void;
+  /** Goes somewhere else in place of the current page, without a new history entry. */
+  readonly redirect?: (href: string) => void;
   /** The PIN page's address. Only tests change this. */
   readonly pinPage?: () => string;
 }
@@ -113,6 +118,9 @@ export function startContent({
   now = Date.now,
   navigate = (href) => {
     location.assign(href);
+  },
+  redirect = (href) => {
+    location.replace(href);
   },
   pinPage = pinPageUrl,
 }: ContentOptions = {}): Content | undefined {
@@ -297,8 +305,27 @@ export function startContent({
       else title.show();
     });
     guard.run(COVER, () => {
-      if (past) cover?.show();
-      else cover?.hide();
+      if (cover) {
+        if (past) cover.show();
+        else cover.hide();
+        return;
+      }
+      // Without a cover, the page is still marked, so what the guard hides
+      // while past content shows, like a settings panel, stays hidden.
+      if (past) doc.documentElement.setAttribute(PAST_ATTRIBUTE, "");
+      else doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
+    });
+    // A settings section a guest may not open goes to an allowed one. The
+    // panel stays hidden until it does. Replacing the page keeps Back from
+    // landing on the blocked section again.
+    guard.run(SETTINGS, () => {
+      const settings = site.routes.settings;
+      if (
+        guest &&
+        settings &&
+        isDisallowedSettings(site, win.location.pathname)
+      )
+        redirect(settings.fallback);
     });
   };
 
@@ -426,6 +453,7 @@ export function startContent({
       siteTimes.stop();
       title.show();
       cover?.hide();
+      doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
       indicator.hide();
       pinFrame.close();
       menus.stop();
