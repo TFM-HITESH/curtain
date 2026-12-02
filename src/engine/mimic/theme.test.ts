@@ -29,6 +29,21 @@ describe("resolveTheme", () => {
     expect(resolveTheme(document).surface).toBe("rgb(250, 249, 245)");
   });
 
+  it("works before the page has a body, early in its load", () => {
+    const body = document.body;
+    document.documentElement.style.backgroundColor = "rgb(1, 2, 3)";
+    body.remove();
+    try {
+      expect(document.body).toBeNull();
+      const theme = resolveTheme(document);
+      expect(theme.surface).toBe("rgb(1, 2, 3)");
+      expect(theme.text).not.toBe("");
+      expect(theme.font).not.toBe("");
+    } finally {
+      document.documentElement.append(body);
+    }
+  });
+
   it("falls back to system values when nothing is set", () => {
     const theme = resolveTheme(document);
     expect(theme.surface).toBe("Canvas");

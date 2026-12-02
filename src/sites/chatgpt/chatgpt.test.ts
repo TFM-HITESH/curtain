@@ -8,8 +8,13 @@ import {
   visibilityRules,
   type GuestState,
 } from "@/core";
-import { createListWatcher, siteProblems, type ListWatcher } from "@/engine";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  createListWatcher,
+  createMenuInjector,
+  siteProblems,
+  type ListWatcher,
+} from "@/engine";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { chatgpt } from ".";
 
 /**
@@ -29,6 +34,7 @@ const ids = {
   projectOld: "g-p-6b0970c0000000000000000000000001",
   projectNew: "g-p-6b0ad050000000000000000000000002",
   projectMixed: "g-p-6b0970c0000000000000000000000003",
+  projectPinnedOld: "g-p-6b0970c0000000000000000000000004",
   projectChatOld: "6b0970c0-0000-8000-8000-000000000004",
   projectChatNew: "6b0ad050-0000-8000-8000-000000000005",
   mixedChatOld: "6b0970c0-0000-8000-8000-000000000006",
@@ -60,15 +66,27 @@ function start(html: string, guest: GuestState = createGuestState(START)) {
   watcher.start(visibilityRules({ guest, marks: emptyMarks() }, "chatgpt"));
 }
 
+/** Every selector Curtain hides by default until it decides otherwise. */
+const decided = chatgpt.surfaces.flatMap((surface) =>
+  surface.kind === "filter"
+    ? [surface.item]
+    : surface.kind === "collapse-empty"
+      ? [surface.group]
+      : [],
+);
+
+/**
+ * Whether an element shows in Guest mode. An element Curtain doesn't match
+ * at all would show, so it can't pass for hidden just by lacking the mark.
+ */
 function shown(element: Element | null): boolean {
   if (!element) throw new Error("No such element in the fixture");
-  return element.hasAttribute("data-curtain-ok");
+  const handled = decided.some((selector) => element.matches(selector));
+  return !handled || element.hasAttribute("data-curtain-ok");
 }
 
 const row = (id: string) =>
-  document.querySelector(
-    `[data-sidebar-chatgpt-conversation-key="chatgpt:conversation:${id}"]`,
-  );
+  document.querySelector(`[data-sidebar-archive-chatgpt-id="${id}"]`);
 const project = (id: string) =>
   document.querySelector(
     `div[data-sidebar-project-container-id="project:${id}"]`,
@@ -105,6 +123,7 @@ describe("ChatGPT", () => {
     it("shows a project made in the session, or holding a session chat", () => {
       start(fixture("sidebar"));
       expect(shown(project(ids.projectOld))).toBe(false);
+      expect(shown(project(ids.projectPinnedOld))).toBe(false);
       expect(shown(project(ids.projectNew))).toBe(true);
       expect(shown(project(ids.projectMixed))).toBe(true);
       // Inside a project, only session chats show.
@@ -152,5 +171,60 @@ describe("ChatGPT", () => {
       expect(shown(today ?? null)).toBe(true);
       expect(shown(yesterday ?? null)).toBe(false);
     });
+  });
+});
+
+describe("ChatGPT's profile menu", () => {
+  const icon = (item: Element | null | undefined) =>
+    item?.querySelector("use")?.getAttribute("href")?.split("#codex-icon-")[1];
+  const profileMenu = () => document.getElementById("radix-:r1:");
+
+  it("gets Guest mode right after Settings", () => {
+    document.body.innerHTML = fixture("profile-menu");
+    const onSelect = vi.fn();
+    const menus = createMenuInjector(chatgpt, () => ({
+      label: "Guest mode",
+      onSelect,
+    }));
+    menus.start();
+    menus.refresh();
+
+    const items = [
+      ...(profileMenu()?.querySelectorAll("[role=menuitem]") ?? []),
+    ];
+    const ours = items.findIndex((item) =>
+      item.hasAttribute("data-curtain-menu-item"),
+    );
+    expect(ours).toBeGreaterThan(0);
+    expect(icon(items[ours - 1])).toMatch(/^gear/);
+    expect(items[ours]?.textContent).toContain("Guest mode");
+    (items[ours] as HTMLElement).click();
+    expect(onSelect).toHaveBeenCalledOnce();
+    // Only the profile menu gets it.
+    expect(
+      document.querySelector("#radix-\\:r9\\: [data-curtain-menu-item]"),
+    ).toBeNull();
+    menus.stop();
+  });
+
+  it("keeps only Settings and Help in Guest mode", () => {
+    document.body.innerHTML = fixture("profile-menu");
+    const removed = new Set(
+      chatgpt.surfaces
+        .flatMap((surface) =>
+          surface.kind === "remove" ? [surface.match] : [],
+        )
+        .flatMap((match) => [...document.querySelectorAll(match)]),
+    );
+    const kept = [
+      ...(profileMenu()?.querySelectorAll("[role=menuitem]") ?? []),
+    ].filter((item) => !removed.has(item));
+    expect(kept.map(icon)).toEqual(["gear-light-16", "help-light-20"]);
+    // Another menu's sparkles item isn't touched.
+    expect(
+      [...removed].every(
+        (item) => item.closest("[role=menu]") === profileMenu(),
+      ),
+    ).toBe(true);
   });
 });
