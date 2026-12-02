@@ -54,5 +54,6 @@ export type {
   MenuItem,
 } from "./menu/menu-injector";
 export { installBridge } from "./bridge/bridge";
+export { extractTimes } from "./bridge/protocol";
 export { MAX_REMEMBERED, createSiteTimes } from "./bridge/site-times";
 export type { SiteTimes, SiteTimesOptions } from "./bridge/site-times";
