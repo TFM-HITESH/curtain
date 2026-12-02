@@ -114,16 +114,21 @@ async function launchFirefox() {
       )) as never,
   });
   // Playwright can't drive Firefox's extension pages, so the welcome page is
-  // closed from the extension's side once it opens.
+  // closed from the extension's side once it opens. It opens after the
+  // worker has written its first state, so waiting for it also keeps tests
+  // from writing state the worker would then overwrite with defaults.
   await extensionIn(context).evaluate(async () => {
-    for (let attempt = 0; attempt < 40; attempt++) {
+    const deadline = Date.now() + 15_000;
+    while (Date.now() < deadline) {
       const views = chrome.extension.getViews({ type: "tab" });
-      if (views.length > 0) {
+      const { schema } = await chrome.storage.local.get("schema");
+      if (views.length > 0 && schema !== undefined) {
         for (const view of views) view.close();
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
+    throw new Error("The welcome page didn't open.");
   });
   return context;
 }
@@ -227,6 +232,11 @@ export async function openPopup(context: BrowserContext, tabUrl?: string) {
 /** The extension APIs used above, inside the extension or its pages. */
 declare const chrome: {
   extension: { getViews(filter: { type: "tab" }): Window[] };
-  storage: { local: { set(values: object): Promise<void> } };
+  storage: {
+    local: {
+      get(key: string): Promise<Record<string, unknown>>;
+      set(values: object): Promise<void>;
+    };
+  };
   tabs: { query(query: object): Promise<{ url?: string }[]> };
 };
