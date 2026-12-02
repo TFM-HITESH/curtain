@@ -101,6 +101,19 @@ export const chatgpt = defineSite({
       group: "[role=listbox] li[role=group]",
     },
   ],
+  // ChatGPT's own colour tokens, so the pill and cover follow its light and
+  // dark themes as they change.
+  theme: {
+    surface: "--color-token-main-surface-primary",
+    text: "--color-token-text-primary",
+    muted: "--color-token-text-tertiary",
+    border: "--color-token-border-default",
+  },
+  // The pill sits just before the "Temporary chat" button, found by its icon.
+  indicator: {
+    anchor:
+      'header[data-app-shell-titlebar] button:has(use[href*="icon-incognito"])',
+  },
   menus: [
     {
       id: "profile",
