@@ -12,6 +12,7 @@ import {
   createListWatcher,
   createMenuInjector,
   resolveTheme,
+  showsPastContent,
   siteProblems,
   type ListWatcher,
 } from "@/engine";
@@ -251,5 +252,53 @@ describe("ChatGPT's Guest mode pill", () => {
     expect(theme.text).toMatch(/^var\(--color-token-text-primary,/);
     expect(theme.muted).toMatch(/^var\(--color-token-text-tertiary,/);
     expect(theme.border).toMatch(/^var\(--color-token-border-default,/);
+  });
+});
+
+describe("ChatGPT's cover", () => {
+  const rules = visibilityRules(
+    { guest: createGuestState(START), marks: emptyMarks() },
+    "chatgpt",
+  );
+  const past = (path: string) =>
+    showsPastContent(chatgpt, path, rules, NOW, () => null);
+
+  it("treats an old chat as past, wherever it's opened from", () => {
+    expect(past(`/c/${ids.recentOld}`)).toBe(true);
+    expect(past(`/g/${ids.projectOld}/c/${ids.projectChatOld}`)).toBe(true);
+    expect(past(`/c/${ids.recentNew}`)).toBe(false);
+    expect(past("/")).toBe(false);
+  });
+
+  it("covers the conversation and its message box on the active page", () => {
+    document.body.innerHTML = fixture("chat");
+    const target = chatgpt.cover
+      ? document.querySelectorAll(chatgpt.cover.target)
+      : [];
+    expect(target).toHaveLength(1);
+    const area = target[0];
+    expect(
+      area
+        ?.closest("[data-app-shell-active-page]")
+        ?.getAttribute("data-app-shell-active-page"),
+    ).toBe("true");
+    expect(area?.querySelectorAll("[data-turn-key]")).toHaveLength(2);
+    expect(area?.querySelector("form[data-chatgpt-composer]")).not.toBeNull();
+    // The scrolling part is inside, so the cover doesn't scroll away with it.
+    expect(area?.matches("[data-app-action-timeline-scroll]")).toBe(false);
+    expect(
+      area?.querySelector("[data-app-action-timeline-scroll]"),
+    ).not.toBeNull();
+    expect(chatgpt.cover?.newChatHref).toBe("/");
+  });
+
+  it("hides the header's title, but not its other buttons", () => {
+    document.body.innerHTML = fixture("chat");
+    const hidden = (chatgpt.cover?.alsoHide ?? []).flatMap((selector) => [
+      ...document.querySelectorAll(selector),
+    ]);
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]?.textContent).toContain("title");
+    expect(hidden[0]?.querySelector("button")).toBeNull();
   });
 });

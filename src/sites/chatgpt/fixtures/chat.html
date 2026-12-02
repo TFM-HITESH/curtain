@@ -1,0 +1,61 @@
+<!--
+  An open chat in ChatGPT, written by hand after its real structure
+  (December 2026). ChatGPT keeps more than one page around; only one is
+  active. Text and IDs are made up.
+-->
+<div data-app-shell-workspace="true">
+  <div data-app-shell-active-page="false">
+    <main data-app-shell-main-surface="browser">
+      <form data-composer-placement="home" data-chatgpt-composer="">
+        <div contenteditable="true">Ask anything</div>
+      </form>
+    </main>
+  </div>
+  <div
+    data-app-shell-active-page="true"
+    data-rail-home-surface="chatgpt-thread"
+  >
+    <div data-app-shell-page-header="true">
+      <div data-app-shell-header-toolbar="true">
+        <div>
+          <div>
+            <div>
+              <div><div>An earlier chat's title</div></div>
+            </div>
+          </div>
+        </div>
+        <div><button type="button" aria-label="Share">Share</button></div>
+      </div>
+    </div>
+    <div data-request-input-activity-root="true">
+      <div
+        role="region"
+        aria-label="Conversation"
+        tabindex="0"
+        data-mcp-app-scroll-host="true"
+        data-app-action-timeline-scroll=""
+      >
+        <div data-thread-user-message-navigation-content="true">
+          <div
+            data-chatgpt-conversation-selection-target=""
+            data-thread-find-target="conversation"
+          >
+            <div data-virtualized-turn="" data-turn-key="1">
+              <div data-conversation-role="user">An earlier question</div>
+            </div>
+            <div data-virtualized-turn="" data-turn-key="2">
+              <div data-conversation-role="assistant">An earlier answer</div>
+            </div>
+          </div>
+        </div>
+        <form
+          data-composer-placement="thread"
+          data-chatgpt-composer=""
+          data-thread-find-composer="true"
+        >
+          <div contenteditable="true">Reply</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
