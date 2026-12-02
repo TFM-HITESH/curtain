@@ -85,17 +85,28 @@ function rule(list: Selector, suffix: string): string {
 
 /**
  * While a past chat is shown, everything in the chat area except the cover is
- * hidden from sight and from screen readers. Every descendant is matched, so
+ * hidden from sight and from screen readers, along with anything else that
+ * names the chat, like a title in the header. Every descendant is matched, so
  * nothing inside can opt back in with its own `visibility`. Visibility, not
  * display, keeps the site's layout intact underneath.
  */
 function coverRule(site: SiteDefinition): string[] {
   if (!site.cover) return [];
-  const selectors = splitSelectorList(site.cover.target).map(
+  const past = `${ACTIVE}[${PAST_ATTRIBUTE}]`;
+  const hide = "{ visibility: hidden !important; }";
+  const area = splitSelectorList(site.cover.target).map(
     (target) =>
-      `${ACTIVE}[${PAST_ATTRIBUTE}] ${target} :not([${COVER_ATTRIBUTE}], [${COVER_ATTRIBUTE}] *)`,
+      `${past} ${target} :not([${COVER_ATTRIBUTE}], [${COVER_ATTRIBUTE}] *)`,
   );
-  return [`${selectors.join(", ")} { visibility: hidden !important; }`];
+  // A rule of its own, so a selector a browser can't read can't take the
+  // chat area's rule down with it.
+  const named = (site.cover.alsoHide ?? [])
+    .flatMap(splitSelectorList)
+    .flatMap((selector) => [`${past} ${selector}`, `${past} ${selector} *`]);
+  return [
+    `${area.join(", ")} ${hide}`,
+    ...(named.length > 0 ? [`${named.join(", ")} ${hide}`] : []),
+  ];
 }
 
 export function guardCss(site: SiteDefinition): string {
