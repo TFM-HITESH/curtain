@@ -15,6 +15,7 @@ import {
   createMenuInjector,
   createTitleGuard,
   createdChat,
+  guardKeyboard,
   PAST_ATTRIBUTE,
   installConcealer,
   isDisallowedSettings,
@@ -155,6 +156,8 @@ export function startContent({
     reportHealth();
   });
   const win = navigationOptions.win ?? window;
+  // Hidden items stay out of reach of the keyboard, too.
+  const stopKeyboard = guardKeyboard(site, { doc, guard });
 
   // Creation times from the site's own responses, for IDs that don't carry
   // one. New times can reveal items that were waiting, so decide again.
@@ -486,6 +489,7 @@ export function startContent({
       pinFrame.close();
       menus.stop();
       markedChats.stop();
+      stopKeyboard();
       stopNavigation();
       stopListening();
       watcher.stop();
