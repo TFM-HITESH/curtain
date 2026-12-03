@@ -17,6 +17,7 @@ describe("defaultState", () => {
       lockout: { failures: 0, until: 0 },
       prefs: {
         onboarded: false,
+        introduced: false,
         colorScheme: "light",
         sites: { chatgpt: true, claude: true, gemini: true },
         showIndicator: true,

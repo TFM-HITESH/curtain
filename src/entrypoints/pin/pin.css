@@ -30,7 +30,12 @@ body {
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.18);
 }
 
-:root[data-theme="dark"] [data-pin-dialog] {
+/* The first turn-on says more, so it's a little wider. */
+[data-pin-backdrop] > [data-intro] {
+  width: min(380px, 100%);
+}
+
+:root[data-theme="dark"] [data-pin-backdrop] > [data-pin-dialog] {
   box-shadow:
     0 16px 48px rgb(0 0 0 / 0.6),
     0 0 0 1px var(--color-line);

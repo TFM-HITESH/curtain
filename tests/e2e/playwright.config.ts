@@ -21,6 +21,7 @@ export default defineConfig({
       use: { browserName: "firefox" },
       testMatch: [
         "background.spec.ts",
+        "first-turn-on.spec.ts",
         "guest-mode.spec.ts",
         "pin.spec.ts",
         "toolbar.spec.ts",

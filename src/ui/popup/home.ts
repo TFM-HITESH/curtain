@@ -392,3 +392,17 @@ export function renderPinScreen(
     ),
   );
 }
+
+/** The first turn-on's explanation, under a header with Back. */
+export function renderIntroScreen(
+  text: PopupText,
+  intro: HTMLElement,
+  onBack: () => void,
+): HTMLElement {
+  return h(
+    "div",
+    { "data-screen": "intro" },
+    subHeader(text.guestMode, text, onBack),
+    h("main", { "data-body": true, "data-intro-screen": true }, intro),
+  );
+}

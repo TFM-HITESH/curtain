@@ -177,6 +177,12 @@ describe("normalizeLockout", () => {
 });
 
 describe("normalizePrefs", () => {
+  it("only accepts a real true for introduced", () => {
+    expect(normalizePrefs({ introduced: true }).introduced).toBe(true);
+    expect(normalizePrefs({ introduced: 1 }).introduced).toBe(false);
+    expect(normalizePrefs({}).introduced).toBe(false);
+  });
+
   it("only accepts a real true for onboarded", () => {
     expect(normalizePrefs({ onboarded: true }).onboarded).toBe(true);
     expect(normalizePrefs({ onboarded: "yes" }).onboarded).toBe(false);

@@ -63,6 +63,8 @@ export type Theme = "system" | "light" | "dark";
 
 export interface Prefs {
   readonly onboarded: boolean;
+  /** Whether Guest mode has been explained, the first time it was turned on. */
+  readonly introduced: boolean;
   /** Last reported by a page, so the icon is right after a restart. */
   readonly colorScheme: ColorScheme;
   /** Sites Curtain runs on. A site that's off is left completely alone. */
@@ -138,6 +140,7 @@ export function emptyHealth(): Health {
 export function defaultPrefs(): Prefs {
   return {
     onboarded: false,
+    introduced: false,
     colorScheme: "light",
     sites: perSite(() => true),
     showIndicator: true,

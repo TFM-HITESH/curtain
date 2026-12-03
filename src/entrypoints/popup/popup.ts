@@ -20,11 +20,14 @@ import {
 } from "@/platform";
 import { siteForHost, siteIdForHost } from "@/sites";
 import {
+  INTRO_TEXT,
   PIN_TEXT,
   POPUP_TEXT,
+  createIntro,
   createPinDialog,
   applyTheme,
   renderHome,
+  renderIntroScreen,
   renderPinScreen,
   PROBLEMS,
   browserInfo,
@@ -134,7 +137,13 @@ export function settingsModel(state: StorageState): SettingsModel {
 
 /** PIN screens belong to exiting, which happens while Guest mode is on, or to settings, which are only open while it's off. */
 type Screen =
-  "home" | "settings" | "marked" | "report" | "exit-pin" | "settings-pin";
+  | "home"
+  | "intro"
+  | "settings"
+  | "marked"
+  | "report"
+  | "exit-pin"
+  | "settings-pin";
 
 interface PinStep {
   /** The screen's title, naming what the PIN is for. */
@@ -408,7 +417,37 @@ export async function startPopup({
 
   function turnOn() {
     const openChat = openChatIn(url);
-    send(messages.send("guest/turn-on", openChat ? { openChat } : {}));
+    messages
+      .send("guest/turn-on", openChat ? { openChat } : {})
+      .then((result) => {
+        if (!result.ok && result.reason === "intro-required") intro();
+      }, ignore);
+  }
+
+  /** The first turn-on explains Guest mode and offers a PIN first. */
+  function intro() {
+    const openChat = openChatIn(url);
+    const dialog = createIntro({
+      text: INTRO_TEXT,
+      pinSet: current.pin !== null,
+      setPin: (value) => messages.send("pin/set", { pin: value }),
+      turnOn: () =>
+        messages.send(
+          "guest/turn-on",
+          openChat ? { openChat, introduced: true } : { introduced: true },
+        ),
+      // Turning on redraws home through the state change.
+      onClose: (done) => {
+        if (!done) home();
+      },
+    });
+    show(
+      "intro",
+      renderIntroScreen(text, dialog.element, () => {
+        dialog.cancel();
+      }),
+    );
+    dialog.focus();
   }
 
   function exit() {
@@ -451,6 +490,11 @@ export async function startPopup({
         else marked();
         break;
       case "settings-pin":
+        if (current.guest) home();
+        break;
+      case "intro":
+        // Setting a PIN from the intro changes state too; only Guest mode
+        // starting, from here or a site, leaves it.
         if (current.guest) home();
         break;
       case "exit-pin":

@@ -44,6 +44,7 @@ import { siteForHost, sites } from "@/sites";
 import {
   COVER_TEXT,
   INDICATOR_TEXT,
+  INTRO_TEXT,
   MENU_TEXT,
   PIN_TEXT,
   TOAST_TEXT,
@@ -210,6 +211,37 @@ export function startContent({
    */
   let turningOn = false;
 
+  const pinFrame = createPinFrame({ doc });
+  const FRAME_TITLES = {
+    exit: PIN_TEXT.exitTitle,
+    reveal: PIN_TEXT.revealTitle,
+    intro: INTRO_TEXT.title,
+  } as const;
+  /** What the frame was last opened for. */
+  let framePurpose: keyof typeof FRAME_TITLES | null = null;
+
+  /**
+   * Opens a dialog in a frame the site can't read: asking for the PIN, or
+   * explaining Guest mode the first time it's turned on.
+   */
+  const askForPin = guard.wrap(
+    PIN,
+    (purpose: keyof typeof FRAME_TITLES, chatId?: string) => {
+      const params = new URLSearchParams({ purpose });
+      if (chatId !== undefined) {
+        params.set("site", siteId);
+        params.set("chat", chatId);
+      }
+      const look = frameTheme(doc, resolveTheme(doc, site.theme));
+      themeParams(look, params);
+      framePurpose = purpose;
+      pinFrame.open(`${pinPage()}?${params.toString()}`, {
+        title: FRAME_TITLES[purpose],
+        scheme: look.scheme,
+      });
+    },
+  );
+
   function turnOn() {
     const chatId = chatRoute.exec(win.location.pathname)?.[1];
     // The chat open in this tab stays visible in the session.
@@ -218,28 +250,15 @@ export function startContent({
         "guest/turn-on",
         chatId ? { openChat: { site: siteId, chatId } } : {},
       )
-      .catch(() => undefined);
+      .then(
+        (result: ActionResult) => {
+          // The first time, Guest mode is explained before it turns on.
+          if (!result.ok && result.reason === "intro-required")
+            askForPin("intro", chatId);
+        },
+        () => undefined,
+      );
   }
-
-  const pinFrame = createPinFrame({ doc });
-
-  /** Asks for the PIN in a frame the site can't read. */
-  const askForPin = guard.wrap(
-    PIN,
-    (purpose: "exit" | "reveal", chatId?: string) => {
-      const params = new URLSearchParams({ purpose });
-      if (chatId !== undefined) {
-        params.set("site", siteId);
-        params.set("chat", chatId);
-      }
-      const look = frameTheme(doc, resolveTheme(doc, site.theme));
-      themeParams(look, params);
-      pinFrame.open(`${pinPage()}?${params.toString()}`, {
-        title: purpose === "exit" ? PIN_TEXT.exitTitle : PIN_TEXT.revealTitle,
-        scheme: look.scheme,
-      });
-    },
-  );
 
   function exitGuestMode() {
     // Without a PIN this turns Guest mode off straight away. With one, the
@@ -394,8 +413,10 @@ export function startContent({
     });
     guard.run(PIN, () => {
       cover?.setRevealable(pinSet === true);
-      // Guest mode ended some other way, for example from the popup.
-      if (guest === null) pinFrame.close();
+      // Guest mode changed some other way, for example from the popup. The
+      // first turn-on's frame waits for Guest mode to start, since setting a
+      // PIN in it changes state too; the others close when it ends.
+      if ((guest === null) !== (framePurpose === "intro")) pinFrame.close();
     });
   }
 
