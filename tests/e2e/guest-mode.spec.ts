@@ -146,3 +146,28 @@ test("turns off from the account menu too", async ({ page }) => {
   await chooseFromMenu(page, "Exit guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 });
+
+test.describe("with motion", () => {
+  test.use({ motion: "no-preference" });
+
+  test("says so, and exits from the notice", async ({ page }) => {
+    await open(page);
+    await chooseFromMenu(page, "Guest mode");
+    await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+
+    const notice = page.locator("[data-curtain-toast]");
+    await expect(notice).toHaveText(/Guest mode on · Past chats are hidden/);
+    await notice.getByRole("button", { name: "Exit" }).click();
+    await expect(notice).toHaveCount(0);
+    await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
+
+    // A page loaded in Guest mode doesn't announce it again.
+    await chooseFromMenu(page, "Guest mode");
+    await page.reload();
+    await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Guest mode" }),
+    ).toBeVisible();
+    await expect(notice).toHaveCount(0);
+  });
+});
