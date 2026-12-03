@@ -144,14 +144,28 @@ export const test = base.extend<{
    * not how it looks turning on, so they don't wait on its fade.
    */
   motion: "reduce" | "no-preference";
+  /**
+   * Whether the first turn-on's explanation was already seen, so turning
+   * Guest mode on is one click, as it is from then on.
+   */
+  introduced: boolean;
 }>({
   keepWelcome: [false, { option: true }],
   motion: ["reduce", { option: true }],
-  context: async ({ keepWelcome, browserName }, use) => {
+  introduced: [true, { option: true }],
+  context: async ({ keepWelcome, introduced, browserName }, use) => {
     const context =
       browserName === "firefox"
         ? await launchFirefox()
         : await launchChromium(keepWelcome);
+    if (introduced) {
+      await extensionIn(context).evaluate(async () => {
+        const { prefs } = await chrome.storage.local.get("prefs");
+        await chrome.storage.local.set({
+          prefs: { ...(prefs as object), introduced: true },
+        });
+      });
+    }
     await serveMockSite(context);
     await use(context);
     await context.close();

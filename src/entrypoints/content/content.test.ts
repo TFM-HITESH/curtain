@@ -723,6 +723,54 @@ describe("startContent", () => {
       });
     });
 
+    it("explains Guest mode the first time it's turned on", async () => {
+      messages.handle({
+        "guest/turn-on": () => ({
+          ok: false as const,
+          reason: "intro-required" as const,
+        }),
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withMenu],
+        navigation: at("/chat/abc"),
+        pinPage: () => "about:blank",
+      });
+      await vi.waitFor(() => {
+        expect(menuItem()).not.toBeNull();
+      });
+      menuItem()?.click();
+      const frame = () =>
+        document.querySelector<HTMLIFrameElement>(
+          "iframe[data-curtain-pin-frame]",
+        );
+      await vi.waitFor(() => {
+        expect(frame()).not.toBeNull();
+      });
+      const params = new URL(frame()?.getAttribute("src") ?? "").searchParams;
+      expect(params.get("purpose")).toBe("intro");
+      expect(params.get("chat")).toBe("abc");
+      expect(frame()?.title).toBe("Turn on Guest mode");
+
+      // Setting a PIN from the explanation doesn't close it.
+      await writeState({
+        pin: {
+          algo: "PBKDF2-SHA256",
+          iterations: 1,
+          salt: "c2FsdA==",
+          hash: "aGFzaA==",
+        },
+      });
+      await settle();
+      expect(frame()).not.toBeNull();
+
+      // Turning on from somewhere else, like the popup, closes it.
+      await writeState({ guest: createGuestState(Date.now()) });
+      await vi.waitFor(() => {
+        expect(frame()).toBeNull();
+      });
+    });
+
     it("offers Exit guest mode while it's on", async () => {
       await writeState({ guest: createGuestState(Date.now()) });
       const turnOff = vi.fn(() => ({ ok: true as const }));

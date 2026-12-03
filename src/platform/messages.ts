@@ -24,15 +24,22 @@ export type Refusal =
   /** The action needs a PIN, and none is set. */
   | { readonly ok: false; readonly reason: "no-pin" }
   /** The action isn't allowed while Guest mode is on. */
-  | { readonly ok: false; readonly reason: "guest-on" };
+  | { readonly ok: false; readonly reason: "guest-on" }
+  /** Guest mode hasn't been explained yet, so the caller shows that first. */
+  | { readonly ok: false; readonly reason: "intro-required" };
 
 export type ActionResult = { readonly ok: true } | Refusal;
 
 export interface CurtainMessages {
-  /** Turns Guest mode on. The chat open in the sender's tab joins the session. */
+  /**
+   * Turns Guest mode on. The chat open in the sender's tab joins the session.
+   * The first time, it's refused until Guest mode has been explained.
+   */
   "guest/turn-on": {
     request: {
       readonly openChat?: { readonly site: SiteId; readonly chatId: string };
+      /** Guest mode was just explained, from the first time it's turned on. */
+      readonly introduced?: boolean;
     };
     response: ActionResult;
   };

@@ -174,6 +174,86 @@ describe("startPopup", () => {
     expect(turnOn).toHaveBeenCalledWith({}, expect.anything());
   });
 
+  describe("the first turn-on", () => {
+    const firstTime = (): ActionResult => ({
+      ok: false,
+      reason: "intro-required",
+    });
+
+    it("explains Guest mode, then turns it on with the open chat", async () => {
+      const turnOn = vi.fn(async ({ introduced }: { introduced?: boolean }) => {
+        if (!introduced) return firstTime();
+        await writeState({ guest: createGuestState(Date.now()) });
+        return { ok: true as const };
+      });
+      stopHandling = messages.handle({ "guest/turn-on": turnOn });
+      await startPopup({ activeUrl: () => url("https://claude.ai/chat/abc") });
+      document.querySelector<HTMLButtonElement>("[role=switch]")?.click();
+      await vi.waitFor(() => {
+        expect(document.querySelector("[data-intro]")).not.toBeNull();
+      });
+      expect(document.querySelector("h2")?.textContent).toBe(
+        "Turn on Guest mode",
+      );
+      expect(document.activeElement?.textContent).toBe("Turn on");
+
+      button("Turn on")?.click();
+      await vi.waitFor(() => {
+        expect(mode()).toBe("on");
+      });
+      expect(turnOn).toHaveBeenLastCalledWith(
+        { openChat: { site: "claude", chatId: "abc" }, introduced: true },
+        expect.anything(),
+      );
+    });
+
+    it("stays open while a PIN is set from it", async () => {
+      stopHandling = messages.handle({
+        "guest/turn-on": firstTime,
+        "pin/set": async () => {
+          await writeState({
+            pin: {
+              algo: "PBKDF2-SHA256",
+              iterations: 1,
+              salt: "c2FsdA==",
+              hash: "aGFzaA==",
+            },
+          });
+          return { ok: true };
+        },
+      });
+      await startPopup({ activeUrl: () => Promise.resolve(null) });
+      button("Turn on guest mode")?.click();
+      await vi.waitFor(() => {
+        expect(button("Set a PIN")).toBeDefined();
+      });
+      button("Set a PIN")?.click();
+      for (let step = 0; step < 2; step++) {
+        type("1234");
+        await settle();
+      }
+      await vi.waitFor(() => {
+        expect(document.querySelector("[data-intro-pin]")?.textContent).toBe(
+          "PIN set. Only you can exit.",
+        );
+      });
+    });
+
+    it("goes back home on Cancel or Back, with Guest mode off", async () => {
+      stopHandling = messages.handle({ "guest/turn-on": firstTime });
+      await startPopup({ activeUrl: () => Promise.resolve(null) });
+      for (const label of ["Cancel", "Back"]) {
+        button("Turn on guest mode")?.click();
+        await vi.waitFor(() => {
+          expect(document.querySelector("[data-intro]")).not.toBeNull();
+        });
+        button(label)?.click();
+        expect(document.querySelector("[data-intro]")).toBeNull();
+        expect(mode()).toBe("off");
+      }
+    });
+  });
+
   it("ignores a worker that can't be reached", async () => {
     vi.spyOn(messages, "send").mockRejectedValue(new Error("gone"));
     await startPopup({ activeUrl: () => Promise.resolve(null) });

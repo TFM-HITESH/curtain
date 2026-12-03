@@ -25,11 +25,17 @@ async function setPin(pin: string) {
   await writeState({ pin: await hashPin(pin, FAST) });
 }
 
+/** Marks the first turn-on's explanation as seen. */
+async function introduce() {
+  await writeState({ prefs: { ...defaultState().prefs, introduced: true } });
+}
+
 beforeEach(async () => {
   fakeBrowser.reset();
   clock = START;
   openWelcome = vi.fn(() => Promise.resolve());
   await launch();
+  await introduce();
 });
 
 afterEach(() => {
@@ -38,6 +44,9 @@ afterEach(() => {
 
 describe("startup", () => {
   it("sets up a fresh install", async () => {
+    worker.stop();
+    fakeBrowser.reset();
+    await launch();
     expect(await readState(clock)).toEqual(defaultState());
     expect((await fakeBrowser.storage.local.get("schema"))["schema"]).toBe(
       SCHEMA_VERSION,
@@ -81,6 +90,44 @@ describe("turning Guest mode on", () => {
   it("never asks for the PIN", async () => {
     await setPin("1234");
     expect(await messages.send("guest/turn-on", {})).toEqual({ ok: true });
+  });
+});
+
+describe("the first turn-on", () => {
+  beforeEach(async () => {
+    await writeState({ prefs: defaultState().prefs });
+  });
+
+  it("asks for the explanation first", async () => {
+    expect(await messages.send("guest/turn-on", {})).toEqual({
+      ok: false,
+      reason: "intro-required",
+    });
+    expect((await readState(clock)).guest).toBeNull();
+  });
+
+  it("turns on from the explanation and remembers it was seen", async () => {
+    expect(
+      await messages.send("guest/turn-on", {
+        openChat: { site: "chatgpt", chatId: "open" },
+        introduced: true,
+      }),
+    ).toEqual({ ok: true });
+    const state = await readState(clock);
+    expect(state.guest?.session.chatgpt.chats).toEqual(["open"]);
+    expect(state.prefs.introduced).toBe(true);
+
+    await messages.send("guest/turn-off", {});
+    expect(await messages.send("guest/turn-on", {})).toEqual({ ok: true });
+  });
+
+  it("keeps the other settings", async () => {
+    await messages.send("prefs/set", { showIndicator: false });
+    await messages.send("guest/turn-on", { introduced: true });
+    expect((await readState(clock)).prefs).toMatchObject({
+      showIndicator: false,
+      introduced: true,
+    });
   });
 });
 
