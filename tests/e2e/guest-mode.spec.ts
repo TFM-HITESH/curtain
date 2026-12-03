@@ -8,6 +8,11 @@ import {
 
 const sidebar = (page: import("@playwright/test").Page) =>
   page.locator("nav[data-sidebar]");
+const pageSize = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const root = document.documentElement;
+    return [root.scrollWidth, root.scrollHeight];
+  });
 
 test("shows everything while Guest mode is off", async ({ page }) => {
   await open(page);
@@ -27,6 +32,7 @@ test("hides past content and keeps new chats, through a reload", async ({
   page,
 }) => {
   await open(page);
+  const sizeBefore = await pageSize(page);
   await chooseFromMenu(page, "Guest mode");
 
   // Past chats, the project holding only past chats, and empty groups go.
@@ -36,6 +42,8 @@ test("hides past content and keeps new chats, through a reload", async ({
   await expect(sidebar(page).getByText("Today")).toBeHidden();
   await expect(sidebar(page).getByText("New chat")).toBeVisible();
   await expect(page.getByRole("button", { name: "Guest mode" })).toBeVisible();
+  // Nothing Curtain adds makes the page bigger, which can add scrollbars.
+  expect(await pageSize(page)).toEqual(sizeBefore);
 
   await page.getByRole("button", { name: "Account" }).click();
   await expect(page.getByRole("menuitem", { name: "Log out" })).toBeHidden();

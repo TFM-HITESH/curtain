@@ -154,7 +154,8 @@ describe("createIndicator", () => {
     expect(status.textContent).toBe("");
     vi.advanceTimersByTime(200);
     expect(status.textContent).toBe("Guest mode on");
-    expect(status.style.position).toBe("absolute");
+    // Pinned, so it never makes the page taller and adds scrollbars.
+    expect(status.style.position).toBe("fixed");
   });
 
   describe("details", () => {
