@@ -9,7 +9,7 @@ import { MOCK_ORIGIN } from "./mock/origin.ts";
 
 const CHATS = 3000;
 
-// Turning on fades with motion, so that's what's measured.
+// Turning on and off move with motion, so that's what's measured.
 test.use({ motion: "no-preference" });
 /** Hiding or showing every chat, end to end. */
 const MAX_MS = 2000;

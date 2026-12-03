@@ -207,9 +207,11 @@ export function startContent({
   let rules: IsVisible | null = null;
   /**
    * Whether this render is Guest mode turning on from off, as opposed to a
-   * page loading while it's already on. Only turning on fades and says so.
+   * page loading while it's already on. Only turning on moves and says so.
    */
   let turningOn = false;
+  /** Whether this render is Guest mode itself ending, the mirror of turningOn. */
+  let turningOff = false;
 
   const pinFrame = createPinFrame({ doc });
   const FRAME_TITLES = {
@@ -425,14 +427,14 @@ export function startContent({
     if (guest === null) {
       rules = null;
       watcher.stop();
-      concealer.setMode("off");
+      concealer.setMode("off", { animate: turningOff });
       return;
     }
     rules = visibilityRules({ guest, marks: marks ?? emptyMarks() }, siteId);
     // Decide every item before hiding switches from pending to Guest mode,
     // so nothing from an earlier session is shown even for a moment.
     watcher.start(rules);
-    concealer.setMode("guest", { fade: turningOn });
+    concealer.setMode("guest", { animate: turningOn });
   }
 
   const stopListening = onStateChanged(
@@ -449,6 +451,10 @@ export function startContent({
         storedGuest === null &&
         changes.guest !== undefined &&
         changes.guest !== null;
+      const endsNow =
+        storedGuest !== null &&
+        storedGuest !== undefined &&
+        changes.guest === null;
       if (changes.guest !== undefined) storedGuest = changes.guest;
       if (changes.marks !== undefined) marks = changes.marks;
       if (changes.pin !== undefined) pinSet = changes.pin !== null;
@@ -458,10 +464,12 @@ export function startContent({
       }
       settle();
       turningOn = startsNow && Boolean(guest);
+      turningOff = endsNow;
       try {
         render();
       } finally {
         turningOn = false;
+        turningOff = false;
       }
     }),
   );

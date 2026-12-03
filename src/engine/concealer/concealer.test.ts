@@ -1,14 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineSite } from "../site/definition";
-import {
-  FADE_LIMIT_MS,
-  conceal,
-  installConcealer,
-  reveal,
-  type Concealer,
-} from "./concealer";
+import { conceal, installConcealer, reveal, type Concealer } from "./concealer";
 import { guardCss, splitSelectorList } from "./guard-css";
+import { MOTION_LIMIT_MS } from "./motion";
 
 const site = defineSite({
   id: "chatgpt",
@@ -92,9 +87,10 @@ describe("splitSelectorList", () => {
 describe("guardCss", () => {
   it("writes one rule per selector, wrapped so selector lists stay scoped", () => {
     const css = guardCss(site);
-    expect(css.split("\n")).toHaveLength(5);
+    // Four lists, plus the rule for items while they move.
+    expect(css.split("\n")).toHaveLength(6);
     expect(css).toContain(
-      ':root[data-curtain="pending"]) [data-memory], :where(',
+      ':root[data-curtain="pending"]) [data-memory]:not([data-curtain-moving], [data-curtain-moving] *), :where(',
     );
   });
 
@@ -188,113 +184,176 @@ describe("with Guest mode off", () => {
   });
 });
 
-describe("turning on", () => {
+describe("moving between modes", () => {
   const attribute = () => document.documentElement.getAttribute("data-curtain");
-  /** Pictures the browser is about to take, with what to do after each. */
-  let pictures: (() => void)[];
+  const moving = (id: string) =>
+    document.getElementById(id)?.hasAttribute("data-curtain-moving");
+  /** Where each element sits on screen; anything else has no box. */
+  let boxes: Record<string, { top: number; height: number }>;
+  let finish: () => void;
+  let animated: { id: string; frames: Keyframe[]; delay: number }[];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    pictures = [];
-    Object.assign(document, {
-      startViewTransition: vi.fn((update: () => void) => {
-        pictures.push(update);
-      }),
+    boxes = {
+      old: { top: 10, height: 36 },
+      new: { top: 46, height: 36 },
+      project: { top: 82, height: 36 },
+      "project-chat": { top: 90, height: 20 },
+      memory: { top: 2000, height: 36 },
+    };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const box = boxes[this.id];
+        if (!box) return new DOMRect(0, 0, 0, 0);
+        return new DOMRect(0, box.top, 260, box.height);
+      },
+    );
+    animated = [];
+    let done: () => void = () => undefined;
+    const finished = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    finish = () => {
+      done();
+    };
+    vi.spyOn(HTMLElement.prototype, "animate").mockImplementation(function (
+      this: HTMLElement,
+      frames,
+      options,
+    ) {
+      animated.push({
+        id: this.id,
+        frames: frames as Keyframe[],
+        delay: Number((options as KeyframeAnimationOptions).delay),
+      });
+      return { cancel: vi.fn(), finished } as unknown as Animation;
     });
     concealer.setMode("off");
+    // The section stays, since it holds a chat that does.
+    reveal(find("section[data-group]"));
+    reveal(find("#new"));
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    Reflect.deleteProperty(document, "startViewTransition");
   });
 
-  it("fades: the page stays as it is until the browser has its picture", () => {
-    concealer.setMode("guest", { fade: true });
-    expect(concealer.mode).toBe("guest");
-    expect(attribute()).toBe("off");
-    expect(pictures).toHaveLength(1);
-    pictures[0]?.();
-    expect(attribute()).toBe("guest");
+  describe("turning on", () => {
+    it("collapses what's leaving on screen, top to bottom, while Guest mode starts", () => {
+      concealer.setMode("guest", { animate: true });
+      expect(attribute()).toBe("guest");
+      expect(animated.map(({ id }) => id)).toEqual(["old", "project"]);
+      expect(animated.map(({ delay }) => delay)).toEqual([0, 14]);
+      expect(animated[0]?.frames.at(0)).toMatchObject({ height: "36px" });
+      expect(animated[0]?.frames.at(-1)).toMatchObject({
+        height: "0px",
+        opacity: 0,
+      });
+      // It shows while it moves, but can't be clicked or focused.
+      expect(moving("old")).toBe(true);
+      expect(hidden("old")).toBe(false);
+      expect((find("#old") as HTMLElement).inert).toBe(true);
+    });
+
+    it("leaves what stays alone, and moves an item with its container", () => {
+      concealer.setMode("guest", { animate: true });
+      expect(moving("new")).toBe(false);
+      expect(moving("project-chat")).toBe(false);
+      // It shows inside its container until the container is gone, which
+      // the end-to-end tests check: the test DOM can't read that selector.
+      vi.advanceTimersByTime(MOTION_LIMIT_MS);
+      expect(hidden("project-chat")).toBe(true);
+    });
+
+    it("switches what's off screen at once", () => {
+      concealer.setMode("guest", { animate: true });
+      expect(moving("memory")).toBe(false);
+      expect(hidden("memory")).toBe(true);
+    });
+
+    it("hides what moved once it's done", async () => {
+      concealer.setMode("guest", { animate: true });
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(moving("old")).toBe(false);
+      expect(hidden("old")).toBe(true);
+      expect((find("#old") as HTMLElement).inert).toBe(false);
+    });
+
+    it("hides it anyway once the time is up", () => {
+      concealer.setMode("guest", { animate: true });
+      vi.advanceTimersByTime(MOTION_LIMIT_MS);
+      expect(moving("old")).toBe(false);
+      expect(hidden("old")).toBe(true);
+    });
+
+    it("keeps moving when set to Guest mode again", () => {
+      concealer.setMode("guest", { animate: true });
+      concealer.setMode("guest");
+      expect(moving("old")).toBe(true);
+    });
+  });
+
+  describe("exiting", () => {
+    beforeEach(() => {
+      concealer.setMode("guest");
+      animated = [];
+    });
+
+    it("grows back what returns on screen", () => {
+      concealer.setMode("off", { animate: true });
+      expect(attribute()).toBe("off");
+      expect(animated.map(({ id }) => id)).toEqual(["old", "project"]);
+      expect(animated[0]?.frames.at(0)).toMatchObject({ height: "0px" });
+      expect(animated[0]?.frames.at(-1)).toMatchObject({
+        height: "36px",
+        opacity: 1,
+      });
+      expect(moving("old")).toBe(true);
+      expect((find("#old") as HTMLElement).inert).toBe(false);
+      vi.advanceTimersByTime(MOTION_LIMIT_MS);
+      expect(moving("old")).toBe(false);
+      expect(hidden("old")).toBe(false);
+    });
+
+    it("turns around if Guest mode starts again meanwhile", () => {
+      concealer.setMode("off", { animate: true });
+      concealer.setMode("guest");
+      expect(moving("old")).toBe(false);
+      expect(hidden("old")).toBe(true);
+    });
+  });
+
+  it("doesn't move without being asked, or from pending", () => {
+    concealer.setMode("guest");
+    concealer.setMode("pending");
+    concealer.setMode("guest", { animate: true });
+    expect(animated).toHaveLength(0);
     expect(hidden("old")).toBe(true);
   });
 
-  it("keeps waiting for the picture when set to Guest mode again", () => {
-    concealer.setMode("guest", { fade: true });
-    concealer.setMode("guest");
-    expect(attribute()).toBe("off");
-    pictures[0]?.();
-    expect(attribute()).toBe("guest");
-  });
-
-  it("keeps the old mode on the page if the site rewrites it meanwhile", async () => {
-    concealer.setMode("guest", { fade: true });
-    document.documentElement.setAttribute("data-curtain", "guest");
-    await Promise.resolve();
-    expect(attribute()).toBe("off");
-  });
-
-  it("never waits long for the picture", () => {
-    concealer.setMode("guest", { fade: true });
-    vi.advanceTimersByTime(FADE_LIMIT_MS);
-    expect(attribute()).toBe("guest");
-    pictures[0]?.();
-    expect(attribute()).toBe("guest");
-  });
-
-  it("goes straight on if the browser refuses", () => {
-    Object.assign(document, {
-      startViewTransition: () => {
-        throw new Error("busy");
-      },
-    });
-    concealer.setMode("guest", { fade: true });
-    expect(attribute()).toBe("guest");
-  });
-
-  it("stops waiting when the mode changes again, or when stopped", () => {
-    concealer.setMode("guest", { fade: true });
-    concealer.setMode("off");
-    expect(attribute()).toBe("off");
-    pictures[0]?.();
-    expect(attribute()).toBe("off");
-
-    concealer.setMode("guest", { fade: true });
-    concealer.stop();
-    pictures[1]?.();
-    vi.advanceTimersByTime(FADE_LIMIT_MS);
-    expect(document.documentElement.hasAttribute("data-curtain")).toBe(false);
-  });
-
-  it("doesn't fade unless turning Guest mode on from off", () => {
-    concealer.setMode("pending");
-    concealer.setMode("guest", { fade: true });
-    expect(attribute()).toBe("guest");
-    concealer.setMode("off");
-    concealer.setMode("guest");
-    expect(attribute()).toBe("guest");
-    expect(pictures).toHaveLength(0);
-  });
-
-  it("doesn't fade with reduced motion", () => {
+  it("doesn't move with reduced motion", () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({
       matches: true,
     } as MediaQueryList);
-    concealer.setMode("guest", { fade: true });
-    expect(attribute()).toBe("guest");
+    concealer.setMode("guest", { animate: true });
+    expect(animated).toHaveLength(0);
+    expect(hidden("old")).toBe(true);
   });
 
-  it("doesn't fade in a tab in the background", () => {
+  it("doesn't move in a tab in the background", () => {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    concealer.setMode("guest", { fade: true });
-    expect(attribute()).toBe("guest");
+    concealer.setMode("guest", { animate: true });
+    expect(animated).toHaveLength(0);
+    expect(hidden("old")).toBe(true);
   });
 
-  it("doesn't fade in a browser without view transitions", () => {
-    Reflect.deleteProperty(document, "startViewTransition");
-    concealer.setMode("guest", { fade: true });
-    expect(attribute()).toBe("guest");
+  it("stops moving when stopped", () => {
+    concealer.setMode("guest", { animate: true });
+    concealer.stop();
+    expect(moving("old")).toBe(false);
   });
 });
 
