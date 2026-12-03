@@ -139,8 +139,14 @@ export const test = base.extend<{
   /** The welcome page opened by the install. Closed unless a test asks for it. */
   welcome: Page;
   keepWelcome: boolean;
+  /**
+   * The motion the page asks for. Most tests are about what Guest mode does,
+   * not how it looks turning on, so they don't wait on its fade.
+   */
+  motion: "reduce" | "no-preference";
 }>({
   keepWelcome: [false, { option: true }],
+  motion: ["reduce", { option: true }],
   context: async ({ keepWelcome, browserName }, use) => {
     const context =
       browserName === "firefox"
@@ -150,10 +156,11 @@ export const test = base.extend<{
     await use(context);
     await context.close();
   },
-  page: async ({ context }, use) => {
+  page: async ({ context, motion }, use) => {
     const page =
       context.pages().find((open) => !isWelcome(open)) ??
       (await context.newPage());
+    await page.emulateMedia({ reducedMotion: motion });
     await page.bringToFront();
     await use(page);
   },

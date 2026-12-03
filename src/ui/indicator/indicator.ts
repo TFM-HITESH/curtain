@@ -28,7 +28,8 @@ export interface IndicatorOptions {
 export type IndicatorPlacement = "anchored" | "fallback";
 
 export interface Indicator {
-  show(): void;
+  /** Shows the pill. With `easeIn`, it eases in, as when Guest mode turns on. */
+  show(options?: { readonly easeIn?: boolean }): void;
   hide(): void;
   /** Where the pill is now, or `null` if it isn't on the page. */
   readonly placement: IndicatorPlacement | null;
@@ -36,6 +37,7 @@ export interface Indicator {
 
 const FALLBACK_ATTRIBUTE = "data-curtain-indicator-fallback";
 const DETAILS_ID = "curtain-indicator-details";
+const ENTER_ATTRIBUTE = "data-curtain-indicator-enter";
 
 /** Long enough for a site to render its header on a normal load. */
 export const FALLBACK_DELAY_MS = 2000;
@@ -222,9 +224,22 @@ export function createIndicator({
   }
 
   return {
-    show() {
+    show({ easeIn = false } = {}) {
       if (root) return;
       root = build();
+      if (easeIn) {
+        // Only once: the pill moves whenever the site redraws its header,
+        // which would play the animation again.
+        const element = root;
+        element.setAttribute(ENTER_ATTRIBUTE, "");
+        element.addEventListener(
+          "animationend",
+          () => {
+            element.removeAttribute(ENTER_ATTRIBUTE);
+          },
+          { once: true },
+        );
+      }
       place();
       announce();
       observer = new MutationObserver(place);

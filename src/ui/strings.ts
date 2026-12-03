@@ -34,6 +34,15 @@ export const INDICATOR_TEXT = {
   exit: "Exit guest mode",
 } as const;
 
+/** The notice that Guest mode just turned on. */
+export const TOAST_TEXT = {
+  title: "Guest mode on",
+  detail: "Past chats are hidden",
+  exit: "Exit",
+} as const;
+
+export type ToastText = Readonly<Record<keyof typeof TOAST_TEXT, string>>;
+
 export type IndicatorText = Readonly<
   Record<keyof typeof INDICATOR_TEXT, string>
 >;

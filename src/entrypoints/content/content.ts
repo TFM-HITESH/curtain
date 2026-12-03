@@ -46,14 +46,17 @@ import {
   INDICATOR_TEXT,
   MENU_TEXT,
   PIN_TEXT,
+  TOAST_TEXT,
   createCover,
   createIndicator,
   createPinFrame,
+  createToast,
   frameTheme,
   guestIcon,
   themeParams,
   type Cover,
   type IndicatorOptions,
+  type ToastOptions,
 } from "@/ui";
 
 /**
@@ -81,6 +84,7 @@ const HEALTH = "health-check";
 const TITLE = "title";
 const COVER = "cover";
 const INDICATOR = "indicator";
+const TOAST = "toast";
 const SITE_DATA = "site-data";
 const COLOR_SCHEME = "color-scheme";
 const PIN = "pin";
@@ -96,6 +100,7 @@ export interface ContentOptions {
   readonly navigation?: WatchNavigationOptions;
   readonly health?: HealthCheckOptions;
   readonly indicator?: Pick<IndicatorOptions, "fallbackDelayMs">;
+  readonly toast?: Pick<ToastOptions, "durationMs">;
   readonly now?: () => number;
   readonly navigate?: (href: string) => void;
   /** Goes somewhere else in place of the current page, without a new history entry. */
@@ -118,6 +123,7 @@ export function startContent({
   navigation: navigationOptions = {},
   health: healthOptions = {},
   indicator: indicatorOptions = {},
+  toast: toastOptions = {},
   now = Date.now,
   navigate = (href) => {
     location.assign(href);
@@ -198,6 +204,11 @@ export function startContent({
     guest = enabled === false && storedGuest !== undefined ? null : storedGuest;
   }
   let rules: IsVisible | null = null;
+  /**
+   * Whether this render is Guest mode turning on from off, as opposed to a
+   * page loading while it's already on. Only turning on fades and says so.
+   */
+  let turningOn = false;
 
   function turnOn() {
     const chatId = chatRoute.exec(win.location.pathname)?.[1];
@@ -312,6 +323,14 @@ export function startContent({
     ...indicatorOptions,
   });
 
+  const toast = createToast({
+    theme: site.theme,
+    text: TOAST_TEXT,
+    doc,
+    onExit: exitGuestMode,
+    ...toastOptions,
+  });
+
   /**
    * While the page shows past content, the tab title is neutral and the chat
    * area is covered.
@@ -365,8 +384,13 @@ export function startContent({
       markedChats.show(new Set(marks[siteId]));
     else markedChats.stop();
     guard.run(INDICATOR, () => {
-      if (guest && showPill) indicator.show();
+      if (guest && showPill) indicator.show({ easeIn: turningOn });
       else indicator.hide();
+    });
+    guard.run(TOAST, () => {
+      // Only the tab in front says so; the others just switch.
+      if (turningOn && doc.visibilityState === "visible") toast.show();
+      else if (!guest) toast.hide();
     });
     guard.run(PIN, () => {
       cover?.setRevealable(pinSet === true);
@@ -387,7 +411,7 @@ export function startContent({
     // Decide every item before hiding switches from pending to Guest mode,
     // so nothing from an earlier session is shown even for a moment.
     watcher.start(rules);
-    concealer.setMode("guest");
+    concealer.setMode("guest", { fade: turningOn });
   }
 
   const stopListening = onStateChanged(
@@ -399,6 +423,11 @@ export function startContent({
         changes.prefs === undefined
       )
         return;
+      // Guest mode itself turning on, not a site being turned back on.
+      const startsNow =
+        storedGuest === null &&
+        changes.guest !== undefined &&
+        changes.guest !== null;
       if (changes.guest !== undefined) storedGuest = changes.guest;
       if (changes.marks !== undefined) marks = changes.marks;
       if (changes.pin !== undefined) pinSet = changes.pin !== null;
@@ -407,7 +436,12 @@ export function startContent({
         showPill = changes.prefs.showIndicator;
       }
       settle();
-      render();
+      turningOn = startsNow && Boolean(guest);
+      try {
+        render();
+      } finally {
+        turningOn = false;
+      }
     }),
   );
 
@@ -486,6 +520,7 @@ export function startContent({
       cover?.hide();
       doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
       indicator.hide();
+      toast.hide();
       pinFrame.close();
       menus.stop();
       markedChats.stop();
