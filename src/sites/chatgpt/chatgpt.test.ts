@@ -219,6 +219,26 @@ describe("ChatGPT's profile menu", () => {
     menus.stop();
   });
 
+  it("shows our icon at every size Settings has", () => {
+    document.body.innerHTML = fixture("profile-menu");
+    const menus = createMenuInjector(chatgpt, () => ({
+      label: "Guest mode",
+      icon: (doc: Document) => {
+        const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("data-test-icon", "");
+        return svg;
+      },
+      onSelect: vi.fn(),
+    }));
+    menus.start();
+    const ours = profileMenu()?.querySelector("[data-curtain-menu-item]");
+    const svgs = [...(ours?.querySelectorAll("svg") ?? [])];
+    expect(svgs).toHaveLength(2);
+    expect(svgs.every((svg) => svg.hasAttribute("data-test-icon"))).toBe(true);
+    expect(ours?.querySelector("use")).toBeNull();
+    menus.stop();
+  });
+
   it("keeps only Settings and Help in Guest mode", () => {
     document.body.innerHTML = fixture("profile-menu");
     const removed = new Set(

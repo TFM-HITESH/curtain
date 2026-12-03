@@ -151,8 +151,10 @@ export function createMenuInjector(
     build: NonNullable<MenuItem["icon"]>,
     spec: MenuSpec,
   ) {
-    const original = root.querySelector("svg");
-    if (!original) {
+    // An item may hold the same icon at several sizes and show one by
+    // layout, so every one of them is replaced.
+    const originals = [...root.querySelectorAll("svg")];
+    if (originals.length === 0) {
       const mask =
         spec.iconMask === undefined
           ? null
@@ -163,12 +165,14 @@ export function createMenuInjector(
       mask.style.setProperty("-webkit-mask-image", url);
       return;
     }
-    const icon = build(doc);
-    for (const name of SVG_ATTRIBUTES_TO_KEEP) {
-      const value = original.getAttribute(name);
-      if (value !== null) icon.setAttribute(name, value);
+    for (const original of originals) {
+      const icon = build(doc);
+      for (const name of SVG_ATTRIBUTES_TO_KEEP) {
+        const value = original.getAttribute(name);
+        if (value !== null) icon.setAttribute(name, value);
+      }
+      original.replaceWith(icon);
     }
-    original.replaceWith(icon);
   }
 
   function highlight(element: Element, on: boolean) {

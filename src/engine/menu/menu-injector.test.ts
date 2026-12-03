@@ -108,6 +108,26 @@ describe("createMenuInjector", () => {
     expect(ours()?.querySelector("use")).toBeNull();
   });
 
+  it("replaces every size of the icon an item holds", () => {
+    document.body.innerHTML = `
+      <nav data-rail><button aria-haspopup="menu" aria-controls="radix-1">Me</button></nav>
+      <div role="menu" id="radix-1" data-radix-menu-content>
+        <div role="menuitem">
+          <svg class="small" width="16"><use href="#settings-16"></use></svg>
+          <svg class="large" width="20"><use href="#settings-20"></use></svg>
+          <span>Settings</span>
+        </div>
+      </div>`;
+    injector.start();
+    const svgs = [...(ours()?.querySelectorAll("svg") ?? [])];
+    expect(svgs.map((svg) => svg.getAttribute("class"))).toEqual([
+      "small",
+      "large",
+    ]);
+    expect(svgs.every((svg) => svg.hasAttribute("data-test-icon"))).toBe(true);
+    expect(ours()?.querySelector("use")).toBeNull();
+  });
+
   it("runs the action and closes the menu when clicked", () => {
     injector.start();
     const closed = vi.fn();
