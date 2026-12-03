@@ -1,0 +1,279 @@
+<!--
+  The "…" menu in an open chat's header, written by hand after ChatGPT's real
+  structure (December 2026). The menu is placed outside the header, linked to
+  its button by aria-controls. Icons come in two sizes; text is made up.
+-->
+<main data-app-shell-main-surface="browser">
+  <header data-app-shell-titlebar="true">
+    <div data-app-shell-main-titlebar="" data-testid="titlebar">
+      <button
+        type="button"
+        id="radix-header-trigger"
+        aria-haspopup="menu"
+        aria-expanded="true"
+        aria-controls="radix-header-menu"
+        aria-label="Chat actions"
+        data-state="open"
+      >
+        <svg aria-hidden="true">
+          <use
+            href="/cdn/assets/icons.svg#codex-icon-ellipsis-horizontal-light-16"
+          ></use>
+        </svg>
+      </button>
+    </div>
+  </header>
+</main>
+<div data-radix-popper-content-wrapper="" dir="ltr">
+  <div
+    role="menu"
+    id="radix-header-menu"
+    aria-labelledby="radix-header-trigger"
+    aria-orientation="vertical"
+    data-radix-menu-content=""
+    data-state="open"
+    tabindex="-1"
+  >
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="P"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pin-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pin-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Pin</span></span
+          ></span
+        ><span aria-hidden="true">P</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="R"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pencil-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pencil-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Rename</span></span
+          ></span
+        >
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      data-state="closed"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-share-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-share-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Share</span></span
+          ></span
+        >
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-haspopup="menu"
+      aria-expanded="false"
+      data-state="closed"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-folder-badge-arrow-right-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-folder-badge-arrow-right-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Move to project</span></span
+          ></span
+        >
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="A"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-archive-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-archive-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Archive</span></span
+          ></span
+        >
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-trash-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-trash-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Delete</span></span
+          ></span
+        >
+      </div>
+    </div>
+  </div>
+</div>

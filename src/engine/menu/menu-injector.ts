@@ -12,8 +12,9 @@ import type { MenuSpec, SiteDefinition } from "../site/definition";
  * and dark mode. Menus are often rendered fresh each time they open, so the
  * item is put back whenever it goes missing.
  *
- * A menu that belongs to one chat, like a sidebar row's "…" menu, gets an
- * item about that chat. If the chat can't be told, the menu gets no item.
+ * A menu that belongs to one chat, like a sidebar row's "…" menu or the
+ * header menu of the chat open in the tab, gets an item about that chat. If
+ * the chat can't be told, the menu gets no item.
  */
 
 /** The attribute that marks our item, holding the menu's ID. */
@@ -37,6 +38,8 @@ export interface MenuInjectorOptions {
   readonly guard?: Guard;
   /** Called when an open menu doesn't have the item we copy, so the site may have changed. */
   readonly onMissing?: (menuId: string) => void;
+  /** The chat open in the tab, for menus about it. */
+  readonly openChat?: () => string | null;
 }
 
 export interface MenuInjector {
@@ -70,6 +73,7 @@ export function createMenuInjector(
     doc = document,
     guard = createGuard(),
     onMissing = () => undefined,
+    openChat = () => null,
   }: MenuInjectorOptions = {},
 ): MenuInjector {
   const specs = site.menus ?? [];
@@ -108,10 +112,14 @@ export function createMenuInjector(
     );
   }
 
-  /** The chat a chat's menu belongs to, found around the menu or its button. */
+  /**
+   * The chat a chat's menu belongs to: the one open in the tab, or the one
+   * found around the menu or its button.
+   */
   function chatOf(menu: Element, spec: MenuSpec): string | null {
     const { chat } = spec;
     if (!chat) return null;
+    if (chat === "open") return openChat();
     const row =
       menu.closest(chat.item) ??
       triggersOf(menu)

@@ -311,6 +311,7 @@ export function startContent({
   const menus = createMenuInjector(site, menuItem, {
     doc,
     guard,
+    openChat: () => chatRoute.exec(win.location.pathname)?.[1] ?? null,
     onMissing: (menuId) => {
       const name = `menu:${menuId}`;
       if (missingMenus.has(name)) return;

@@ -226,6 +226,18 @@ export const chatgpt = defineSite({
         idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
       },
     },
+    {
+      id: "chat-header",
+      // The "…" menu in an open chat's header, for the chat open in the tab.
+      // Its button is found by its icon; the menu is placed elsewhere.
+      menu: "[role=menu]",
+      trigger:
+        'header[data-app-shell-titlebar] button[aria-haspopup="menu"]:has(use[href*="icon-ellipsis-horizontal"])',
+      // A copy of the first plain item, Pin, placed right after it.
+      template:
+        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
+      chat: "open",
+    },
   ],
   marker: { target: "a[data-interactive-row-link]" },
   data: [
