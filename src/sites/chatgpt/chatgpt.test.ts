@@ -369,6 +369,27 @@ describe("ChatGPT's project pages", () => {
   });
 });
 
+describe("ChatGPT's message box list", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+
+  it("doesn't render the owner's apps in Guest mode", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    expect(
+      removed().map((element) => element.getAttribute("data-app")),
+    ).toEqual(["calendar", "notes", "unlabelled"]);
+  });
+
+  it("keeps uploading files and ChatGPT's own tools", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    const tools = [...document.querySelectorAll("[data-tool]")];
+    expect(tools).toHaveLength(4);
+    for (const tool of tools) expect(removed()).not.toContain(tool);
+  });
+});
+
 describe("ChatGPT's Guest mode pill", () => {
   it("anchors on the Temporary chat button", () => {
     document.body.innerHTML = fixture("header");
