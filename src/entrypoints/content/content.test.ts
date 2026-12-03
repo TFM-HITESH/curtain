@@ -1177,6 +1177,116 @@ describe("startContent", () => {
     });
   });
 
+  describe("turning on", () => {
+    function toast() {
+      return document.querySelector<HTMLElement>("[data-curtain-toast]");
+    }
+
+    async function started() {
+      content = startContent({ hostname: "claude.ai", registry });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+    }
+
+    it("fades, eases the pill in, and says so", async () => {
+      const pictures: (() => void)[] = [];
+      Object.assign(document, {
+        startViewTransition: (update: () => void) => {
+          pictures.push(update);
+        },
+      });
+      await started();
+      await writeState({ guest: createGuestState(Date.now()) });
+      // The page stays as it is until the browser has its picture to fade.
+      expect(mode()).toBe("off");
+      pictures[0]?.();
+      Reflect.deleteProperty(document, "startViewTransition");
+      expect(mode()).toBe("guest");
+      expect(toast()?.textContent).toContain("Guest mode on");
+      expect(
+        document.querySelector("[data-curtain-indicator-enter]"),
+      ).not.toBeNull();
+    });
+
+    it("doesn't fade or say so on a page loaded in Guest mode", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({ hostname: "claude.ai", registry });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      expect(toast()).toBeNull();
+      expect(document.querySelector("[data-curtain-indicator]")).not.toBeNull();
+      expect(
+        document.querySelector("[data-curtain-indicator-enter]"),
+      ).toBeNull();
+    });
+
+    it("doesn't say so when a site is turned back on", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      const prefs = defaultPrefs();
+      await writeState({
+        prefs: { ...prefs, sites: { ...prefs.sites, claude: false } },
+      });
+      content = startContent({ hostname: "claude.ai", registry });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      await writeState({ prefs });
+      expect(mode()).toBe("guest");
+      expect(toast()).toBeNull();
+    });
+
+    it("says so only in the tab in front", async () => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      await started();
+      await writeState({ guest: createGuestState(Date.now()) });
+      expect(mode()).toBe("guest");
+      expect(toast()).toBeNull();
+    });
+
+    it("exits from the toast, and takes it away on exit", async () => {
+      const turnOff = vi.fn(() => ({ ok: true as const }));
+      messages.handle({ "guest/turn-off": turnOff });
+      await started();
+      await writeState({ guest: createGuestState(Date.now()) });
+      toast()?.querySelector("button")?.click();
+      await vi.waitFor(() => {
+        expect(turnOff).toHaveBeenCalledOnce();
+      });
+      expect(toast()).toBeNull();
+
+      await writeState({ guest: null });
+      await writeState({ guest: createGuestState(Date.now()) });
+      expect(toast()).not.toBeNull();
+      await writeState({ guest: null });
+      expect(toast()).toBeNull();
+    });
+
+    it("goes away by itself, and when the content script stops", async () => {
+      content = startContent({
+        hostname: "claude.ai",
+        registry,
+        toast: { durationMs: 10 },
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      await writeState({ guest: createGuestState(Date.now()) });
+      expect(toast()).not.toBeNull();
+      await vi.waitFor(() => {
+        expect(toast()).toBeNull();
+      });
+
+      await writeState({ guest: null });
+      await writeState({ guest: createGuestState(Date.now()) });
+      expect(toast()).not.toBeNull();
+      content?.stop();
+      content = undefined;
+      expect(toast()).toBeNull();
+    });
+  });
+
   describe("creation times from the site's data", () => {
     const withData = defineSite({
       ...site,

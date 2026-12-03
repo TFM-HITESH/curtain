@@ -59,6 +59,21 @@ afterEach(() => {
 });
 
 describe("createIndicator", () => {
+  it("eases in when Guest mode turns on, but not on a page loaded in it", () => {
+    make().show({ easeIn: true });
+    expect(root()?.hasAttribute("data-curtain-indicator-enter")).toBe(true);
+    // Only for readers who don't mind motion.
+    expect(style()).toMatch(
+      /prefers-reduced-motion: no-preference\)\s*\{\s*\[data-curtain-indicator\]\[data-curtain-indicator-enter\]/,
+    );
+    // Once, even though the pill moves when the header redraws.
+    root()?.dispatchEvent(new Event("animationend"));
+    expect(root()?.hasAttribute("data-curtain-indicator-enter")).toBe(false);
+    indicator.hide();
+    make().show();
+    expect(root()?.hasAttribute("data-curtain-indicator-enter")).toBe(false);
+  });
+
   it("sits right before its anchor", () => {
     make().show();
     expect(root()?.nextElementSibling).toBe(find("[data-testid=temp-chat]"));

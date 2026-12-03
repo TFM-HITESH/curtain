@@ -7,6 +7,9 @@ export type {
   IndicatorPlacement,
 } from "./indicator/indicator";
 export { INDICATOR_ATTRIBUTE } from "./indicator/indicator-css";
+export { TOAST_DURATION_MS, createToast } from "./toast/toast";
+export type { Toast, ToastOptions } from "./toast/toast";
+export { TOAST_ATTRIBUTE } from "./toast/toast-css";
 export { h, s } from "./dom/h";
 export type { AttributeValue, Child, Props } from "./dom/h";
 export { guestIcon } from "./icons";
@@ -17,10 +20,17 @@ export {
   PIN_TEXT,
   POPUP_TEXT,
   SITE_NAMES,
+  TOAST_TEXT,
   WELCOME_TEXT,
   TOOLBAR_TEXT,
 } from "./strings";
-export type { CoverText, IndicatorText, PinText, PopupText } from "./strings";
+export type {
+  CoverText,
+  IndicatorText,
+  PinText,
+  PopupText,
+  ToastText,
+} from "./strings";
 export { THEME_ATTRIBUTE, applyTheme } from "./theme/theme";
 export type { ThemeChoice } from "./theme/theme";
 export { PIN_LENGTH, createPinDialog, formatWait } from "./pin/pin-dialog";

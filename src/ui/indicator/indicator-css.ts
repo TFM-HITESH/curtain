@@ -104,6 +104,11 @@ ${D} button:hover {
 @keyframes curtain-indicator-in {
   from { opacity: 0; transform: translateY(-4px); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  ${I}[data-curtain-indicator-enter] {
+    animation: curtain-indicator-in 200ms ease-out;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ${D} { animation: none; }
 }
