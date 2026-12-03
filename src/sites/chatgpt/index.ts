@@ -45,6 +45,9 @@ export const chatgpt = defineSite({
     newChat: /^\/$/,
     // Chats inside a project live under /g/<project>/c/<id>.
     chat: new RegExp(`^/(?:g/g-p-[^/]+/)?c/(${CHAT_ID})`),
+    // A project's page lists its chats. Its address may carry the project's
+    // name after the ID.
+    project: /^\/g\/(g-p-[0-9a-f]{32})(?:-[^/]*)?\/project(?:\/|$)/,
     // A guest can change how ChatGPT looks and sounds, and nothing else: no
     // account, billing, memory, archived chats, data or connected apps.
     settings: {
@@ -62,6 +65,14 @@ export const chatgpt = defineSite({
       item: CHAT_ROW,
       itemKind: "chat",
       idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+    },
+    {
+      kind: "filter",
+      id: "project-page-chats",
+      // The chats listed on a project's own page.
+      item: 'li:has(> a[href^="/g/g-p-"][href*="/c/"])',
+      itemKind: "chat",
+      idFrom: chatLink,
     },
     {
       kind: "filter",
@@ -158,8 +169,11 @@ export const chatgpt = defineSite({
   // in the container around the scrolling conversation, so it stays in
   // view. The header's title part names the chat, so it's hidden too.
   cover: {
-    target:
+    // A chat's thread and composer, or a project page's contents.
+    target: [
       '[data-app-shell-active-page="true"] [data-request-input-activity-root]',
+      '[data-app-shell-active-page="true"] [data-chatgpt-project-conversation-drop-target]',
+    ].join(", "),
     newChatHref: "/",
     alsoHide: [
       "[data-app-shell-page-header] [data-app-shell-header-toolbar] > div:first-child",

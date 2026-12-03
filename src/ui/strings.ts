@@ -5,6 +5,9 @@
 export const COVER_TEXT = {
   heading: "This chat is hidden",
   body: "You're in Guest mode. Chats from before this session aren't shown.",
+  pageHeading: "This page is hidden",
+  pageBody:
+    "You're in Guest mode. Things from before this session aren't shown.",
   newChat: "New chat",
   exit: "Exit guest mode",
   reveal: "Show this chat",

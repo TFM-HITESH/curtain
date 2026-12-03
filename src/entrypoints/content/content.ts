@@ -329,7 +329,8 @@ export function startContent({
     });
     guard.run(COVER, () => {
       if (cover) {
-        if (past) cover.show();
+        if (past)
+          cover.show(chatRoute.test(win.location.pathname) ? "chat" : "page");
         else cover.hide();
         return;
       }

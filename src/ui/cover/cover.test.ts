@@ -193,6 +193,28 @@ describe("createCover", () => {
     expect(reveal()?.hidden).toBe(false);
   });
 
+  it("names a covered page as a page, without Show this chat", () => {
+    const cover = make({ onReveal: vi.fn() });
+    cover.setRevealable(true);
+    cover.show("page");
+    const element = find("[data-curtain-cover]");
+    expect(element.querySelector("h2")?.textContent).toBe(
+      "This page is hidden",
+    );
+    expect(element.querySelector("p")?.textContent).toBe(COVER_TEXT.pageBody);
+    const reveal = [...element.querySelectorAll("button")].at(-1);
+    expect(reveal?.textContent).toBe("Show this chat");
+    expect(reveal?.hidden).toBe(true);
+
+    // Moving to a chat changes the words in place.
+    cover.show("chat");
+    expect(element.isConnected).toBe(true);
+    expect(element.querySelector("h2")?.textContent).toBe(
+      "This chat is hidden",
+    );
+    expect(reveal?.hidden).toBe(false);
+  });
+
   it("calls the actions when their buttons are pressed", () => {
     const onNewChat = vi.fn();
     const onExit = vi.fn();
