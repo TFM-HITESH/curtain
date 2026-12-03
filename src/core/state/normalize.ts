@@ -128,6 +128,7 @@ export function normalizePrefs(value: unknown): Prefs {
   const raw = isRecord(value) ? value : {};
   return {
     onboarded: raw["onboarded"] === true,
+    introduced: raw["introduced"] === true,
     colorScheme: raw["colorScheme"] === "dark" ? "dark" : "light",
     // A site is on unless it was turned off.
     sites: perSite(raw["sites"], (on) => on !== false),

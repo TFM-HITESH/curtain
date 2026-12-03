@@ -16,6 +16,7 @@ export { guestIcon } from "./icons";
 export {
   COVER_TEXT,
   INDICATOR_TEXT,
+  INTRO_TEXT,
   MENU_TEXT,
   PIN_TEXT,
   POPUP_TEXT,
@@ -27,11 +28,14 @@ export {
 export type {
   CoverText,
   IndicatorText,
+  IntroText,
   PinText,
   PopupText,
   ToastText,
 } from "./strings";
 export { THEME_ATTRIBUTE, applyTheme } from "./theme/theme";
+export { createIntro } from "./intro/intro";
+export type { Intro, IntroOptions } from "./intro/intro";
 export type { ThemeChoice } from "./theme/theme";
 export { PIN_LENGTH, createPinDialog, formatWait } from "./pin/pin-dialog";
 export type { PinDialog, PinDialogOptions } from "./pin/pin-dialog";
@@ -49,7 +53,7 @@ export type {
 export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
 export { fill } from "./format";
-export { renderHome, renderPinScreen } from "./popup/home";
+export { renderHome, renderIntroScreen, renderPinScreen } from "./popup/home";
 export { LINKS, rateUrl } from "./popup/links";
 export {
   PROBLEMS,

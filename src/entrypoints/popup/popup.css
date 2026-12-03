@@ -693,3 +693,15 @@ ul {
   align-items: center;
   gap: var(--space-3);
 }
+
+/* The first turn-on */
+
+[data-intro-screen] {
+  padding: var(--space-4) var(--space-5) 20px;
+}
+
+[data-intro-screen] [data-intro] {
+  width: 100%;
+  padding: 0;
+  box-shadow: none;
+}
