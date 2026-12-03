@@ -403,6 +403,27 @@ describe("a chat's own menu", () => {
     expect(ours()).toBeNull();
   });
 
+  it("passes the chat open in the tab to a menu about it", () => {
+    document.body.innerHTML = nativeMenu("menu-5");
+    let open: string | null = "chat-open";
+    itemFor = vi.fn(() => item);
+    injector = createMenuInjector(
+      siteWith([{ ...chatMenu, chat: "open" }]),
+      itemFor,
+      { openChat: () => open },
+    );
+    injector.start();
+    expect(itemFor).toHaveBeenCalledWith("chat", { chatId: "chat-open" });
+    expect(ours()).not.toBeNull();
+
+    // Away from a chat, the menu gets nothing.
+    open = null;
+    itemFor.mockClear();
+    injector.refresh();
+    expect(itemFor).not.toHaveBeenCalled();
+    expect(ours()).toBeNull();
+  });
+
   it("passes no chat to other menus", () => {
     document.body.innerHTML = `
       <nav data-rail><button aria-haspopup="menu" aria-controls="radix-1">Me</button></nav>

@@ -151,11 +151,13 @@ export interface MenuSpec {
   readonly iconMask?: Selector;
   /**
    * For a menu that belongs to one chat, such as a sidebar row's "…" menu:
-   * the chat's row, found around the menu or the button that opens it. The
+   * the chat's row, found around the menu or the button that opens it, or
+   * `"open"` for the chat open in the tab, such as a chat header's menu. The
    * menu then gets the item for choosing whether that chat shows in Guest
    * mode, instead of the one for turning Guest mode on and off.
    */
-  readonly chat?: { readonly item: Selector; readonly idFrom: IdSource };
+  readonly chat?:
+    { readonly item: Selector; readonly idFrom: IdSource } | "open";
 }
 
 /** The quiet marker on chats chosen to show in Guest mode. */
@@ -318,13 +320,14 @@ export function siteProblems(site: SiteDefinition): string[] {
     const where = `menu "${menu.id}"`;
     if (menuIds.has(menu.id)) problems.push(`${where} is defined twice`);
     menuIds.add(menu.id);
+    const row = menu.chat === "open" ? undefined : menu.chat;
     const selectors = [
       menu.menu,
       menu.trigger,
       menu.template,
       menu.after,
       menu.iconMask,
-      menu.chat?.item,
+      row?.item,
     ];
     for (const selector of selectors) {
       if (selector === undefined) continue;
@@ -332,7 +335,7 @@ export function siteProblems(site: SiteDefinition): string[] {
         problems.push(`${where}: "${selector}" ${problem}`);
       }
     }
-    if (menu.chat) problems.push(...idSourceProblems(where, menu.chat.idFrom));
+    if (row) problems.push(...idSourceProblems(where, row.idFrom));
   }
 
   if (site.marker) {
