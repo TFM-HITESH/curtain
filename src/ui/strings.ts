@@ -64,6 +64,28 @@ export const PIN_TEXT = {
 
 export type PinText = Readonly<Record<keyof typeof PIN_TEXT, string>>;
 
+/** What turning Guest mode on does, shown the first time. */
+export const INTRO_TEXT = {
+  title: "Turn on Guest mode",
+  pointHide: "Chats from before now are hidden.",
+  pointSave: "New chats still work and save to your account.",
+  pointBack: "Exit Guest mode to bring everything back.",
+  pinOffer: "Add a PIN so only you can exit.",
+  setPin: "Set a PIN",
+  pinSet: "PIN set. Only you can exit.",
+  pinAlreadySet: "Your PIN protects exiting.",
+  pinChoose: "Choose 4 digits",
+  pinConfirm: "Type it again",
+  pinHint: "Forgot it later? Reinstalling Curtain resets it.",
+  pinMismatch: "Those didn't match. Try again.",
+  back: "Back",
+  cancel: "Cancel",
+  turnOn: "Turn on",
+  failed: "Something went wrong. Try again.",
+} as const;
+
+export type IntroText = Readonly<Record<keyof typeof INTRO_TEXT, string>>;
+
 export const SITE_NAMES = {
   chatgpt: "ChatGPT",
   claude: "Claude",

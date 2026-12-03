@@ -1,0 +1,80 @@
+/*
+ * What turning Guest mode on does, shared by the popup and the frame over a
+ * site. It sits in the PIN dialog's box and uses its tokens.
+ */
+
+[data-intro] {
+  align-items: stretch;
+  text-align: start;
+}
+
+[data-intro] [data-pin-dialog] {
+  width: auto;
+  padding: 0;
+  box-shadow: none;
+}
+
+[data-intro-points] {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+[data-intro-pin] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--pin-raised);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+[data-intro-pin] p {
+  margin: 0;
+}
+
+[data-intro-actions] {
+  display: flex;
+  gap: 8px;
+}
+
+[data-intro-primary],
+[data-intro-secondary] {
+  flex: 1;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--duration);
+}
+
+[data-intro-pin] [data-intro-secondary] {
+  flex: none;
+  height: 32px;
+}
+
+[data-intro-secondary]:hover {
+  background: var(--pin-raised);
+}
+
+[data-intro-primary] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+[data-intro-primary]:hover {
+  opacity: 0.88;
+}

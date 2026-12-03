@@ -214,9 +214,10 @@ export function createIndicator({
     status = doc.createElement("div");
     status.setAttribute("data-curtain-indicator-status", "");
     status.setAttribute("role", "status");
-    // Visually hidden inline, so it never shows before the styles load.
+    // Visually hidden inline, so it never shows before the styles load, and
+    // pinned, so it never makes the page taller and adds scrollbars.
     status.style.cssText =
-      "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+      "position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
     container().append(status);
     announceTimer = setTimeout(() => {
       if (status) status.textContent = text.announcement;

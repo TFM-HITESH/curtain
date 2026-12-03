@@ -167,13 +167,20 @@ export function startWorker({
   });
 
   const stopHandling = messages.handle({
-    "guest/turn-on": ({ openChat }) =>
-      change(async ({ guest }) => {
+    "guest/turn-on": ({ openChat, introduced }) =>
+      change(async ({ guest, prefs }) => {
         if (guest !== null) return OK;
+        if (!prefs.introduced && introduced !== true)
+          return { ok: false, reason: "intro-required" };
         const start = openChat
           ? { site: siteOf(openChat.site), chatId: idOf(openChat.chatId) }
           : undefined;
-        await writeState({ guest: startSession(now(), start) });
+        await writeState({
+          guest: startSession(now(), start),
+          ...(prefs.introduced
+            ? {}
+            : { prefs: { ...prefs, introduced: true } }),
+        });
         return OK;
       }),
 

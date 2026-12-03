@@ -42,6 +42,16 @@ describe("readPurpose", () => {
     ).toEqual({ kind: "reveal", site: "claude", chatId: "abc" });
   });
 
+  it("reads the first turn-on, with or without an open chat", () => {
+    expect(readPurpose(params({ purpose: "intro" }))).toEqual({
+      kind: "intro",
+      openChat: null,
+    });
+    expect(
+      readPurpose(params({ purpose: "intro", site: "gemini", chat: "xyz" })),
+    ).toEqual({ kind: "intro", openChat: { site: "gemini", chatId: "xyz" } });
+  });
+
   it("refuses anything else", () => {
     expect(readPurpose(params({}))).toBeNull();
     expect(readPurpose(params({ purpose: "other" }))).toBeNull();
@@ -98,6 +108,50 @@ describe("startPinPage", () => {
       expect.anything(),
     );
     expect(post).toHaveBeenCalledWith(expect.objectContaining({ done: true }));
+  });
+
+  it("explains Guest mode and turns it on the first time", async () => {
+    const turnOn = vi.fn((): ActionResult => ({ ok: true }));
+    stopHandling = messages.handle({ "guest/turn-on": turnOn });
+    const post = vi.fn();
+    await startPinPage({
+      search: "?purpose=intro&site=claude&chat=abc",
+      post,
+    });
+
+    expect(heading()).toBe("Turn on Guest mode");
+    expect(document.title).toBe("Turn on Guest mode");
+    expect(document.activeElement?.textContent).toBe("Turn on");
+    expect(document.querySelector("[data-intro-pin]")?.textContent).toContain(
+      "Set a PIN",
+    );
+
+    (document.activeElement as HTMLElement).click();
+    await settle();
+    expect(turnOn).toHaveBeenCalledWith(
+      { openChat: { site: "claude", chatId: "abc" }, introduced: true },
+      expect.anything(),
+    );
+    expect(post).toHaveBeenCalledWith({
+      tag: "curtain-pin",
+      kind: "close",
+      done: true,
+    });
+  });
+
+  it("doesn't offer a PIN when one is set", async () => {
+    await writeState({
+      pin: {
+        algo: "PBKDF2-SHA256",
+        iterations: 1,
+        salt: "c2FsdA==",
+        hash: "aGFzaA==",
+      },
+    });
+    await startPinPage({ search: "?purpose=intro", post: vi.fn() });
+    expect(document.querySelector("[data-intro-pin]")?.textContent).toBe(
+      "Your PIN protects exiting.",
+    );
   });
 
   it("closes straight away when the address makes no sense", async () => {

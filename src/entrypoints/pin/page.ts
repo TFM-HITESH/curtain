@@ -1,9 +1,11 @@
 import { SITE_IDS, lockoutRemaining, type SiteId } from "@/core";
 import { messages, readState, type ActionResult } from "@/platform";
 import {
+  INTRO_TEXT,
   PIN_MESSAGE_TAG,
   PIN_TEXT,
   applyFrameTheme,
+  createIntro,
   createPinDialog,
   h,
   type PinFrameMessage,
@@ -12,25 +14,39 @@ import {
 /**
  * The PIN page, loaded in a frame over a chat site.
  *
- * Its URL says what the PIN is for: exiting Guest mode, or showing one past
- * chat. The PIN goes straight from here to the background worker, so the
+ * Its URL says what it's for: exiting Guest mode, showing one past chat, or
+ * explaining Guest mode the first time it's turned on, with the chance to
+ * set a PIN. A PIN goes straight from here to the background worker, so the
  * site never sees it. When the dialog closes, the page tells the frame's
  * owner, which removes the frame.
  */
 
+interface OpenChat {
+  readonly site: SiteId;
+  readonly chatId: string;
+}
+
 export type PinPurpose =
   | { readonly kind: "exit" }
-  | { readonly kind: "reveal"; readonly site: SiteId; readonly chatId: string };
+  | ({ readonly kind: "reveal" } & OpenChat)
+  /** Turning on, with the chat open in the tab, if any, kept in the session. */
+  | { readonly kind: "intro"; readonly openChat: OpenChat | null };
+
+function readChat(params: URLSearchParams): OpenChat | null {
+  const site = params.get("site");
+  const chatId = params.get("chat");
+  if (!SITE_IDS.some((id) => id === site) || !chatId) return null;
+  return { site: site as SiteId, chatId };
+}
 
 /** What the URL asks for, or `null` if it doesn't make sense. */
 export function readPurpose(params: URLSearchParams): PinPurpose | null {
   const kind = params.get("purpose");
   if (kind === "exit") return { kind };
+  if (kind === "intro") return { kind, openChat: readChat(params) };
   if (kind !== "reveal") return null;
-  const site = params.get("site");
-  const chatId = params.get("chat");
-  if (!SITE_IDS.some((id) => id === site) || !chatId) return null;
-  return { kind, site: site as SiteId, chatId };
+  const chat = readChat(params);
+  return chat ? { kind, ...chat } : null;
 }
 
 export interface PinPageOptions {
@@ -63,6 +79,12 @@ export async function startPinPage({
     finish(false);
     return;
   }
+  const exit = purpose.kind === "exit";
+
+  if (purpose.kind === "intro") {
+    await startIntro(doc, purpose.openChat, finish);
+    return;
+  }
 
   let lockedForMs = 0;
   try {
@@ -72,7 +94,7 @@ export async function startPinPage({
   }
 
   const submit = (pin: string): Promise<ActionResult> =>
-    purpose.kind === "exit"
+    exit
       ? messages.send("guest/turn-off", { pin })
       : messages.send("session/reveal", {
           site: purpose.site,
@@ -80,7 +102,6 @@ export async function startPinPage({
           pin,
         });
 
-  const exit = purpose.kind === "exit";
   const dialog = createPinDialog({
     title: exit ? PIN_TEXT.exitTitle : PIN_TEXT.revealTitle,
     body: exit ? PIN_TEXT.exitBody : PIN_TEXT.revealBody,
@@ -91,6 +112,15 @@ export async function startPinPage({
     now,
   });
 
+  show(doc, dialog, exit ? PIN_TEXT.exitTitle : PIN_TEXT.revealTitle);
+}
+
+/** Puts a dialog over a backdrop that cancels it, and keeps focus in it. */
+function show(
+  doc: Document,
+  dialog: { element: HTMLElement; focus(): void; cancel(): void },
+  title: string,
+) {
   const backdrop = h(
     "div",
     {
@@ -102,11 +132,37 @@ export async function startPinPage({
     },
     dialog.element,
   );
-  doc.title = exit ? PIN_TEXT.exitTitle : PIN_TEXT.revealTitle;
+  doc.title = title;
   doc.body.append(backdrop);
   dialog.focus();
   // The frame's owner focuses the frame once it loads; pass that on.
   doc.defaultView?.addEventListener("focus", () => {
     dialog.focus();
   });
+}
+
+/** The first turn-on: what Guest mode does, a PIN offer, and Turn on. */
+async function startIntro(
+  doc: Document,
+  openChat: OpenChat | null,
+  finish: (done: boolean) => void,
+) {
+  let pinSet = false;
+  try {
+    pinSet = (await readState()).pin !== null;
+  } catch {
+    // Offering a PIN when one is set only leads to the worker saying so.
+  }
+  const intro = createIntro({
+    text: INTRO_TEXT,
+    pinSet,
+    setPin: (pin) => messages.send("pin/set", { pin }),
+    turnOn: () =>
+      messages.send(
+        "guest/turn-on",
+        openChat ? { openChat, introduced: true } : { introduced: true },
+      ),
+    onClose: finish,
+  });
+  show(doc, intro, INTRO_TEXT.title);
 }
