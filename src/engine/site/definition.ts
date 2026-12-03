@@ -46,6 +46,12 @@ export interface Routes {
   readonly newChat: RegExp;
   /** A chat page. The first capture group is the chat ID. */
   readonly chat: RegExp;
+  /**
+   * A project's own page, which lists its chats. The first capture group is
+   * the project ID. A project from before the session is covered like a past
+   * chat.
+   */
+  readonly project?: RegExp;
   /** Settings sections. The first capture group is the section. */
   readonly settings?: {
     readonly pattern: RegExp;
@@ -252,6 +258,9 @@ export function siteProblems(site: SiteDefinition): string[] {
 
   if (captureGroups(site.routes.chat) < 1) {
     problems.push("the chat route needs a capture group for the chat ID");
+  }
+  if (site.routes.project && captureGroups(site.routes.project) < 1) {
+    problems.push("the project route needs a capture group for the project ID");
   }
   const { settings } = site.routes;
   if (settings) {

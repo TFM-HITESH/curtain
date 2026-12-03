@@ -78,6 +78,13 @@ describe("siteProblems", () => {
     ]);
   });
 
+  it("needs the project route to capture the project ID", () => {
+    const routes = { ...example.routes, project: /^\/g\/g-p-[^/]+\/project/ };
+    expect(siteProblems(withChanges({ routes }))).toEqual([
+      "the project route needs a capture group for the project ID",
+    ]);
+  });
+
   it("treats settings and blocked pages as optional", () => {
     const routes = { newChat: /^\/$/, chat: /^\/c\/([^/]+)/ };
     expect(siteProblems(withChanges({ routes }))).toEqual([]);

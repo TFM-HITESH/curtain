@@ -9,7 +9,7 @@ import type { CoverText } from "../strings";
 import { coverCss } from "./cover-css";
 
 /**
- * The cover over a past chat: the only overlay Curtain ever shows.
+ * The cover over a past chat or page: the only overlay Curtain ever shows.
  *
  * The guard stylesheet hides the chat area underneath as soon as the page is
  * marked as showing past content, before the cover itself even exists. The
@@ -29,10 +29,13 @@ export interface CoverOptions {
   readonly doc?: Document;
 }
 
+/** What's covered: a chat, which may be revealed, or another page. */
+export type CoverKind = "chat" | "page";
+
 export interface Cover {
-  show(): void;
+  show(kind?: CoverKind): void;
   hide(): void;
-  /** Offers "Show this chat", which needs a PIN to be set. */
+  /** Offers "Show this chat" on a chat, which needs a PIN to be set. */
   setRevealable(revealable: boolean): void;
   readonly shown: boolean;
 }
@@ -55,7 +58,18 @@ export function createCover({
   /** A chat area we made positioned, to undo on hide. */
   let positioned: HTMLElement | null = null;
   let revealable = false;
+  let kind: CoverKind = "chat";
   let revealButton: HTMLButtonElement | null = null;
+  let heading: HTMLElement | null = null;
+  let body: HTMLElement | null = null;
+
+  /** Fits the words and actions to what's covered. */
+  function applyKind() {
+    if (heading)
+      heading.textContent = kind === "chat" ? text.heading : text.pageHeading;
+    if (body) body.textContent = kind === "chat" ? text.body : text.pageBody;
+    if (revealButton) revealButton.hidden = !(revealable && kind === "chat");
+  }
 
   function button(label: string, onClick: () => void, kind?: string) {
     const node = doc.createElement("button");
@@ -87,14 +101,12 @@ export function createCover({
     path.setAttribute("d", LOCK_PATH);
     svg.append(path);
 
-    const heading = doc.createElement("h2");
+    heading = doc.createElement("h2");
     heading.id = "curtain-cover-heading";
     heading.setAttribute("data-curtain-cover-heading", "");
-    heading.textContent = text.heading;
 
-    const body = doc.createElement("p");
+    body = doc.createElement("p");
     body.setAttribute("data-curtain-cover-body", "");
-    body.textContent = text.body;
 
     const actions = doc.createElement("div");
     actions.setAttribute("data-curtain-cover-actions", "");
@@ -106,10 +118,10 @@ export function createCover({
     panel.append(svg, heading, body, actions);
     if (onReveal) {
       revealButton = button(text.reveal, onReveal, "data-curtain-link");
-      revealButton.hidden = !revealable;
       panel.append(revealButton);
     }
     root.append(panel);
+    applyKind();
     return root;
   }
 
@@ -141,9 +153,13 @@ export function createCover({
   }
 
   return {
-    show() {
+    show(next = "chat") {
       doc.documentElement.setAttribute(PAST_ATTRIBUTE, "");
-      if (element) return;
+      kind = next;
+      if (element) {
+        applyKind();
+        return;
+      }
       element = build();
       place();
       observer = new MutationObserver(place);
@@ -156,13 +172,15 @@ export function createCover({
       element?.remove();
       element = null;
       revealButton = null;
+      heading = null;
+      body = null;
       style?.remove();
       style = null;
       restorePosition();
     },
     setRevealable(value) {
       revealable = value;
-      if (revealButton) revealButton.hidden = !value;
+      applyKind();
     },
     get shown() {
       return element !== null;

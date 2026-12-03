@@ -1,5 +1,5 @@
 export { createCover } from "./cover/cover";
-export type { Cover, CoverOptions } from "./cover/cover";
+export type { Cover, CoverKind, CoverOptions } from "./cover/cover";
 export { FALLBACK_DELAY_MS, createIndicator } from "./indicator/indicator";
 export type {
   Indicator,

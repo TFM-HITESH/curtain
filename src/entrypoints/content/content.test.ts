@@ -568,6 +568,25 @@ describe("startContent", () => {
       document.body.innerHTML = "<main data-thread><p>Old chat</p></main>";
     });
 
+    it("names a past project's page as a page", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [
+          defineSite({
+            ...covered,
+            routes: { ...covered.routes, project: /^\/project\/([^/]+)/ },
+          }),
+        ],
+        navigation: { win: at("/project/old").win },
+      });
+      await vi.waitFor(() => {
+        expect(
+          document.querySelector("[data-curtain-cover] h2")?.textContent,
+        ).toBe("This page is hidden");
+      });
+    });
+
     it("covers a past chat as soon as the page loads", () => {
       content = startContent({
         hostname: "claude.ai",

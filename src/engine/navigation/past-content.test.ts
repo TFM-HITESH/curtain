@@ -122,6 +122,79 @@ describe("showsPastContent", () => {
   });
 });
 
+describe("showsPastContent on project pages", () => {
+  const withProjects = defineSite({
+    ...site,
+    routes: {
+      ...site.routes,
+      project: /^\/g\/(g-p-[0-9a-f]{32})(?:-[^/]*)?\/project/,
+    },
+  });
+
+  function projectId(ms: number): string {
+    const hex = Math.floor(ms / 1000)
+      .toString(16)
+      .padStart(8, "0");
+    return `g-p-${hex}${"0".repeat(24)}`;
+  }
+
+  it("covers a project from before the session", () => {
+    const old = projectId(START - 86_400_000);
+    expect(
+      showsPastContent(withProjects, `/g/${old}-trip/project`, rules, START),
+    ).toBe(true);
+  });
+
+  it("shows a project created during the session", () => {
+    const fresh = projectId(START + 60_000);
+    expect(
+      showsPastContent(
+        withProjects,
+        `/g/${fresh}/project`,
+        rules,
+        START + 120_000,
+      ),
+    ).toBe(false);
+  });
+
+  it("shows a project the session has taken in", () => {
+    const old = projectId(START - 86_400_000);
+    const withProject = visibilityRules(
+      {
+        guest: {
+          ...startSession(START),
+          session: {
+            ...startSession(START).session,
+            chatgpt: {
+              ...startSession(START).session.chatgpt,
+              projects: [old],
+            },
+          },
+        },
+        marks: emptyMarks(),
+      },
+      "chatgpt",
+    );
+    expect(
+      showsPastContent(withProjects, `/g/${old}/project`, withProject, START),
+    ).toBe(false);
+  });
+
+  it("covers any project until Guest mode's state is known", () => {
+    const fresh = projectId(START + 60_000);
+    expect(
+      showsPastContent(withProjects, `/g/${fresh}/project`, null, START),
+    ).toBe(true);
+  });
+
+  it("leaves project pages alone on a site without the route", () => {
+    const old = projectId(START - 86_400_000);
+    expect(showsPastContent(site, `/g/${old}/project`, rules, START)).toBe(
+      false,
+    );
+  });
+});
+
 describe("isDisallowedSettings", () => {
   it("is true only for a settings section outside the allowed ones", () => {
     expect(isDisallowedSettings(site, "/settings/account")).toBe(true);

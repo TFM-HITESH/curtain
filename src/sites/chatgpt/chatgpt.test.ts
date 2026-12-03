@@ -323,6 +323,52 @@ describe("ChatGPT's chat menus", () => {
   });
 });
 
+describe("ChatGPT's project pages", () => {
+  const oldProject = "g-p-6b0970c0000000000000000000000001";
+  const newProject = "g-p-6b0ad050000000000000000000000002";
+  const rules = () =>
+    visibilityRules(
+      { guest: createGuestState(START), marks: emptyMarks() },
+      "chatgpt",
+    );
+
+  it("are found by their address, with or without the project's name", () => {
+    const { project } = chatgpt.routes;
+    expect(project?.exec(`/g/${oldProject}/project`)?.[1]).toBe(oldProject);
+    expect(project?.exec(`/g/${oldProject}-garden-plans/project`)?.[1]).toBe(
+      oldProject,
+    );
+    expect(project?.exec(`/g/${oldProject}/c/${ids.recentOld}`)).toBeNull();
+    // A custom GPT isn't a project.
+    expect(project?.exec("/g/g-abc123-helper/project")).toBeNull();
+  });
+
+  it("are covered when the project is from before the session", () => {
+    const at = (id: string) => `/g/${id}-garden-plans/project`;
+    expect(showsPastContent(chatgpt, at(oldProject), rules(), NOW)).toBe(true);
+    expect(showsPastContent(chatgpt, at(newProject), rules(), NOW)).toBe(false);
+  });
+
+  it("are covered across their whole contents", () => {
+    document.body.innerHTML = fixture("project-page");
+    const target = document.querySelector(chatgpt.cover?.target ?? "none");
+    expect(
+      target?.hasAttribute("data-chatgpt-project-conversation-drop-target"),
+    ).toBe(true);
+    for (const selector of ["h1", "ol", "[data-chatgpt-composer]"]) {
+      expect(target?.querySelector(selector)).not.toBeNull();
+    }
+  });
+
+  it("list only session chats in a session project", () => {
+    start(fixture("project-page"));
+    const item = (id: string) =>
+      document.querySelector(`a[href$="/c/${id}"]`)?.closest("li") ?? null;
+    expect(shown(item("6b0970c0-0000-8000-8000-000000000008"))).toBe(false);
+    expect(shown(item("6b0ad050-0000-8000-8000-000000000009"))).toBe(true);
+  });
+});
+
 describe("ChatGPT's Guest mode pill", () => {
   it("anchors on the Temporary chat button", () => {
     document.body.innerHTML = fixture("header");
