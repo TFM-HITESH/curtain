@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineSite } from "../site/definition";
-import { conceal, installConcealer, reveal, type Concealer } from "./concealer";
+import {
+  FADE_LIMIT_MS,
+  conceal,
+  installConcealer,
+  reveal,
+  type Concealer,
+} from "./concealer";
 import { guardCss, splitSelectorList } from "./guard-css";
 
 const site = defineSite({
@@ -179,6 +185,116 @@ describe("with Guest mode off", () => {
     for (const id of ["old", "new", "project", "memory", "account"]) {
       expect(hidden(id)).toBe(false);
     }
+  });
+});
+
+describe("turning on", () => {
+  const attribute = () => document.documentElement.getAttribute("data-curtain");
+  /** Pictures the browser is about to take, with what to do after each. */
+  let pictures: (() => void)[];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    pictures = [];
+    Object.assign(document, {
+      startViewTransition: vi.fn((update: () => void) => {
+        pictures.push(update);
+      }),
+    });
+    concealer.setMode("off");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(document, "startViewTransition");
+  });
+
+  it("fades: the page stays as it is until the browser has its picture", () => {
+    concealer.setMode("guest", { fade: true });
+    expect(concealer.mode).toBe("guest");
+    expect(attribute()).toBe("off");
+    expect(pictures).toHaveLength(1);
+    pictures[0]?.();
+    expect(attribute()).toBe("guest");
+    expect(hidden("old")).toBe(true);
+  });
+
+  it("keeps waiting for the picture when set to Guest mode again", () => {
+    concealer.setMode("guest", { fade: true });
+    concealer.setMode("guest");
+    expect(attribute()).toBe("off");
+    pictures[0]?.();
+    expect(attribute()).toBe("guest");
+  });
+
+  it("keeps the old mode on the page if the site rewrites it meanwhile", async () => {
+    concealer.setMode("guest", { fade: true });
+    document.documentElement.setAttribute("data-curtain", "guest");
+    await Promise.resolve();
+    expect(attribute()).toBe("off");
+  });
+
+  it("never waits long for the picture", () => {
+    concealer.setMode("guest", { fade: true });
+    vi.advanceTimersByTime(FADE_LIMIT_MS);
+    expect(attribute()).toBe("guest");
+    pictures[0]?.();
+    expect(attribute()).toBe("guest");
+  });
+
+  it("goes straight on if the browser refuses", () => {
+    Object.assign(document, {
+      startViewTransition: () => {
+        throw new Error("busy");
+      },
+    });
+    concealer.setMode("guest", { fade: true });
+    expect(attribute()).toBe("guest");
+  });
+
+  it("stops waiting when the mode changes again, or when stopped", () => {
+    concealer.setMode("guest", { fade: true });
+    concealer.setMode("off");
+    expect(attribute()).toBe("off");
+    pictures[0]?.();
+    expect(attribute()).toBe("off");
+
+    concealer.setMode("guest", { fade: true });
+    concealer.stop();
+    pictures[1]?.();
+    vi.advanceTimersByTime(FADE_LIMIT_MS);
+    expect(document.documentElement.hasAttribute("data-curtain")).toBe(false);
+  });
+
+  it("doesn't fade unless turning Guest mode on from off", () => {
+    concealer.setMode("pending");
+    concealer.setMode("guest", { fade: true });
+    expect(attribute()).toBe("guest");
+    concealer.setMode("off");
+    concealer.setMode("guest");
+    expect(attribute()).toBe("guest");
+    expect(pictures).toHaveLength(0);
+  });
+
+  it("doesn't fade with reduced motion", () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList);
+    concealer.setMode("guest", { fade: true });
+    expect(attribute()).toBe("guest");
+  });
+
+  it("doesn't fade in a tab in the background", () => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    concealer.setMode("guest", { fade: true });
+    expect(attribute()).toBe("guest");
+  });
+
+  it("doesn't fade in a browser without view transitions", () => {
+    Reflect.deleteProperty(document, "startViewTransition");
+    concealer.setMode("guest", { fade: true });
+    expect(attribute()).toBe("guest");
   });
 });
 
