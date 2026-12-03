@@ -158,6 +158,45 @@ test("turns off from the account menu too", async ({ page }) => {
 test.describe("with motion", () => {
   test.use({ motion: "no-preference" });
 
+  test("collapses what leaves, and grows it back on exit", async ({ page }) => {
+    await open(page);
+    // Notes the text of everything that moves.
+    await page.evaluate(() => {
+      const moved: string[] = [];
+      Object.assign(window, { moved });
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const target = record.target as Element;
+          if (target.hasAttribute("data-curtain-moving"))
+            moved.push(target.textContent.trim());
+        }
+      }).observe(document.body, {
+        attributes: true,
+        attributeFilter: ["data-curtain-moving"],
+        subtree: true,
+      });
+    });
+    const moved = () =>
+      page.evaluate(() =>
+        (window as unknown as { moved: string[] }).moved.splice(0),
+      );
+    const stillMoving = page.locator("[data-curtain-moving]");
+
+    await chooseFromMenu(page, "Guest mode");
+    await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
+    await expect(stillMoving).toHaveCount(0);
+    const leaving = await moved();
+    expect(leaving.some((text) => text.includes("Trip plans"))).toBe(true);
+    expect(leaving.some((text) => text.includes("New chat"))).toBe(false);
+
+    await chooseFromMenu(page, "Exit guest mode");
+    await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
+    await expect(stillMoving).toHaveCount(0);
+    expect((await moved()).some((text) => text.includes("Trip plans"))).toBe(
+      true,
+    );
+  });
+
   test("says so, and exits from the notice", async ({ page }) => {
     await open(page);
     await chooseFromMenu(page, "Guest mode");

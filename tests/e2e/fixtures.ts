@@ -141,7 +141,7 @@ export const test = base.extend<{
   keepWelcome: boolean;
   /**
    * The motion the page asks for. Most tests are about what Guest mode does,
-   * not how it looks turning on, so they don't wait on its fade.
+   * not how it looks turning on and off, so they don't wait on its motion.
    */
   motion: "reduce" | "no-preference";
   /**

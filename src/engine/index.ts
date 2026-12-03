@@ -15,12 +15,7 @@ export type {
   Surface,
 } from "./site/definition";
 export { selectorProblems } from "./site/selectors";
-export {
-  FADE_LIMIT_MS,
-  conceal,
-  installConcealer,
-  reveal,
-} from "./concealer/concealer";
+export { conceal, installConcealer, reveal } from "./concealer/concealer";
 export type { Concealer, Mode, SetModeOptions } from "./concealer/concealer";
 export {
   COVER_ATTRIBUTE,

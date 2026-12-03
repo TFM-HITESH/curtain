@@ -1237,19 +1237,9 @@ describe("startContent", () => {
       });
     }
 
-    it("fades, eases the pill in, and says so", async () => {
-      const pictures: (() => void)[] = [];
-      Object.assign(document, {
-        startViewTransition: (update: () => void) => {
-          pictures.push(update);
-        },
-      });
+    it("eases the pill in and says so", async () => {
       await started();
       await writeState({ guest: createGuestState(Date.now()) });
-      // The page stays as it is until the browser has its picture to fade.
-      expect(mode()).toBe("off");
-      pictures[0]?.();
-      Reflect.deleteProperty(document, "startViewTransition");
       expect(mode()).toBe("guest");
       expect(toast()?.textContent).toContain("Guest mode on");
       expect(
@@ -1257,7 +1247,7 @@ describe("startContent", () => {
       ).not.toBeNull();
     });
 
-    it("doesn't fade or say so on a page loaded in Guest mode", async () => {
+    it("doesn't say so on a page loaded in Guest mode", async () => {
       await writeState({ guest: createGuestState(Date.now()) });
       content = startContent({ hostname: "claude.ai", registry });
       await vi.waitFor(() => {

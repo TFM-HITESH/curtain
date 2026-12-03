@@ -15,6 +15,11 @@ export const MODE_ATTRIBUTE = "data-curtain";
 export const OK_ATTRIBUTE = "data-curtain-ok";
 /** Set on `<html>` while the page shows past content, such as an old chat. */
 export const PAST_ATTRIBUTE = "data-curtain-past";
+/**
+ * Set for a moment on an item collapsing as Guest mode starts, or growing
+ * back as it ends, so it shows while it moves.
+ */
+export const MOVING_ATTRIBUTE = "data-curtain-moving";
 /** Marks the cover element, which stays visible over hidden content. */
 export const COVER_ATTRIBUTE = "data-curtain-cover";
 
@@ -115,12 +120,18 @@ function coverRule(site: SiteDefinition): string[] {
   return rules;
 }
 
+/** An item that's moving keeps its content inside its shrinking box. */
+const MOVING_RULE = `[${MOVING_ATTRIBUTE}] { overflow: hidden !important; box-sizing: border-box !important; transform-origin: 50% 0 !important; }`;
+
 export function guardCss(site: SiteDefinition): string {
-  return [
+  // An item that moves shows with everything inside it, until it's done.
+  const moving = `:not([${MOVING_ATTRIBUTE}], [${MOVING_ATTRIBUTE}] *)`;
+  const rules = [
     ...hiddenUntilAllowed(site).map((list) =>
-      rule(list, `:not([${OK_ATTRIBUTE}])`),
+      rule(list, `:not([${OK_ATTRIBUTE}])${moving}`),
     ),
-    ...alwaysHidden(site).map((list) => rule(list, "")),
+    ...alwaysHidden(site).map((list) => rule(list, moving)),
     ...coverRule(site),
-  ].join("\n");
+  ];
+  return (rules.length > 0 ? [...rules, MOVING_RULE] : []).join("\n");
 }
