@@ -128,6 +128,15 @@ export const chatgpt = defineSite({
       idFrom: { attribute: "data-library-selection-id" },
     },
     {
+      // The suggestions below the home screen's message box are personalised,
+      // some linking to what the owner has been working on, so they aren't
+      // rendered. A section holding the message box itself is never hidden.
+      kind: "remove",
+      id: "home-suggestions",
+      match:
+        "section:has([data-dismissible][data-composer-mode]):not(:has(form, textarea))",
+    },
+    {
       // Scheduled tasks have no creation time anywhere, so the list isn't
       // rendered in Guest mode.
       kind: "remove",
