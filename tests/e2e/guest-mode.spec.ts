@@ -77,9 +77,10 @@ test("covers a past chat and blocked pages", async ({ page }) => {
   ).toBeHidden();
   await expect(page).toHaveTitle("Mock Chat");
 
+  // A blocked page isn't a chat, so the cover says so.
   await open(page, "/archive");
   await expect(
-    page.getByRole("heading", { name: "This chat is hidden" }),
+    page.getByRole("heading", { name: "This page is hidden" }),
   ).toBeVisible();
   await expect(page.getByText("Every chat you archived.")).toBeHidden();
 
