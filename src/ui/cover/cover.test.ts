@@ -87,6 +87,61 @@ describe("createCover", () => {
     expect(invisible(find("[data-curtain-cover]"))).toBe(false);
   });
 
+  describe("other parts that name the chat", () => {
+    // happy-dom keeps computed styles once read, so each check reads an
+    // element for the first time.
+    beforeEach(() => {
+      concealer.stop();
+      document.body.insertAdjacentHTML(
+        "afterbegin",
+        `<header data-page-header>
+          <div id="header-title"><span id="header-text">Old chat title</span></div>
+          <button id="share">Share</button>
+        </header>`,
+      );
+      concealer = installConcealer({
+        ...site,
+        cover: { ...spec, alsoHide: ["[data-page-header] > div:first-child"] },
+      });
+      concealer.setMode("guest");
+    });
+
+    it("are hidden while the chat is covered", () => {
+      make().show();
+      expect(invisible(find("#header-title"))).toBe(true);
+      expect(invisible(find("#header-text"))).toBe(true);
+      expect(invisible(find("#share"))).toBe(false);
+    });
+
+    it("include a settings panel a guest may not see", () => {
+      concealer.stop();
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<div data-settings-panel><h1 id="account">Account</h1></div>`,
+      );
+      concealer = installConcealer({
+        ...site,
+        routes: {
+          ...site.routes,
+          settings: {
+            pattern: /^\/settings\/([^/]+)/,
+            allowed: ["general"],
+            fallback: "/settings/general",
+            panel: "[data-settings-panel]",
+          },
+        },
+      });
+      concealer.setMode("guest");
+      make().show();
+      expect(invisible(find("#account"))).toBe(true);
+    });
+
+    it("show as usual when nothing is covered", () => {
+      make();
+      expect(invisible(find("#header-title"))).toBe(false);
+    });
+  });
+
   it("keeps hidden content hidden even if it asks to be visible", () => {
     find("#text").style.visibility = "visible";
     make().show();
@@ -136,6 +191,28 @@ describe("createCover", () => {
     cover.hide();
     cover.show();
     expect(reveal()?.hidden).toBe(false);
+  });
+
+  it("names a covered page as a page, without Show this chat", () => {
+    const cover = make({ onReveal: vi.fn() });
+    cover.setRevealable(true);
+    cover.show("page");
+    const element = find("[data-curtain-cover]");
+    expect(element.querySelector("h2")?.textContent).toBe(
+      "This page is hidden",
+    );
+    expect(element.querySelector("p")?.textContent).toBe(COVER_TEXT.pageBody);
+    const reveal = [...element.querySelectorAll("button")].at(-1);
+    expect(reveal?.textContent).toBe("Show this chat");
+    expect(reveal?.hidden).toBe(true);
+
+    // Moving to a chat changes the words in place.
+    cover.show("chat");
+    expect(element.isConnected).toBe(true);
+    expect(element.querySelector("h2")?.textContent).toBe(
+      "This chat is hidden",
+    );
+    expect(reveal?.hidden).toBe(false);
   });
 
   it("calls the actions when their buttons are pressed", () => {

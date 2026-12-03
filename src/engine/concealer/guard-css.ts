@@ -24,7 +24,7 @@ const ACTIVE = `:where(:root[${MODE_ATTRIBUTE}="guest"], :root[${MODE_ATTRIBUTE}
 const HIDE = "{ display: none !important; }";
 
 /** Hidden until the engine marks them as allowed. */
-function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
+export function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
   return site.surfaces.flatMap((surface) => {
     switch (surface.kind) {
       case "filter":
@@ -40,7 +40,7 @@ function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
 }
 
 /** Never shown while hiding applies. */
-function alwaysHidden(site: SiteDefinition): Selector[] {
+export function alwaysHidden(site: SiteDefinition): Selector[] {
   return site.surfaces.flatMap((surface) =>
     surface.kind === "remove" ? [surface.match] : [],
   );
@@ -84,18 +84,35 @@ function rule(list: Selector, suffix: string): string {
 }
 
 /**
- * While a past chat is shown, everything in the chat area except the cover is
- * hidden from sight and from screen readers. Every descendant is matched, so
- * nothing inside can opt back in with its own `visibility`. Visibility, not
- * display, keeps the site's layout intact underneath.
+ * While past content is shown, everything in the chat area except the cover
+ * is hidden from sight and from screen readers, along with anything else
+ * that names the chat, like a title in the header, and a settings panel a
+ * guest may not see. Every descendant is matched, so nothing inside can opt
+ * back in with its own `visibility`. Visibility, not display, keeps the
+ * site's layout intact underneath.
  */
 function coverRule(site: SiteDefinition): string[] {
-  if (!site.cover) return [];
-  const selectors = splitSelectorList(site.cover.target).map(
-    (target) =>
-      `${ACTIVE}[${PAST_ATTRIBUTE}] ${target} :not([${COVER_ATTRIBUTE}], [${COVER_ATTRIBUTE}] *)`,
-  );
-  return [`${selectors.join(", ")} { visibility: hidden !important; }`];
+  const past = `${ACTIVE}[${PAST_ATTRIBUTE}]`;
+  const hide = "{ visibility: hidden !important; }";
+  const rules: string[] = [];
+  if (site.cover) {
+    const area = splitSelectorList(site.cover.target).map(
+      (target) =>
+        `${past} ${target} :not([${COVER_ATTRIBUTE}], [${COVER_ATTRIBUTE}] *)`,
+    );
+    rules.push(`${area.join(", ")} ${hide}`);
+  }
+  const panel = site.routes.settings?.panel;
+  const others = [
+    ...(site.cover?.alsoHide ?? []),
+    ...(panel === undefined ? [] : [panel]),
+  ]
+    .flatMap(splitSelectorList)
+    .flatMap((selector) => [`${past} ${selector}`, `${past} ${selector} *`]);
+  // A rule of its own, so a selector a browser can't read can't take the
+  // chat area's rule down with it.
+  if (others.length > 0) rules.push(`${others.join(", ")} ${hide}`);
+  return rules;
 }
 
 export function guardCss(site: SiteDefinition): string {

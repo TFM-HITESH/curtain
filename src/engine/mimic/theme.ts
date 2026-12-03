@@ -27,8 +27,18 @@ function isTransparent(color: string): boolean {
 }
 
 /** The first solid background from `<body>` up to `<html>`. */
+/**
+ * The page's main element. Early in a page's load there's no `<body>` yet,
+ * so the root stands in until there is.
+ */
+function pageElement(doc: Document): Element {
+  // The DOM types say there's always a body, but there isn't yet.
+  const body = doc.body as HTMLElement | null;
+  return body ?? doc.documentElement;
+}
+
 function pageBackground(doc: Document, view: Window): string {
-  for (const element of [doc.body, doc.documentElement]) {
+  for (const element of new Set([pageElement(doc), doc.documentElement])) {
     const color = view.getComputedStyle(element).backgroundColor;
     if (!isTransparent(color)) return color;
   }
@@ -37,7 +47,8 @@ function pageBackground(doc: Document, view: Window): string {
 
 function fontOf(doc: Document, view: Window, selector?: string): string {
   const element =
-    (selector === undefined ? null : doc.querySelector(selector)) ?? doc.body;
+    (selector === undefined ? null : doc.querySelector(selector)) ??
+    pageElement(doc);
   return view.getComputedStyle(element).fontFamily || "system-ui, sans-serif";
 }
 
@@ -53,7 +64,7 @@ export function resolveTheme(
   const surface = token(theme.surface, pageBackground(doc, view));
   const text = token(
     theme.text,
-    view.getComputedStyle(doc.body).color || "CanvasText",
+    view.getComputedStyle(pageElement(doc)).color || "CanvasText",
   );
   const font = fontOf(doc, view, theme.fontFrom);
   return {

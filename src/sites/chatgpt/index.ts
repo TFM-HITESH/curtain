@@ -5,9 +5,9 @@ import { defineSite } from "@/engine";
  * ChatGPT. Chat and project IDs start with their creation time, so past
  * content is recognised from its ID alone, with no need for ChatGPT's data.
  *
- * The sidebar has Pinned, Projects and Recents sections. Chats are rows
- * carrying a conversation key; projects are expandable containers holding
- * their own chats. Search is a dialog listing chats in date groups.
+ * The sidebar has Pinned, Projects and Recents sections. Each chat row holds
+ * an element carrying the chat's ID; projects are expandable containers
+ * holding their own chats. Search is a dialog listing chats in date groups.
  */
 
 const CHAT_ID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -15,7 +15,26 @@ const chatLink = { href: new RegExp(`/c/(${CHAT_ID})`) };
 
 // Items are matched without relying on their ancestors: the attributes are
 // specific enough, and the engine also searches inside single elements.
-const CHAT_ROW = "[role=listitem][data-sidebar-chatgpt-conversation-key]";
+// Every chat row, pinned, recent or in a project, holds this element with the
+// chat's ID. The rows around it are marked differently in each section.
+const CHAT_ROW = "[role=group][data-sidebar-archive-chatgpt-id]";
+
+// Settings sections a guest may open, by the slug in their address.
+const SETTINGS_ALLOWED = [
+  "general-settings",
+  "appearance",
+  "voice",
+  "keyboard-shortcuts",
+];
+
+// The profile menu opens from the avatar at the bottom of the left rail. Its
+// items have no names in the markup, so they're told apart by their icons,
+// which come from a sprite with stable names.
+const PROFILE_TRIGGER =
+  'nav[data-app-navigation-rail] button[aria-haspopup="menu"]:has(img)';
+const PROFILE_MENU = '[role=menu]:has(use[href*="icon-gear"])';
+const profileItem = (icon: string) =>
+  `${PROFILE_MENU} [role=menuitem]:has(use[href*="${icon}"])`;
 const PROJECT = 'div[data-sidebar-project-container-id^="project:"]';
 
 export const chatgpt = defineSite({
@@ -26,6 +45,17 @@ export const chatgpt = defineSite({
     newChat: /^\/$/,
     // Chats inside a project live under /g/<project>/c/<id>.
     chat: new RegExp(`^/(?:g/g-p-[^/]+/)?c/(${CHAT_ID})`),
+    // A project's page lists its chats. Its address may carry the project's
+    // name after the ID.
+    project: /^\/g\/(g-p-[0-9a-f]{32})(?:-[^/]*)?\/project(?:\/|$)/,
+    // A guest can change how ChatGPT looks and sounds, and nothing else: no
+    // account, billing, memory, archived chats, data or connected apps.
+    settings: {
+      pattern: /^\/settings\/([^/]+)/,
+      allowed: SETTINGS_ALLOWED,
+      fallback: "/settings/general-settings",
+      panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
+    },
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -33,6 +63,14 @@ export const chatgpt = defineSite({
       kind: "filter",
       id: "chats",
       item: CHAT_ROW,
+      itemKind: "chat",
+      idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+    },
+    {
+      kind: "filter",
+      id: "project-page-chats",
+      // The chats listed on a project's own page.
+      item: 'li:has(> a[href^="/g/g-p-"][href*="/c/"])',
       itemKind: "chat",
       idFrom: chatLink,
     },
@@ -45,14 +83,73 @@ export const chatgpt = defineSite({
         attribute: "data-sidebar-project-container-id",
         match: /^project:(g-p-[0-9a-f]{32})$/,
       },
-      chats: { item: CHAT_ROW, idFrom: chatLink },
+      chats: {
+        item: CHAT_ROW,
+        idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+      },
     },
     {
       // Pinned and Recents go when they'd be left empty. The Projects section
       // holds "New project", so it always stays.
       kind: "collapse-empty",
       id: "sections",
-      group: `section[data-app-action-sidebar-section]:not(:has(${PROJECT}))`,
+      group:
+        "section[data-app-action-sidebar-section]:not(:has([data-app-action-sidebar-project-create]))",
+    },
+    {
+      // The other sections' buttons in Settings aren't rendered.
+      kind: "remove",
+      id: "settings-sections",
+      match: `[data-settings-panel-slug]:not(${SETTINGS_ALLOWED.map(
+        (slug) => `[data-settings-panel-slug="${slug}"]`,
+      ).join(", ")})`,
+    },
+    {
+      // The library (Space): images, files, pages and sites. Their IDs carry
+      // no time, so creation times come from ChatGPT's own list response.
+      // Every entry is matched, cards and list rows alike. Anything without
+      // an ID on it, like a published site or a row holding its ID further
+      // in, or without a known time, stays hidden.
+      kind: "filter",
+      id: "library",
+      item: "[data-library-item]",
+      itemKind: "item",
+      idFrom: { attribute: "data-library-selection-id" },
+    },
+    {
+      // Scheduled tasks have no creation time anywhere, so the list isn't
+      // rendered in Guest mode.
+      kind: "remove",
+      id: "scheduled",
+      match: "[data-scheduled-tasks-main]",
+    },
+    // In Guest mode the profile menu keeps only Settings, Help and our Exit:
+    // nothing that names the account, manages it or signs out.
+    {
+      kind: "remove",
+      id: "account",
+      match: `${PROFILE_MENU} [role=menuitem][aria-haspopup=menu]:has(img)`,
+    },
+    { kind: "remove", id: "upgrade", match: profileItem("icon-sparkles") },
+    {
+      kind: "remove",
+      id: "personalization",
+      match: profileItem("icon-personalization"),
+    },
+    { kind: "remove", id: "profile", match: profileItem("icon-person-circle") },
+    {
+      kind: "remove",
+      id: "log-out",
+      match: profileItem("icon-open-base-arrow-forward"),
+    },
+    {
+      // The message box's "+" and "@" lists end with the owner's apps and
+      // plugins. Apps show their logo as an image and ChatGPT's own tools an
+      // icon, so that section keeps only items with an icon and no app ID.
+      kind: "remove",
+      id: "composer-apps",
+      match:
+        '[data-composer-overlay-floating-ui] [data-mention-section-id="plugins"] [data-list-navigation-item]:is([data-plugin-impression-id], :not(:has(svg)))',
     },
     {
       kind: "filter",
@@ -65,6 +162,65 @@ export const chatgpt = defineSite({
       kind: "collapse-empty",
       id: "search-groups",
       group: "[role=listbox] li[role=group]",
+    },
+  ],
+  // ChatGPT's own colour tokens, so the pill and cover follow its light and
+  // dark themes as they change.
+  theme: {
+    surface: "--color-token-main-surface-primary",
+    text: "--color-token-text-primary",
+    muted: "--color-token-text-tertiary",
+    border: "--color-token-border-default",
+  },
+  // A past chat opened by its link is covered: the conversation and its
+  // message box, in the page that's showing. ChatGPT keeps other pages
+  // around in the background, so only the active one counts. The cover goes
+  // in the container around the scrolling conversation, so it stays in
+  // view. The header's title part names the chat, so it's hidden too.
+  cover: {
+    // A chat's thread and composer, or a project page's contents.
+    target: [
+      '[data-app-shell-active-page="true"] [data-request-input-activity-root]',
+      '[data-app-shell-active-page="true"] [data-chatgpt-project-conversation-drop-target]',
+    ].join(", "),
+    newChatHref: "/",
+    alsoHide: [
+      "[data-app-shell-page-header] [data-app-shell-header-toolbar] > div:first-child",
+    ],
+  },
+  // The pill sits just before the "Temporary chat" button, found by its icon.
+  indicator: {
+    anchor:
+      'header[data-app-shell-titlebar] button:has(use[href*="icon-incognito"])',
+  },
+  menus: [
+    {
+      id: "profile",
+      menu: "[role=menu]",
+      trigger: PROFILE_TRIGGER,
+      // "Guest mode" is a copy of Settings, placed right after it.
+      template: '[role=menuitem]:has(use[href*="icon-gear"])',
+    },
+    {
+      id: "chat",
+      // Each row's "…" menu, a native popover inside the row.
+      menu: `${CHAT_ROW} [data-native-menu-root] > [role=menu]`,
+      // A copy of the first plain item, Pin, placed right after it. Its icon
+      // is a CSS mask.
+      template:
+        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
+      iconMask: "[data-leading-icon-slot] > span",
+      chat: {
+        item: CHAT_ROW,
+        idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
+      },
+    },
+  ],
+  marker: { target: "a[data-interactive-row-link]" },
+  data: [
+    {
+      url: /\/backend-api\/files\/library(?:\?|$)/,
+      createdAt: "record_creation_time",
     },
   ],
   anchors: [

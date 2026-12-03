@@ -46,6 +46,12 @@ export interface Routes {
   readonly newChat: RegExp;
   /** A chat page. The first capture group is the chat ID. */
   readonly chat: RegExp;
+  /**
+   * A project's own page, which lists its chats. The first capture group is
+   * the project ID. A project from before the session is covered like a past
+   * chat.
+   */
+  readonly project?: RegExp;
   /** Settings sections. The first capture group is the section. */
   readonly settings?: {
     readonly pattern: RegExp;
@@ -53,6 +59,11 @@ export interface Routes {
     readonly allowed: readonly string[];
     /** Where a disallowed section sends the guest. Must be an allowed section's URL. */
     readonly fallback: string;
+    /**
+     * The settings panel. It's hidden while a disallowed section is open, so
+     * nothing in it shows before the guest is sent to the fallback.
+     */
+    readonly panel?: Selector;
   };
   /** Pages that list past content and are never shown in Guest mode. */
   readonly blocked?: readonly RegExp[];
@@ -82,8 +93,10 @@ export interface SiteDefinition {
   readonly cover?: CoverSpec;
   /** Where the Guest mode pill goes. */
   readonly indicator?: IndicatorSpec;
-  /** Site menus that get a Guest mode item. */
+  /** Site menus that get an item of ours. */
   readonly menus?: readonly MenuSpec[];
+  /** How a chat chosen to show in Guest mode is marked while it's off. */
+  readonly marker?: MarkerSpec;
   /**
    * The site's own list responses to read creation times from, for items
    * whose IDs don't carry one.
@@ -131,14 +144,41 @@ export interface MenuSpec {
   readonly template: Selector;
   /** Our item goes right after this one. Defaults to the template. */
   readonly after?: Selector;
+  /**
+   * For items that draw their icon as a CSS mask rather than an `<svg>`: the
+   * element inside the item that holds the mask.
+   */
+  readonly iconMask?: Selector;
+  /**
+   * For a menu that belongs to one chat, such as a sidebar row's "…" menu:
+   * the chat's row, found around the menu or the button that opens it. The
+   * menu then gets the item for choosing whether that chat shows in Guest
+   * mode, instead of the one for turning Guest mode on and off.
+   */
+  readonly chat?: { readonly item: Selector; readonly idFrom: IdSource };
+}
+
+/** The quiet marker on chats chosen to show in Guest mode. */
+export interface MarkerSpec {
+  /** The element inside a chat's row that the marker is drawn at the end of. */
+  readonly target: Selector;
 }
 
 /** The cover over a past chat. */
 export interface CoverSpec {
-  /** The chat area to cover: thread and composer, not the sidebar. */
+  /**
+   * The chat area to cover: thread and composer, not the sidebar. It mustn't
+   * scroll itself, or the cover scrolls away with the conversation; pick the
+   * container around the scrolling part.
+   */
   readonly target: Selector;
   /** Where "New chat" goes, such as "/" or "/new". */
   readonly newChatHref: string;
+  /**
+   * Other parts of the page that name the chat, such as its title in the
+   * header. They're hidden for as long as the chat is covered.
+   */
+  readonly alsoHide?: readonly Selector[];
 }
 
 /**
@@ -219,6 +259,9 @@ export function siteProblems(site: SiteDefinition): string[] {
   if (captureGroups(site.routes.chat) < 1) {
     problems.push("the chat route needs a capture group for the chat ID");
   }
+  if (site.routes.project && captureGroups(site.routes.project) < 1) {
+    problems.push("the project route needs a capture group for the project ID");
+  }
   const { settings } = site.routes;
   if (settings) {
     if (captureGroups(settings.pattern) < 1) {
@@ -227,6 +270,11 @@ export function siteProblems(site: SiteDefinition): string[] {
     const section = settings.pattern.exec(settings.fallback)?.[1];
     if (section === undefined || !settings.allowed.includes(section)) {
       problems.push("the settings fallback isn't an allowed section");
+    }
+    if (settings.panel !== undefined) {
+      for (const problem of selectorProblems(settings.panel)) {
+        problems.push(`settings panel: "${settings.panel}" ${problem}`);
+      }
     }
   }
 
@@ -270,12 +318,26 @@ export function siteProblems(site: SiteDefinition): string[] {
     const where = `menu "${menu.id}"`;
     if (menuIds.has(menu.id)) problems.push(`${where} is defined twice`);
     menuIds.add(menu.id);
-    const selectors = [menu.menu, menu.trigger, menu.template, menu.after];
+    const selectors = [
+      menu.menu,
+      menu.trigger,
+      menu.template,
+      menu.after,
+      menu.iconMask,
+      menu.chat?.item,
+    ];
     for (const selector of selectors) {
       if (selector === undefined) continue;
       for (const problem of selectorProblems(selector)) {
         problems.push(`${where}: "${selector}" ${problem}`);
       }
+    }
+    if (menu.chat) problems.push(...idSourceProblems(where, menu.chat.idFrom));
+  }
+
+  if (site.marker) {
+    for (const problem of selectorProblems(site.marker.target)) {
+      problems.push(`marker: "${site.marker.target}" ${problem}`);
     }
   }
 
@@ -292,8 +354,11 @@ export function siteProblems(site: SiteDefinition): string[] {
 }
 
 function coverProblems(cover: CoverSpec): string[] {
-  const problems = selectorProblems(cover.target).map(
-    (problem) => `cover: "${cover.target}" ${problem}`,
+  const problems = [cover.target, ...(cover.alsoHide ?? [])].flatMap(
+    (selector) =>
+      selectorProblems(selector).map(
+        (problem) => `cover: "${selector}" ${problem}`,
+      ),
   );
   if (!cover.newChatHref.startsWith("/")) {
     problems.push("cover: the new-chat link must be a path on the site");

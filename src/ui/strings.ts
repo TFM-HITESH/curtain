@@ -5,6 +5,9 @@
 export const COVER_TEXT = {
   heading: "This chat is hidden",
   body: "You're in Guest mode. Chats from before this session aren't shown.",
+  pageHeading: "This page is hidden",
+  pageBody:
+    "You're in Guest mode. Things from before this session aren't shown.",
   newChat: "New chat",
   exit: "Exit guest mode",
   reveal: "Show this chat",
@@ -20,6 +23,8 @@ export const TOOLBAR_TEXT = {
 export const MENU_TEXT = {
   turnOn: "Guest mode",
   turnOff: "Exit guest mode",
+  showChat: "Show in guest mode",
+  hideChat: "Don't show in guest mode",
 } as const;
 
 export const INDICATOR_TEXT = {

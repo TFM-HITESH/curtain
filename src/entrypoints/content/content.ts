@@ -10,11 +10,15 @@ import {
   checkHealthLater,
   createGuard,
   createListWatcher,
+  createMarkedChats,
   createSiteTimes,
   createMenuInjector,
   createTitleGuard,
   createdChat,
+  guardKeyboard,
+  PAST_ATTRIBUTE,
   installConcealer,
+  isDisallowedSettings,
   resolveTheme,
   showsPastContent,
   watchNavigation,
@@ -22,6 +26,7 @@ import {
   type Guard,
   type HealthCheckOptions,
   type ListWatcherOptions,
+  type MenuContext,
   type MenuItem,
   type RouteChange,
   type SiteDefinition,
@@ -79,6 +84,7 @@ const INDICATOR = "indicator";
 const SITE_DATA = "site-data";
 const COLOR_SCHEME = "color-scheme";
 const PIN = "pin";
+const SETTINGS = "settings";
 
 export interface ContentOptions {
   readonly hostname?: string;
@@ -92,6 +98,8 @@ export interface ContentOptions {
   readonly indicator?: Pick<IndicatorOptions, "fallbackDelayMs">;
   readonly now?: () => number;
   readonly navigate?: (href: string) => void;
+  /** Goes somewhere else in place of the current page, without a new history entry. */
+  readonly redirect?: (href: string) => void;
   /** The PIN page's address. Only tests change this. */
   readonly pinPage?: () => string;
 }
@@ -113,6 +121,9 @@ export function startContent({
   now = Date.now,
   navigate = (href) => {
     location.assign(href);
+  },
+  redirect = (href) => {
+    location.replace(href);
   },
   pinPage = pinPageUrl,
 }: ContentOptions = {}): Content | undefined {
@@ -145,6 +156,8 @@ export function startContent({
     reportHealth();
   });
   const win = navigationOptions.win ?? window;
+  // Hidden items stay out of reach of the keyboard, too.
+  const stopKeyboard = guardKeyboard(site, { doc, guard });
 
   // Creation times from the site's own responses, for IDs that don't carry
   // one. New times can reveal items that were waiting, so decide again.
@@ -237,8 +250,27 @@ export function startContent({
     if (chatId) askForPin("reveal", chatId);
   }
 
-  function menuItem(): MenuItem | null {
+  /**
+   * A chat's own menu chooses whether it shows in Guest mode. That can only
+   * change while Guest mode is off.
+   */
+  function chatMenuItem(chatId: string): MenuItem | null {
+    if (guest !== null || marks === undefined) return null;
+    const marked = marks[siteId].includes(chatId);
+    return {
+      label: marked ? MENU_TEXT.hideChat : MENU_TEXT.showChat,
+      icon: guestIcon,
+      onSelect: () => {
+        messages
+          .send("marks/set", { site: siteId, chatId, marked: !marked })
+          .catch(() => undefined);
+      },
+    };
+  }
+
+  function menuItem(_menuId: string, { chatId }: MenuContext): MenuItem | null {
     if (guest === undefined || enabled === false) return null;
+    if (chatId !== null) return chatMenuItem(chatId);
     return guest === null
       ? { label: MENU_TEXT.turnOn, icon: guestIcon, onSelect: turnOn }
       : { label: MENU_TEXT.turnOff, icon: guestIcon, onSelect: exitGuestMode };
@@ -254,6 +286,8 @@ export function startContent({
       reportHealth();
     },
   });
+
+  const markedChats = createMarkedChats(site, { doc, guard, icon: guestIcon });
 
   const cover: Cover | null = site.cover
     ? createCover({
@@ -297,8 +331,28 @@ export function startContent({
       else title.show();
     });
     guard.run(COVER, () => {
-      if (past) cover?.show();
-      else cover?.hide();
+      if (cover) {
+        if (past)
+          cover.show(chatRoute.test(win.location.pathname) ? "chat" : "page");
+        else cover.hide();
+        return;
+      }
+      // Without a cover, the page is still marked, so what the guard hides
+      // while past content shows, like a settings panel, stays hidden.
+      if (past) doc.documentElement.setAttribute(PAST_ATTRIBUTE, "");
+      else doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
+    });
+    // A settings section a guest may not open goes to an allowed one. The
+    // panel stays hidden until it does. Replacing the page keeps Back from
+    // landing on the blocked section again.
+    guard.run(SETTINGS, () => {
+      const settings = site.routes.settings;
+      if (
+        guest &&
+        settings &&
+        isDisallowedSettings(site, win.location.pathname)
+      )
+        redirect(settings.fallback);
     });
   };
 
@@ -306,6 +360,10 @@ export function startContent({
     guard.run(RENDER, renderNow);
     updatePage();
     menus.refresh();
+    // Marked chats are marked only while Guest mode is off, when marks can change.
+    if (guest === null && enabled !== false && marks !== undefined)
+      markedChats.show(new Set(marks[siteId]));
+    else markedChats.stop();
     guard.run(INDICATOR, () => {
       if (guest && showPill) indicator.show();
       else indicator.hide();
@@ -426,9 +484,12 @@ export function startContent({
       siteTimes.stop();
       title.show();
       cover?.hide();
+      doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
       indicator.hide();
       pinFrame.close();
       menus.stop();
+      markedChats.stop();
+      stopKeyboard();
       stopNavigation();
       stopListening();
       watcher.stop();

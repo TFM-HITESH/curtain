@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "libfile_00000000000000000000000000000001",
+      "file_id": "file_000000000000000000000000000001",
+      "file_name": "old-photo.png",
+      "record_creation_time": "2026-11-27T12:00:00.000000Z",
+      "updated_at": "2026-11-28T13:00:00.000000Z"
+    },
+    {
+      "id": "libfile_00000000000000000000000000000002",
+      "file_id": "file_000000000000000000000000000002",
+      "file_name": "new-image.png",
+      "record_creation_time": "2026-11-28T13:00:00.000000Z",
+      "updated_at": "2026-11-28T13:00:00.000000Z"
+    }
+  ],
+  "cursor": null
+}

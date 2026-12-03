@@ -108,6 +108,26 @@ describe("createMenuInjector", () => {
     expect(ours()?.querySelector("use")).toBeNull();
   });
 
+  it("replaces every size of the icon an item holds", () => {
+    document.body.innerHTML = `
+      <nav data-rail><button aria-haspopup="menu" aria-controls="radix-1">Me</button></nav>
+      <div role="menu" id="radix-1" data-radix-menu-content>
+        <div role="menuitem">
+          <svg class="small" width="16"><use href="#settings-16"></use></svg>
+          <svg class="large" width="20"><use href="#settings-20"></use></svg>
+          <span>Settings</span>
+        </div>
+      </div>`;
+    injector.start();
+    const svgs = [...(ours()?.querySelectorAll("svg") ?? [])];
+    expect(svgs.map((svg) => svg.getAttribute("class"))).toEqual([
+      "small",
+      "large",
+    ]);
+    expect(svgs.every((svg) => svg.hasAttribute("data-test-icon"))).toBe(true);
+    expect(ours()?.querySelector("use")).toBeNull();
+  });
+
   it("runs the action and closes the menu when clicked", () => {
     injector.start();
     const closed = vi.fn();
@@ -311,5 +331,112 @@ describe("createMenuInjector", () => {
     injector.start();
     expect(() => ours()?.click()).not.toThrow();
     expect(guard.failed("menu")).toBe(true);
+  });
+});
+
+describe("a chat's own menu", () => {
+  const chatMenu: MenuSpec = {
+    id: "chat",
+    menu: "[data-native-menu-root] > [role=menu]",
+    template: "[role=menuitem]:has([data-leading-icon-slot])",
+    iconMask: "[data-leading-icon-slot] > span",
+    chat: { item: "[data-chat-row]", idFrom: { attribute: "data-chat-id" } },
+  };
+
+  const maskRow = (label: string, keys = "") => `
+    <button role="menuitem" type="button" ${keys}>
+      <div data-menu-row-content>
+        <span data-leading-icon-slot="menu"><span aria-hidden="true" style="mask-image: url(site.svg)"></span></span>
+        <span>${label}</span>
+        ${keys ? '<span aria-hidden="true">P</span>' : ""}
+      </div>
+    </button>`;
+
+  const nativeMenu = (id: string) => `
+    <div data-native-menu-root id="${id}" popover="auto">
+      <div role="menu">
+        ${maskRow("Pin", 'aria-keyshortcuts="P"')}
+        ${maskRow("Rename")}
+      </div>
+    </div>`;
+
+  let itemFor: ReturnType<
+    typeof vi.fn<
+      (menuId: string, context: { chatId: string | null }) => MenuItem | null
+    >
+  >;
+
+  function start(html: string) {
+    document.body.innerHTML = html;
+    itemFor = vi.fn(() => item);
+    injector = createMenuInjector(siteWith([chatMenu]), itemFor);
+    injector.start();
+  }
+
+  it("passes the chat of the row the menu sits in", () => {
+    start(
+      `<div data-chat-row data-chat-id="chat-1">${nativeMenu("menu-1")}</div>`,
+    );
+    expect(itemFor).toHaveBeenCalledWith("chat", { chatId: "chat-1" });
+    expect(rowLabels().map((label) => label.replace(/\s+/g, " "))).toEqual([
+      "Pin P",
+      "Guest mode",
+      "Rename",
+    ]);
+  });
+
+  it("finds the chat through the button that opens a menu placed elsewhere", () => {
+    start(`
+      <div data-chat-row data-chat-id="chat-2">
+        <button aria-haspopup="menu" commandfor="menu-2">…</button>
+      </div>
+      ${nativeMenu("menu-2")}`);
+    expect(itemFor).toHaveBeenCalledWith("chat", { chatId: "chat-2" });
+    expect(ours()).not.toBeNull();
+  });
+
+  it("adds nothing when the chat can't be told", () => {
+    start(
+      `<div data-chat-row>${nativeMenu("menu-3")}</div>${nativeMenu("menu-4")}`,
+    );
+    expect(itemFor).not.toHaveBeenCalled();
+    expect(ours()).toBeNull();
+  });
+
+  it("passes no chat to other menus", () => {
+    document.body.innerHTML = `
+      <nav data-rail><button aria-haspopup="menu" aria-controls="radix-1">Me</button></nav>
+      ${MENU}`;
+    itemFor = vi.fn(() => item);
+    injector = createMenuInjector(siteWith([profile]), itemFor);
+    injector.start();
+    expect(itemFor).toHaveBeenCalledWith("profile", { chatId: null });
+  });
+
+  it("draws our icon as the site's mask and drops the shortcut", () => {
+    start(
+      `<div data-chat-row data-chat-id="chat-1">${nativeMenu("menu-1")}</div>`,
+    );
+    const element = ours();
+    const mask = element?.querySelector<HTMLElement>(
+      "[data-leading-icon-slot] > span",
+    );
+    expect(mask?.style.getPropertyValue("mask-image")).toMatch(
+      /^url\("data:image\/svg\+xml,.*data-test-icon/,
+    );
+    expect(element?.hasAttribute("aria-keyshortcuts")).toBe(false);
+    expect(element?.textContent.replace(/\s+/g, " ").trim()).toBe("Guest mode");
+  });
+
+  it("closes the native popover when chosen", () => {
+    start(
+      `<div data-chat-row data-chat-id="chat-1">${nativeMenu("menu-1")}</div>`,
+    );
+    const popover = document.getElementById("menu-1");
+    const hidePopover = vi.fn();
+    Object.assign(popover ?? {}, { hidePopover });
+    ours()?.click();
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(hidePopover).toHaveBeenCalledOnce();
   });
 });

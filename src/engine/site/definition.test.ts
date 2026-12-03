@@ -78,9 +78,26 @@ describe("siteProblems", () => {
     ]);
   });
 
+  it("needs the project route to capture the project ID", () => {
+    const routes = { ...example.routes, project: /^\/g\/g-p-[^/]+\/project/ };
+    expect(siteProblems(withChanges({ routes }))).toEqual([
+      "the project route needs a capture group for the project ID",
+    ]);
+  });
+
   it("treats settings and blocked pages as optional", () => {
     const routes = { newChat: /^\/$/, chat: /^\/c\/([^/]+)/ };
     expect(siteProblems(withChanges({ routes }))).toEqual([]);
+  });
+
+  it("checks the settings panel's selector", () => {
+    const routes = {
+      ...example.routes,
+      settings: { ...settings, panel: ".settings-panel" },
+    };
+    expect(siteProblems(withChanges({ routes }))).toEqual([
+      'settings panel: ".settings-panel" uses a class name',
+    ]);
   });
 
   it("checks the settings route", () => {
@@ -211,11 +228,16 @@ describe("cover", () => {
     expect(
       siteProblems(
         withChanges({
-          cover: { target: ".thread", newChatHref: "https://chatgpt.com/" },
+          cover: {
+            target: ".thread",
+            newChatHref: "https://chatgpt.com/",
+            alsoHide: ["#title"],
+          },
         }),
       ),
     ).toEqual([
       'cover: ".thread" uses a class name',
+      'cover: "#title" uses an ID selector',
       "cover: the new-chat link must be a path on the site",
     ]);
   });
@@ -293,6 +315,30 @@ describe("menus", () => {
     ).toEqual([
       'menu "profile" is defined twice',
       'menu "profile": ".settings" uses a class name',
+    ]);
+  });
+
+  it("check a chat menu's icon, row and ID, and the marker", () => {
+    expect(
+      siteProblems(
+        withChanges({
+          menus: [
+            {
+              id: "chat",
+              menu: "[role=menu]",
+              template: "[role=menuitem]",
+              iconMask: ".icon",
+              chat: { item: ".row", idFrom: { attribute: "class" } },
+            },
+          ],
+          marker: { target: "a:hover" },
+        }),
+      ),
+    ).toEqual([
+      'menu "chat": ".icon" uses a class name',
+      'menu "chat": ".row" uses a class name',
+      `menu "chat": reads the "class" attribute, which isn't a stable hook`,
+      'marker: "a:hover" uses the ":hover" pseudo-class',
     ]);
   });
 });

@@ -1,0 +1,166 @@
+<!--
+  ChatGPT's profile menu, written by hand after its real structure (December
+  2026). Items carry no names in the markup; their icons do. Text is made up.
+-->
+<nav aria-label="Main" data-app-navigation-rail="true">
+  <button
+    type="button"
+    aria-haspopup="menu"
+    aria-label="Apps"
+    aria-controls="radix-:r0:"
+  >
+    <svg aria-hidden="true"></svg>
+  </button>
+  <button
+    type="button"
+    aria-haspopup="menu"
+    aria-label="Open profile menu"
+    aria-controls="radix-:r1:"
+    aria-expanded="true"
+    data-state="open"
+  >
+    <img src="/avatar.png" alt="" />
+  </button>
+</nav>
+<div
+  role="menu"
+  id="radix-:r1:"
+  aria-orientation="vertical"
+  data-state="open"
+  data-radix-menu-content=""
+>
+  <div
+    role="menuitem"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-state="closed"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <img src="/avatar.png" alt="" /><svg
+      width="20"
+      height="20"
+      aria-hidden="true"
+    >
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-chevron-right-md-light-16"
+      ></use></svg
+    ><span>Sam Example</span>
+  </div>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-sparkles-light-20"
+      ></use></svg
+    ><span>Upgrade plan</span>
+  </div>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-personalization-light-16"
+      ></use></svg
+    ><svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-personalization-light-20"
+      ></use></svg
+    ><span>Personalization</span>
+  </div>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-person-circle-light-16"
+      ></use></svg
+    ><svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-person-circle-light-20"
+      ></use></svg
+    ><span>Profile</span>
+  </div>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-gear-light-16"
+      ></use></svg
+    ><svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-gear-light-20"
+      ></use></svg
+    ><span>Settings</span>
+  </div>
+  <div
+    role="menuitem"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-state="closed"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-help-light-20"
+      ></use></svg
+    ><svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-chevron-right-md-light-16"
+      ></use></svg
+    ><span>Help</span>
+  </div>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-open-base-arrow-forward-light-16"
+      ></use></svg
+    ><svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-open-base-arrow-forward-light-20"
+      ></use></svg
+    ><span>Log out</span>
+  </div>
+</div>
+<div
+  role="menu"
+  id="radix-:r9:"
+  aria-orientation="vertical"
+  data-state="open"
+  data-radix-menu-content=""
+>
+  <div
+    role="menuitem"
+    tabindex="-1"
+    data-orientation="vertical"
+    data-radix-collection-item=""
+  >
+    <svg width="20" height="20" aria-hidden="true">
+      <use
+        href="/cdn/assets/sprites-core.svg#codex-icon-sparkles-light-20"
+      ></use></svg
+    ><span>Another menu's item</span>
+  </div>
+</div>

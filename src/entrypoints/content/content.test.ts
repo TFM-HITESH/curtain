@@ -468,6 +468,76 @@ describe("startContent", () => {
     });
   });
 
+  describe("settings a guest may not open", () => {
+    const withSettings = defineSite({
+      ...site,
+      routes: {
+        ...site.routes,
+        settings: {
+          pattern: /^\/settings\/([^/]+)/,
+          allowed: ["general"],
+          fallback: "/settings/general",
+        },
+      },
+    });
+
+    function at(pathname: string) {
+      const location = { pathname };
+      const navigation = new EventTarget();
+      return {
+        win: { location, navigation } as unknown as Window,
+        go(path: string) {
+          location.pathname = path;
+          navigation.dispatchEvent(
+            Object.assign(new Event("currententrychange"), {
+              navigationType: "push",
+            }),
+          );
+        },
+      };
+    }
+
+    it("go to an allowed section in Guest mode, without a new history entry", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      const redirect = vi.fn();
+      const nav = at("/settings/account");
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withSettings],
+        navigation: { win: nav.win },
+        redirect,
+      });
+      await vi.waitFor(() => {
+        expect(redirect).toHaveBeenCalledWith("/settings/general");
+      });
+      // The page counts as past content until it's gone, so it stays hidden.
+      expect(document.documentElement.hasAttribute("data-curtain-past")).toBe(
+        true,
+      );
+
+      redirect.mockClear();
+      nav.go("/settings/general");
+      expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it("are left alone while Guest mode is off", async () => {
+      const redirect = vi.fn();
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withSettings],
+        navigation: { win: at("/settings/account").win },
+        redirect,
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      expect(redirect).not.toHaveBeenCalled();
+      expect(document.documentElement.hasAttribute("data-curtain-past")).toBe(
+        false,
+      );
+    });
+  });
+
   describe("cover", () => {
     const covered = defineSite({
       ...site,
@@ -496,6 +566,25 @@ describe("startContent", () => {
 
     beforeEach(() => {
       document.body.innerHTML = "<main data-thread><p>Old chat</p></main>";
+    });
+
+    it("names a past project's page as a page", async () => {
+      await writeState({ guest: createGuestState(Date.now()) });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [
+          defineSite({
+            ...covered,
+            routes: { ...covered.routes, project: /^\/project\/([^/]+)/ },
+          }),
+        ],
+        navigation: { win: at("/project/old").win },
+      });
+      await vi.waitFor(() => {
+        expect(
+          document.querySelector("[data-curtain-cover] h2")?.textContent,
+        ).toBe("This page is hidden");
+      });
     });
 
     it("covers a past chat as soon as the page loads", () => {
@@ -682,6 +771,111 @@ describe("startContent", () => {
       document.body.insertAdjacentHTML("beforeend", "<p>more</p>");
       await settle();
       expect(reports.filter((r) => r.missing.length > 0)).toHaveLength(1);
+    });
+  });
+
+  describe("chat menus and marks", () => {
+    const withChatMenu = defineSite({
+      ...site,
+      menus: [
+        {
+          id: "chat",
+          menu: "[role=menu]",
+          template: "[role=menuitem]",
+          chat: { item: "[data-row]", idFrom: { attribute: "data-row" } },
+        },
+      ],
+      marker: { target: "a" },
+    });
+
+    const chatRow = () =>
+      document.querySelector('a[data-chat-row][href="/chat/abc"]');
+    const menuItem = () =>
+      document.querySelector<HTMLElement>("[data-curtain-menu-item]");
+
+    beforeEach(() => {
+      document.body.innerHTML = `
+        <a data-chat-row href="/chat/abc">Chat</a>
+        <div data-row="abc">
+          <div role="menu"><div role="menuitem"><svg></svg><span>Rename</span></div></div>
+        </div>`;
+    });
+
+    it("offers marking a chat while Guest mode is off, and marks it", async () => {
+      const setMark = vi.fn(
+        async (request: CurtainMessages["marks/set"]["request"]) => {
+          await writeState({
+            marks: {
+              chatgpt: [],
+              claude: request.marked ? [request.chatId] : [],
+              gemini: [],
+            },
+          });
+          return { ok: true as const };
+        },
+      );
+      messages.handle({ "marks/set": setMark });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Show in guest mode");
+      });
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+
+      menuItem()?.click();
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Don't show in guest mode");
+      });
+      expect(setMark).toHaveBeenCalledWith(
+        { site: "claude", chatId: "abc", marked: true },
+        expect.anything(),
+      );
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(true);
+
+      menuItem()?.click();
+      await vi.waitFor(() => {
+        expect(menuItem()?.textContent).toBe("Show in guest mode");
+      });
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+    });
+
+    it("can't change marks, and shows no marker, while Guest mode is on", async () => {
+      await writeState({
+        guest: createGuestState(Date.now()),
+        marks: { chatgpt: [], claude: ["abc"], gemini: [] },
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("guest");
+      });
+      expect(menuItem()).toBeNull();
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
+      // The marked chat shows in the session.
+      expect(chatRow()?.hasAttribute("data-curtain-ok")).toBe(true);
+    });
+
+    it("leaves a site that's turned off alone", async () => {
+      await writeState({
+        marks: { chatgpt: [], claude: ["abc"], gemini: [] },
+        prefs: {
+          ...defaultPrefs(),
+          sites: { ...defaultPrefs().sites, claude: false },
+        },
+      });
+      content = startContent({
+        hostname: "claude.ai",
+        registry: [withChatMenu],
+      });
+      await vi.waitFor(() => {
+        expect(mode()).toBe("off");
+      });
+      expect(menuItem()).toBeNull();
+      expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
     });
   });
 
