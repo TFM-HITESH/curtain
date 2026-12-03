@@ -159,6 +159,27 @@ describe("ChatGPT", () => {
       );
     });
 
+    it("hides the placeholders while more chats load, not the row loading them", () => {
+      start(fixture("sidebar"));
+      const removes = chatgpt.surfaces.flatMap((surface) =>
+        surface.kind === "remove" ? [surface.match] : [],
+      );
+      const removed = (element: Element | null) =>
+        removes.some((match) => element?.matches(match) === true);
+      const loader = document.querySelector("[data-load-more]");
+      expect(removed(loader?.querySelector("[role=status]") ?? null)).toBe(
+        true,
+      );
+      expect(removed(loader)).toBe(false);
+      expect(removed(loader?.parentElement ?? null)).toBe(false);
+      // Nothing in a chat row goes, including its own status.
+      for (const chat of document.querySelectorAll("[role=listitem] *"))
+        if (chat.closest("[role=group]")) expect(removed(chat)).toBe(false);
+      expect(
+        document.querySelector("[role=group] [role=status]"),
+      ).not.toBeNull();
+    });
+
     it("shows chats the session already knows about", () => {
       const guest = createGuestState(START);
       start(fixture("sidebar"), {

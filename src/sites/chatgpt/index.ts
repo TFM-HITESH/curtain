@@ -97,6 +97,17 @@ export const chatgpt = defineSite({
         "section[data-app-action-sidebar-section]:not(:has([data-app-action-sidebar-project-create]))",
     },
     {
+      // With past chats hidden, the sidebar's list is short, so the row at
+      // its end that loads more stays in view and ChatGPT loads page after
+      // page, showing placeholder rows each time. Only the placeholders go:
+      // the row stays, so loading goes on and marked chats still turn up.
+      // Rows announce other things in an empty status, which stays.
+      kind: "remove",
+      id: "sidebar-loading",
+      match:
+        "[data-app-action-sidebar-section] [role=list] > [role=listitem] [role=status]:has(> [aria-hidden=true])",
+    },
+    {
       // The other sections' buttons in Settings aren't rendered.
       kind: "remove",
       id: "settings-sections",

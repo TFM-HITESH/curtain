@@ -262,7 +262,7 @@
     >
       Recents
     </button>
-    <div>
+    <div role="list" tabindex="-1">
       <div
         role="listitem"
         data-sidebar-chatgpt-conversation-key="chatgpt:conversation:6b0ad050-0000-8000-8000-000000000003"
@@ -283,6 +283,7 @@
                 ><span>New chat from the session</span></a
               >
             </div>
+            <span role="status" aria-live="polite" class="sr-only"></span>
             <button
               type="button"
               aria-haspopup="menu"
@@ -322,6 +323,18 @@
               commandfor="--native-popover-r1-menu"
               data-size="3xs"
             ></button>
+          </div>
+        </div>
+      </div>
+      <!-- The last row loads more chats when it comes into view, showing
+           placeholder rows while it does. -->
+      <div role="listitem">
+        <div data-load-more="">
+          <div role="status">
+            <span>Loading chats</span>
+            <div aria-hidden="true"><div aria-hidden="true"></div></div>
+            <div aria-hidden="true"><div aria-hidden="true"></div></div>
+            <div aria-hidden="true"><div aria-hidden="true"></div></div>
           </div>
         </div>
       </div>
