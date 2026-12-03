@@ -25,6 +25,8 @@ export {
   guardCss,
   splitSelectorList,
 } from "./concealer/guard-css";
+export { guardKeyboard } from "./concealer/keyboard";
+export type { KeyboardGuardOptions } from "./concealer/keyboard";
 export { createListWatcher } from "./observer/list-watcher";
 export type { ListWatcher, ListWatcherOptions } from "./observer/list-watcher";
 export { readId } from "./observer/read-id";

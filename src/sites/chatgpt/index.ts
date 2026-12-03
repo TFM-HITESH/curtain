@@ -143,6 +143,15 @@ export const chatgpt = defineSite({
       match: profileItem("icon-open-base-arrow-forward"),
     },
     {
+      // The message box's "+" and "@" lists end with the owner's apps and
+      // plugins. Apps show their logo as an image and ChatGPT's own tools an
+      // icon, so that section keeps only items with an icon and no app ID.
+      kind: "remove",
+      id: "composer-apps",
+      match:
+        '[data-composer-overlay-floating-ui] [data-mention-section-id="plugins"] [data-list-navigation-item]:is([data-plugin-impression-id], :not(:has(svg)))',
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',

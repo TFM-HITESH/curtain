@@ -24,7 +24,7 @@ const ACTIVE = `:where(:root[${MODE_ATTRIBUTE}="guest"], :root[${MODE_ATTRIBUTE}
 const HIDE = "{ display: none !important; }";
 
 /** Hidden until the engine marks them as allowed. */
-function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
+export function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
   return site.surfaces.flatMap((surface) => {
     switch (surface.kind) {
       case "filter":
@@ -40,7 +40,7 @@ function hiddenUntilAllowed(site: SiteDefinition): Selector[] {
 }
 
 /** Never shown while hiding applies. */
-function alwaysHidden(site: SiteDefinition): Selector[] {
+export function alwaysHidden(site: SiteDefinition): Selector[] {
   return site.surfaces.flatMap((surface) =>
     surface.kind === "remove" ? [surface.match] : [],
   );
