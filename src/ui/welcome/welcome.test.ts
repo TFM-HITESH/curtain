@@ -64,6 +64,13 @@ describe("renderWelcome", () => {
     expect(document.body.textContent).toContain(WELCOME_TEXT.standInVideo);
   });
 
+  it("says the assistant may still remember past chats", () => {
+    render();
+    expect(document.querySelector("[data-memory]")?.textContent).toBe(
+      "The assistant may still remember past chats and use them in its answers. To stop that, turn off memory in the site's settings.",
+    );
+  });
+
   it("pauses and plays the loop", () => {
     render();
     const figure = document.querySelector("figure");
