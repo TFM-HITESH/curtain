@@ -881,3 +881,21 @@ describe("ChatGPT's account", () => {
     expect(showsPastContent(chatgpt, "/dotsy", () => true, START)).toBe(false);
   });
 });
+
+describe("ChatGPT's home screen", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+
+  it("doesn't render the personalised suggestions in Guest mode", () => {
+    document.body.innerHTML = fixture("home");
+    expect(removed()).toContain(document.querySelector("[data-suggestions]"));
+  });
+
+  it("never hides the message box, whatever sits next to it", () => {
+    document.body.innerHTML = fixture("home");
+    const box = document.querySelector("[contenteditable]");
+    for (const element of removed()) expect(element.contains(box)).toBe(false);
+  });
+});
