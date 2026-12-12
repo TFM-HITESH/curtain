@@ -577,6 +577,39 @@ describe("ChatGPT's settings", () => {
   });
 });
 
+describe("ChatGPT's Images page", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const tile = (name: string) =>
+    document.querySelector(`[data-tile="${name}"]`);
+
+  it("doesn't render the owner's own images in Guest mode", () => {
+    document.body.innerHTML = fixture("images");
+    expect(removed()).toContain(tile("own-1"));
+    expect(removed()).toContain(tile("own-2"));
+  });
+
+  it("drops the spinner under the owner's images, not the feed's", () => {
+    document.body.innerHTML = fixture("images");
+    const loader = (name: string) =>
+      document.querySelector(`[data-loader="${name}"]`);
+    expect(removed()).toContain(loader("yours"));
+    expect(removed()).not.toContain(loader("discover"));
+  });
+
+  it("keeps ChatGPT's public feed, and images in a chat", () => {
+    document.body.innerHTML = fixture("images");
+    for (const name of ["public-1", "public-2", "in-chat"]) {
+      const element = tile(name);
+      expect(element).not.toBeNull();
+      for (const hidden of removed())
+        expect(hidden === element || hidden.contains(element)).toBe(false);
+    }
+  });
+});
+
 describe("ChatGPT's library and scheduled tasks", () => {
   const response: unknown = JSON.parse(
     readFileSync(join(here, "fixtures", "library-response.json"), "utf8"),
