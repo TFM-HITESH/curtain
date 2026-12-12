@@ -56,6 +56,9 @@ export const chatgpt = defineSite({
       fallback: "/settings/general-settings",
       panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
     },
+    // Scheduled tasks have no creation time anywhere, and the page names
+    // nothing stable to match, so it's covered whole.
+    blocked: [/^\/scheduled(?:\/|$)/],
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -127,13 +130,6 @@ export const chatgpt = defineSite({
       itemKind: "item",
       idFrom: { attribute: "data-library-selection-id" },
     },
-    {
-      // Scheduled tasks have no creation time anywhere, so the list isn't
-      // rendered in Guest mode.
-      kind: "remove",
-      id: "scheduled",
-      match: "[data-scheduled-tasks-main]",
-    },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
     {
@@ -189,10 +185,13 @@ export const chatgpt = defineSite({
   // in the container around the scrolling conversation, so it stays in
   // view. The header's title part names the chat, so it's hidden too.
   cover: {
-    // A chat's thread and composer, or a project page's contents.
+    // A chat's thread and composer, or a project page's contents. Any other
+    // blocked page, like Scheduled, is covered across its whole content
+    // area, which doesn't scroll itself. Settings has its own handling.
     target: [
       '[data-app-shell-active-page="true"] [data-request-input-activity-root]',
       '[data-app-shell-active-page="true"] [data-chatgpt-project-conversation-drop-target]',
+      '[data-app-shell-active-page="true"] [data-app-shell-focus-area]:not(:has([data-request-input-activity-root], [data-chatgpt-project-conversation-drop-target], [data-settings-panel]))',
     ].join(", "),
     newChatHref: "/",
     alsoHide: [
