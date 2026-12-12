@@ -123,6 +123,8 @@ export interface CurtainMessages {
       readonly sites?: Readonly<Partial<Record<SiteId, boolean>>>;
       readonly showIndicator?: boolean;
       readonly theme?: Theme;
+      /** False once "What's new" was opened, which hides the popup's dot. */
+      readonly whatsNew?: boolean;
     };
     response: ActionResult;
   };

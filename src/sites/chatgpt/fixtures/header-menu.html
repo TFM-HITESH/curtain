@@ -1,7 +1,8 @@
 <!--
-  The "…" menu in an open chat's header, written by hand after ChatGPT's real
-  structure (December 2026). The menu is placed outside the header, linked to
-  its button by aria-controls. Icons come in two sizes; text is made up.
+  The menu in an open chat's header, written by hand after ChatGPT's real
+  structure (December 2026). Its button's icon depends on the chat: a folder
+  for a chat in a project. The menu is placed outside the header, linked to its
+  button by aria-controls. Icons come in two sizes; text is made up.
 -->
 <main data-app-shell-main-surface="browser">
   <header data-app-shell-titlebar="true">
@@ -12,12 +13,17 @@
         aria-haspopup="menu"
         aria-expanded="true"
         aria-controls="radix-header-menu"
-        aria-label="Chat actions"
         data-state="open"
       >
         <svg aria-hidden="true">
+          <use href="/cdn/assets/icons.svg#codex-icon-folder-light-16"></use>
+        </svg>
+        <span>Garden plans</span>
+      </button>
+      <button type="button" aria-label="Share">
+        <svg aria-hidden="true">
           <use
-            href="/cdn/assets/icons.svg#codex-icon-ellipsis-horizontal-light-16"
+            href="/cdn/assets/icons.svg#codex-icon-arrow-up-open-base-light-20"
           ></use>
         </svg>
       </button>
@@ -34,46 +40,6 @@
     data-state="open"
     tabindex="-1"
   >
-    <div
-      role="menuitem"
-      tabindex="-1"
-      data-orientation="vertical"
-      data-radix-collection-item=""
-      aria-keyshortcuts="P"
-    >
-      <div data-menu-row-content="true">
-        <span
-          ><span
-            ><span data-leading-icon-slot="menu"
-              ><span aria-hidden="true"
-                ><svg
-                  aria-hidden="true"
-                  focusable="false"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  width="16"
-                >
-                  <use
-                    href="/cdn/assets/icons.svg#codex-icon-pin-light-16"
-                    fill="currentColor"
-                  ></use></svg></span
-              ><span aria-hidden="true"
-                ><svg
-                  aria-hidden="true"
-                  focusable="false"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  width="20"
-                >
-                  <use
-                    href="/cdn/assets/icons.svg#codex-icon-pin-light-20"
-                    fill="currentColor"
-                  ></use></svg></span></span
-            ><span>Pin</span></span
-          ></span
-        ><span aria-hidden="true">P</span>
-      </div>
-    </div>
     <div
       role="menuitem"
       tabindex="-1"
@@ -112,6 +78,46 @@
             ><span>Rename</span></span
           ></span
         >
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="P"
+    >
+      <div data-menu-row-content="true">
+        <span
+          ><span
+            ><span data-leading-icon-slot="menu"
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pin-light-16"
+                    fill="currentColor"
+                  ></use></svg></span
+              ><span aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  focusable="false"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  width="20"
+                >
+                  <use
+                    href="/cdn/assets/icons.svg#codex-icon-pin-light-20"
+                    fill="currentColor"
+                  ></use></svg></span></span
+            ><span>Pin</span></span
+          ></span
+        ><span aria-hidden="true">P</span>
       </div>
     </div>
     <div

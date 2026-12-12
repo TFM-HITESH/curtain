@@ -27,15 +27,18 @@ const SETTINGS_ALLOWED = [
   "keyboard-shortcuts",
 ];
 
-// The profile menu opens from the avatar at the bottom of the left rail. Its
-// items have no names in the markup, so they're told apart by their icons,
-// which come from a sprite with stable names.
-const PROFILE_TRIGGER =
-  'nav[data-app-navigation-rail] button[aria-haspopup="menu"]:has(img)';
-const PROFILE_MENU = '[role=menu]:has(use[href*="icon-gear"])';
+// The profile menu opens from the avatar, at the bottom of the sidebar or in
+// the rail beside it when the sidebar is closed. It's found by what it holds,
+// Settings and Log out, not by where it opens from. Its items have no names in
+// the markup, so they're told apart by their icons, which come from a sprite
+// with stable names.
+const PROFILE_MENU =
+  '[role=menu]:has(use[href*="icon-gear"]):has(use[href*="icon-open-base-arrow-forward"])';
 const profileItem = (icon: string) =>
   `${PROFILE_MENU} [role=menuitem]:has(use[href*="${icon}"])`;
 const PROJECT = 'div[data-sidebar-project-container-id^="project:"]';
+// A chat menu's Pin item, or Unpin for a pinned chat.
+const PIN_ITEM = '[role=menuitem]:has(use[href*="icon-pin"])';
 
 export const chatgpt = defineSite({
   id: "chatgpt",
@@ -56,6 +59,10 @@ export const chatgpt = defineSite({
       fallback: "/settings/general-settings",
       panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
     },
+    // Scheduled tasks have no creation time anywhere, and the page names
+    // nothing stable to match, so it's covered whole. Dot greets the owner by
+    // name and is built from their chats and memories.
+    blocked: [/^\/scheduled(?:\/|$)/, /^\/dots(?:\/|$)/],
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -128,11 +135,21 @@ export const chatgpt = defineSite({
       idFrom: { attribute: "data-library-selection-id" },
     },
     {
-      // Scheduled tasks have no creation time anywhere, so the list isn't
-      // rendered in Guest mode.
+      // The Images page's own images. They carry no ID or time, so none are
+      // rendered. ChatGPT's public feed on the same page stays: each of its
+      // images has a feed ID. Images in a chat aren't in a tab panel.
       kind: "remove",
-      id: "scheduled",
-      match: "[data-scheduled-tasks-main]",
+      id: "your-images",
+      match:
+        "[role=tabpanel] [data-image-preview-tile]:not(:has([data-feed-image-id]))",
+    },
+    {
+      // With the owner's images hidden, the list's end stays in view, so its
+      // loading spinner never goes away. Panels of the public feed keep it.
+      kind: "remove",
+      id: "your-images-loading",
+      match:
+        "[role=tabpanel]:not(:has([data-feed-image-id])) [data-loading-indicator]",
     },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
@@ -140,6 +157,14 @@ export const chatgpt = defineSite({
       kind: "remove",
       id: "account",
       match: `${PROFILE_MENU} [role=menuitem][aria-haspopup=menu]:has(img)`,
+    },
+    {
+      // "Move to project" lists every project, with no IDs to date them by.
+      // Only "New project" stays; the submenu is the one holding it.
+      kind: "remove",
+      id: "move-to-project",
+      match:
+        '[role=menu]:has(use[href*="icon-folder-badge-plus"]) [role=menuitem]:has(use[href*="icon-folder-light"])',
     },
     { kind: "remove", id: "upgrade", match: profileItem("icon-sparkles") },
     {
@@ -163,11 +188,116 @@ export const chatgpt = defineSite({
         '[data-composer-overlay-floating-ui] [data-mention-section-id="plugins"] [data-list-navigation-item]:is([data-plugin-impression-id], :not(:has(svg)))',
     },
     {
+      // The "+" list's skills section holds the owner's installed skills.
+      kind: "remove",
+      id: "composer-skills",
+      match:
+        '[data-composer-overlay-floating-ui] [data-mention-section-id="skills"]',
+    },
+    {
+      // The sidebar and its More menu list ChatGPT's own pages as "builtin:"
+      // destinations, followed by the owner's connected apps.
+      kind: "remove",
+      id: "sidebar-apps",
+      match:
+        '[data-sidebar-destination]:not([data-sidebar-destination^="builtin:"])',
+    },
+    {
+      // The Skills page's Installed section, and the owner's skills wherever
+      // they're listed: cards with a picture and a menu. Public skills in the
+      // directory have neither.
+      kind: "remove",
+      id: "installed-skills",
+      match:
+        '[data-app-shell-active-page="true"] section:has(a[href*="collection=installed"]):not(:has(section)), [data-app-shell-active-page="true"] section [role=button]:has(img):has([aria-haspopup=menu])',
+    },
+    {
+      // Work mode's project picker. Options carry the project's ID; "New
+      // project" has none and stays.
+      kind: "filter",
+      id: "project-picker",
+      item: '[data-slot=popover-content] [role=option][data-value^="g-p-"]',
+      itemKind: "project",
+      idFrom: { attribute: "data-value", match: /^(g-p-[0-9a-f]{32})$/ },
+    },
+    {
+      // The "+" list's Projects entry opens a list of every project, with no
+      // IDs to date them by, so both the entry and the list are hidden.
+      kind: "remove",
+      id: "composer-projects",
+      match:
+        '[data-composer-overlay-floating-ui] :is([data-mention-section-id="chatgpt-projects"], [data-mention-section-id="chatgpt-primary"] [data-list-navigation-item]:has(use[href*="icon-folder"]))',
+    },
+    {
+      // Work mode's suggestions are made from the owner's past work.
+      kind: "remove",
+      id: "work-suggestions",
+      match: "[data-work-onboarding-carousel]",
+    },
+    {
+      // Work mode's Files menu lists recent files from the owner's Space, as
+      // checkboxes above "Browse all". It has nothing else, so it's hidden
+      // whole.
+      kind: "remove",
+      id: "work-files",
+      match:
+        '[role=menu]:has([role=menuitemcheckbox]:not([data-plugin-impression-id])):has(> [role=menuitem] use[href*="icon-arrow-up-right"])',
+    },
+    {
+      // Work mode's plugins menu lists the owner's apps as checkboxes. Adding
+      // one from the public directory stays.
+      kind: "remove",
+      id: "work-apps",
+      match: "[role=menu] [role=menuitemcheckbox][data-plugin-impression-id]",
+    },
+    {
+      // The sidebar's foot names the account and its plan, beside the avatar
+      // that opens the profile menu. The names are hidden; the avatar stays,
+      // since the menu leads to Settings and Exit.
+      kind: "remove",
+      id: "account-name",
+      match:
+        "[data-sidebar-navigation-root] div:has(> button[aria-haspopup=menu]:empty) > div:has(img) span:not(:has(*))",
+    },
+    {
+      // The suggestions below the home screen's message box are personalised,
+      // some linking to what the owner has been working on, so they aren't
+      // rendered. A section holding the message box itself is never hidden.
+      kind: "remove",
+      id: "home-suggestions",
+      match:
+        "section:has([data-dismissible][data-composer-mode]):not(:has(form, textarea))",
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',
       itemKind: "chat",
       idFrom: chatLink,
+    },
+    {
+      // Search also finds files and images, whose times come from the
+      // library's own data, like Space's.
+      kind: "filter",
+      id: "search-files",
+      item: 'a[role=option][href*="/library/file/"]',
+      itemKind: "item",
+      idFrom: { href: /\/library\/file\/(libfile_[A-Za-z0-9]+)/ },
+    },
+    {
+      kind: "filter",
+      id: "search-projects",
+      item: 'a[role=option][href$="/project"]',
+      itemKind: "project",
+      idFrom: { href: /\/g\/(g-p-[0-9a-f]{32})/ },
+    },
+    {
+      // Any other result, like a page, has no known time. Whatever else
+      // search learns to find later is hidden too.
+      kind: "remove",
+      id: "search-other",
+      match:
+        '[role=listbox] a[role=option]:not([href*="/c/"], [href*="/library/file/"], [href$="/project"])',
     },
     {
       kind: "collapse-empty",
@@ -189,10 +319,13 @@ export const chatgpt = defineSite({
   // in the container around the scrolling conversation, so it stays in
   // view. The header's title part names the chat, so it's hidden too.
   cover: {
-    // A chat's thread and composer, or a project page's contents.
+    // A chat's thread and composer, or a project page's contents. Any other
+    // blocked page, like Scheduled, is covered across its whole content
+    // area, which doesn't scroll itself. Settings has its own handling.
     target: [
       '[data-app-shell-active-page="true"] [data-request-input-activity-root]',
       '[data-app-shell-active-page="true"] [data-chatgpt-project-conversation-drop-target]',
+      '[data-app-shell-active-page="true"] [data-app-shell-focus-area]:not(:has([data-request-input-activity-root], [data-chatgpt-project-conversation-drop-target], [data-settings-panel]))',
     ].join(", "),
     newChatHref: "/",
     alsoHide: [
@@ -201,26 +334,26 @@ export const chatgpt = defineSite({
   },
   // The pill sits just before the "Temporary chat" button, found by its icon.
   indicator: {
+    // Next to Temporary chat on the home screen, or Share in a chat. Only one
+    // of them shows at a time.
     anchor:
-      'header[data-app-shell-titlebar] button:has(use[href*="icon-incognito"])',
+      'header[data-app-shell-titlebar] :is(button:has(use[href*="icon-incognito"]), [data-chat-share-button])',
   },
   menus: [
     {
       id: "profile",
-      menu: "[role=menu]",
-      trigger: PROFILE_TRIGGER,
+      menu: PROFILE_MENU,
       // "Guest mode" is a copy of Settings, placed right after it.
       template: '[role=menuitem]:has(use[href*="icon-gear"])',
     },
     {
       id: "chat",
-      // Each row's "…" menu, a native popover inside the row.
-      menu: `${CHAT_ROW} [data-native-menu-root] > [role=menu]`,
-      // A copy of the first plain item, Pin, placed right after it. Its icon
-      // is a CSS mask.
-      template:
-        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
-      iconMask: "[data-leading-icon-slot] > span",
+      // Each row's "…" menu. It opens outside the row, linked to the row's
+      // button.
+      menu: "[role=menu]",
+      trigger: `${CHAT_ROW} button[aria-haspopup="menu"]`,
+      // A copy of Pin (or Unpin), placed right after it.
+      template: PIN_ITEM,
       chat: {
         item: CHAT_ROW,
         idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
@@ -228,14 +361,11 @@ export const chatgpt = defineSite({
     },
     {
       id: "chat-header",
-      // The "…" menu in an open chat's header, for the chat open in the tab.
-      // Its button is found by its icon; the menu is placed elsewhere.
+      // The menu in an open chat's header, for the chat open in the tab. Its
+      // button's icon changes with the chat, so any menu button there counts.
       menu: "[role=menu]",
-      trigger:
-        'header[data-app-shell-titlebar] button[aria-haspopup="menu"]:has(use[href*="icon-ellipsis-horizontal"])',
-      // A copy of the first plain item, Pin, placed right after it.
-      template:
-        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
+      trigger: 'header[data-app-shell-titlebar] button[aria-haspopup="menu"]',
+      template: PIN_ITEM,
       chat: "open",
     },
   ],

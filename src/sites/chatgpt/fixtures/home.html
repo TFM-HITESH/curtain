@@ -1,0 +1,80 @@
+<!--
+  ChatGPT's home screen around the message box, written by hand after its real
+  structure (December 2026). The suggestions below the box are personalised:
+  some link to what the owner has been working on. Text and links are made up.
+  The section around the box is invented, to check a section holding the box
+  is never hidden, whatever else it holds.
+-->
+<main>
+  <section data-composer-section>
+    <form>
+      <div contenteditable="true" role="textbox"></div>
+      <div data-dismissible="true" data-composer-mode="chat">
+        <span>A tip next to the box</span>
+      </div>
+    </form>
+  </section>
+  <div data-home-below-composer>
+    <div>
+      <div>
+        <div>
+          <section data-suggestions>
+            <div>
+              <div>
+                <div>
+                  <button
+                    type="button"
+                    data-dismissible="true"
+                    data-composer-mode="chat"
+                    data-state="closed"
+                  >
+                    <span
+                      ><span><span>✦</span></span></span
+                    >
+                    <span>Pick up where you left off on the garden plan</span>
+                  </button>
+                  <button type="button" aria-label="Dismiss suggestion">
+                    <svg aria-hidden="true">
+                      <use href="/cdn/assets/sprites-core.svg#x"></use>
+                    </svg>
+                  </button>
+                </div>
+                <div>
+                  <div>
+                    <button
+                      type="button"
+                      data-dismissible="true"
+                      data-composer-mode="chat"
+                      data-state="closed"
+                    >
+                      <span>Review the open question in your tracker</span>
+                    </button>
+                    <div data-dismissible="true" data-composer-mode="chat">
+                      <span
+                        ><svg aria-hidden="true"><path></path></svg
+                      ></span>
+                      <span
+                        ><a
+                          data-state="closed"
+                          href="https://example.com/tracker/12"
+                          ><span>Tracker item</span></a
+                        ></span
+                      >
+                    </div>
+                  </div>
+                  <button type="button" aria-label="Dismiss suggestion">
+                    <svg aria-hidden="true">
+                      <use href="/cdn/assets/sprites-core.svg#x"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div></div>
+      </div>
+      <div data-placement="below-composer"><div></div></div>
+    </div>
+  </div>
+</main>

@@ -76,3 +76,4 @@ export {
   startSession,
 } from "./state/transitions";
 export type { SessionKind } from "./state/transitions";
+export { isFeatureUpdate } from "./version/version";

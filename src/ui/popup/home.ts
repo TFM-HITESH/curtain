@@ -32,6 +32,8 @@ export type HomeModel =
       readonly healthy: Readonly<Record<SiteId, boolean>>;
       /** Chats chosen to show in Guest mode, per site. */
       readonly marks: Readonly<Record<SiteId, number>>;
+      /** An update brought something new, and "What's new" wasn't opened yet. */
+      readonly whatsNew: boolean;
     };
 
 export interface HomeActions {
@@ -43,6 +45,8 @@ export interface HomeActions {
   readonly report: (site?: SiteId) => void;
   /** Asks for an update, where the browser allows it. */
   readonly checkForUpdate: (() => Promise<UpdateCheck>) | null;
+  /** "What's new" was opened, so its dot can go. */
+  readonly seenWhatsNew: () => void;
 }
 
 export interface HomeOptions {
@@ -271,12 +275,17 @@ function shownInGuest(
 }
 
 function menuGroups(
-  { text, extensionId, welcomeUrl }: HomeOptions,
+  { text, extensionId, welcomeUrl, actions }: HomeOptions,
   report: () => void,
 ): MenuItem[][] {
   return [
     [
-      { label: text.whatsNew, href: LINKS.whatsNew, icon: ICONS.sparkle },
+      {
+        label: text.whatsNew,
+        href: LINKS.whatsNew,
+        icon: ICONS.sparkle,
+        onOpen: actions.seenWhatsNew,
+      },
       { label: text.help, href: LINKS.help, icon: ICONS.help },
       { label: text.welcomeTour, href: welcomeUrl, icon: ICONS.video },
     ],
@@ -313,8 +322,17 @@ function footer({
   extensionId,
   actions,
 }: HomeOptions): HTMLElement {
-  const link = (label: string, href: string) =>
-    h("a", { href, target: "_blank", rel: "noreferrer" }, label);
+  const link = (label: string, href: string, onClick?: () => void) =>
+    h(
+      "a",
+      {
+        href,
+        target: "_blank",
+        rel: "noreferrer",
+        ...(onClick ? { onClick } : {}),
+      },
+      label,
+    );
   return h(
     "footer",
     { "data-foot": true },
@@ -337,6 +355,7 @@ function footer({
     link(
       `${fill(text.version, { version })} · ${text.whatsNew}`,
       LINKS.whatsNew,
+      actions.seenWhatsNew,
     ),
   );
 }
@@ -359,6 +378,7 @@ export function renderHome(
             menuGroups(options, () => {
               options.actions.report();
             }),
+            model.whatsNew,
           ),
         )
       : header(options.text),

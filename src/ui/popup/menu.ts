@@ -18,6 +18,8 @@ export interface MenuLink extends MenuBase {
   readonly href: string;
   /** Marks links that leave for another site, like the store. */
   readonly external?: boolean;
+  /** Called as the link opens, besides opening it. */
+  readonly onOpen?: () => void;
 }
 
 /** Something to do inside the popup. */
@@ -28,10 +30,13 @@ export interface MenuAction extends MenuBase {
 export type MenuItem = MenuLink | MenuAction;
 
 const MENU_ID = "curtain-more-menu";
+const NEWS_ID = "curtain-more-news";
 
+/** With `news`, a dot on the button says something new is in the menu. */
 export function moreMenu(
   text: PopupText,
   groups: readonly (readonly MenuItem[])[],
+  news = false,
 ): HTMLElement {
   const items = groups.map((group) =>
     group.map((item): HTMLElement => {
@@ -64,6 +69,7 @@ export function moreMenu(
           "data-menu-item": true,
           onClick: () => {
             close(false);
+            link.onOpen?.();
           },
         },
         icon(link.icon),
@@ -107,6 +113,8 @@ export function moreMenu(
       "aria-haspopup": "menu",
       "aria-expanded": "false",
       "aria-controls": MENU_ID,
+      // The dot can't be seen by screen readers, so it's said in words.
+      "aria-describedby": news ? NEWS_ID : false,
       onClick: () => {
         if (menu.hidden) open();
         else close(true);
@@ -119,9 +127,16 @@ export function moreMenu(
       },
     },
     icon(ICONS.more, 18),
+    news && h("span", { "data-news-dot": true }),
   );
 
-  const root = h("div", { "data-more": true }, button, menu);
+  const root = h(
+    "div",
+    { "data-more": true },
+    button,
+    news && h("span", { id: NEWS_ID, "data-visually-hidden": true }, text.news),
+    menu,
+  );
   const doc = root.ownerDocument;
 
   function onPointerDown(event: Event) {

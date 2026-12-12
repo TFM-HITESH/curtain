@@ -207,6 +207,57 @@ describe("ChatGPT", () => {
   });
 });
 
+describe("ChatGPT's search, across every kind of result", () => {
+  const response: unknown = JSON.parse(
+    readFileSync(join(here, "fixtures", "library-response.json"), "utf8"),
+  );
+  const source = chatgpt.data?.[0];
+  const times = new Map(
+    source ? extractTimes(response, source.id ?? "id", source.createdAt) : [],
+  );
+  const result = (href: string) =>
+    document.querySelector(`a[role=option][href^="${href}"]`);
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const visible = (element: Element | null) =>
+    shown(element) && !removed().some((hidden) => hidden === element);
+
+  it("shows chats, files and projects from the session", () => {
+    start(
+      fixture("search-all"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    expect(visible(result(`/c/${ids.recentNew}`))).toBe(true);
+    expect(
+      visible(result("/library/file/libfile_00000000000000000000000000000002")),
+    ).toBe(true);
+    expect(visible(result(`/g/${ids.projectNew}/project`))).toBe(true);
+  });
+
+  it("hides older ones, files with no known time, and everything else", () => {
+    start(
+      fixture("search-all"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    for (const href of [
+      `/c/${ids.recentOld}`,
+      "/library/file/libfile_00000000000000000000000000000001",
+      "/library/file/libfile_00000000000000000000000000000009",
+      `/g/${ids.projectOld}-garden/project`,
+      "/library/d/",
+      "/something-new/",
+    ]) {
+      const element = result(href);
+      expect(element, href).not.toBeNull();
+      expect(visible(element), href).toBe(false);
+    }
+  });
+});
+
 describe("ChatGPT's profile menu", () => {
   const icon = (item: Element | null | undefined) =>
     item?.querySelector("use")?.getAttribute("href")?.split("#codex-icon-")[1];
@@ -236,6 +287,12 @@ describe("ChatGPT's profile menu", () => {
     // Only the profile menu gets it.
     expect(
       document.querySelector("#radix-\\:r9\\: [data-curtain-menu-item]"),
+    ).toBeNull();
+    // It opens from the sidebar's foot, not the rail.
+    expect(
+      document
+        .querySelector('[aria-controls="radix-:r1:"]')
+        ?.closest("[data-app-navigation-rail]"),
     ).toBeNull();
     menus.stop();
   });
@@ -299,7 +356,7 @@ describe("ChatGPT's chat menus", () => {
     expect(itemFor).toHaveBeenCalledWith("chat", { chatId });
     expect(itemFor).not.toHaveBeenCalledWith("profile", expect.anything());
     const items = [
-      ...document.querySelectorAll("[role=menu] > [role=menuitem]"),
+      ...document.querySelectorAll("#radix-row-menu > [role=menuitem]"),
     ];
     const ours = items.findIndex((item) =>
       item.hasAttribute("data-curtain-menu-item"),
@@ -308,13 +365,32 @@ describe("ChatGPT's chat menus", () => {
     expect(items[0]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
     expect(element?.textContent.trim()).toBe("Show in guest mode");
-    const mask = element?.querySelector<HTMLElement>(
-      "[data-leading-icon-slot] > span",
-    );
-    expect(mask?.style.getPropertyValue("mask-image")).toContain(
-      "data:image/svg+xml",
-    );
+    expect(element?.hasAttribute("aria-keyshortcuts")).toBe(false);
+    expect(element?.querySelectorAll("use")).toHaveLength(0);
+    // The "Move to project" submenu has no Pin, so it's left alone.
+    expect(
+      document.querySelector("#radix-move-menu [data-curtain-menu-item]"),
+    ).toBeNull();
     menus.stop();
+  });
+
+  it("keep only New project in Move to project, in Guest mode", () => {
+    document.body.innerHTML = fixture("chat-menu");
+    const removed = chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+    const label = (item: Element) => item.textContent.trim();
+    const move = [
+      ...document.querySelectorAll("#radix-move-menu > [role=menuitem]"),
+    ];
+    expect(move.filter((item) => !removed.includes(item)).map(label)).toEqual([
+      "New project",
+    ]);
+    // The chat's own menu keeps every item, Move to project included.
+    for (const item of document.querySelectorAll(
+      "#radix-row-menu > [role=menuitem]",
+    ))
+      expect(removed).not.toContain(item);
   });
 
   it("include the header menu of the chat open in the tab", () => {
@@ -338,7 +414,9 @@ describe("ChatGPT's chat menus", () => {
     const ours = items.findIndex((item) =>
       item.hasAttribute("data-curtain-menu-item"),
     );
-    expect(ours).toBe(1);
+    // Rename comes first now; ours goes right after Pin.
+    expect(ours).toBe(2);
+    expect(items[1]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
     expect(element?.textContent.trim()).toBe("Show in guest mode");
     // Pin's shortcut stays Pin's.
@@ -442,8 +520,26 @@ describe("ChatGPT's message box list", () => {
   it("doesn't render the owner's apps in Guest mode", () => {
     document.body.innerHTML = fixture("composer-menu");
     expect(
-      removed().map((element) => element.getAttribute("data-app")),
+      removed().flatMap((element) => element.getAttribute("data-app") ?? []),
     ).toEqual(["calendar", "notes", "unlabelled"]);
+  });
+
+  it("doesn't render the owner's skills in Guest mode", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    const skill = document.querySelector('[data-app="skill"]');
+    expect(removed().some((element) => element.contains(skill))).toBe(true);
+  });
+
+  it("doesn't list the owner's projects", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    for (const selector of [
+      '[data-test="projects-entry"]',
+      '[data-test="project"]',
+    ]) {
+      const element = document.querySelector(selector);
+      expect(element).not.toBeNull();
+      expect(removed().some((hidden) => hidden.contains(element))).toBe(true);
+    }
   });
 
   it("keeps uploading files and ChatGPT's own tools", () => {
@@ -466,6 +562,15 @@ describe("ChatGPT's Guest mode pill", () => {
     );
     // The pill goes before it, the default.
     expect(chatgpt.indicator?.position).toBeUndefined();
+  });
+
+  it("anchors on Share in a chat, where there's no Temporary chat", () => {
+    document.body.innerHTML = fixture("chat-header");
+    const anchor = chatgpt.indicator
+      ? document.querySelectorAll(chatgpt.indicator.anchor)
+      : [];
+    expect(anchor).toHaveLength(1);
+    expect(anchor[0]?.hasAttribute("data-chat-share-button")).toBe(true);
   });
 
   it("takes ChatGPT's own colours", () => {
@@ -513,6 +618,29 @@ describe("ChatGPT's cover", () => {
       area?.querySelector("[data-app-action-timeline-scroll]"),
     ).not.toBeNull();
     expect(chatgpt.cover?.newChatHref).toBe("/");
+  });
+
+  it("covers the Scheduled page whole, whatever is on it", () => {
+    expect(past("/scheduled")).toBe(true);
+    expect(past("/scheduled/")).toBe(true);
+    expect(past("/scheduled-reports")).toBe(false);
+    document.body.innerHTML = fixture("scheduled");
+    const target = chatgpt.cover
+      ? document.querySelectorAll(chatgpt.cover.target)
+      : [];
+    expect(target).toHaveLength(1);
+    expect(target[0]?.querySelectorAll("[role=row]")).toHaveLength(2);
+  });
+
+  it("covers only the conversation or project, not the area around it", () => {
+    for (const name of ["chat", "project-page", "settings"]) {
+      document.body.innerHTML = fixture(name);
+      const target = chatgpt.cover
+        ? [...document.querySelectorAll(chatgpt.cover.target)]
+        : [];
+      for (const element of target)
+        expect(element.hasAttribute("data-app-shell-focus-area")).toBe(false);
+    }
   });
 
   it("hides the header's title, but not its other buttons", () => {
@@ -577,7 +705,40 @@ describe("ChatGPT's settings", () => {
   });
 });
 
-describe("ChatGPT's library and scheduled tasks", () => {
+describe("ChatGPT's Images page", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const tile = (name: string) =>
+    document.querySelector(`[data-tile="${name}"]`);
+
+  it("doesn't render the owner's own images in Guest mode", () => {
+    document.body.innerHTML = fixture("images");
+    expect(removed()).toContain(tile("own-1"));
+    expect(removed()).toContain(tile("own-2"));
+  });
+
+  it("drops the spinner under the owner's images, not the feed's", () => {
+    document.body.innerHTML = fixture("images");
+    const loader = (name: string) =>
+      document.querySelector(`[data-loader="${name}"]`);
+    expect(removed()).toContain(loader("yours"));
+    expect(removed()).not.toContain(loader("discover"));
+  });
+
+  it("keeps ChatGPT's public feed, and images in a chat", () => {
+    document.body.innerHTML = fixture("images");
+    for (const name of ["public-1", "public-2", "in-chat"]) {
+      const element = tile(name);
+      expect(element).not.toBeNull();
+      for (const hidden of removed())
+        expect(hidden === element || hidden.contains(element)).toBe(false);
+    }
+  });
+});
+
+describe("ChatGPT's library", () => {
   const response: unknown = JSON.parse(
     readFileSync(join(here, "fixtures", "library-response.json"), "utf8"),
   );
@@ -623,14 +784,118 @@ describe("ChatGPT's library and scheduled tasks", () => {
     expect(rows).toHaveLength(2);
     for (const row of rows) expect(shown(row)).toBe(false);
   });
+});
 
-  it("doesn't render scheduled tasks in Guest mode", () => {
-    document.body.innerHTML = fixture("library");
+describe("ChatGPT's apps and skills", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const kept = (element: Element | null) =>
+    element !== null && !removed().some((hidden) => hidden.contains(element));
+
+  it("keeps ChatGPT's own pages in the More menu, not the owner's apps", () => {
+    document.body.innerHTML = fixture("more-menu");
+    const items = [...document.querySelectorAll("[role=menuitem]")];
+    expect(items.filter(kept).map((item) => item.textContent.trim())).toEqual([
+      "Images",
+      "Sites",
+      "Scheduled",
+      "Maps",
+      "Customize sidebar",
+    ]);
+  });
+
+  it("hides the owner's skills on the Skills page, not the directory", () => {
+    document.body.innerHTML = fixture("skills");
+    expect(kept(document.querySelector('[data-test="installed"]'))).toBe(false);
+    for (const card of document.querySelectorAll(
+      '[data-test="installed-collection"] [role=button]',
+    ))
+      expect(kept(card)).toBe(false);
+    expect(kept(document.querySelector('[data-test="directory"]'))).toBe(true);
+    expect(kept(document.querySelector('[data-test="public-skill"]'))).toBe(
+      true,
+    );
+    expect(kept(document.querySelector("[role=tablist]"))).toBe(true);
+  });
+});
+
+describe("ChatGPT's project picker", () => {
+  it("lists only projects made during the session, and New project", () => {
+    start(fixture("project-picker"));
+    const options = [...document.querySelectorAll("[role=option]")];
+    expect(
+      options.filter(shown).map((option) => option.getAttribute("data-value")),
+    ).toEqual(["New project", "g-p-6b0ad0500000800080000000000000a1"]);
+  });
+});
+
+describe("ChatGPT's Work mode", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const kept = (element: Element | null) =>
+    element !== null && !removed().some((hidden) => hidden.contains(element));
+
+  it("hides the owner's suggestions, files and apps", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(
+      kept(document.querySelector("[data-work-onboarding-carousel]")),
+    ).toBe(false);
+    expect(kept(document.querySelector('[data-test="files"]'))).toBe(false);
+    for (const app of document.querySelectorAll(
+      '[data-test="plugins"] [role=menuitemcheckbox]',
+    ))
+      expect(kept(app)).toBe(false);
+  });
+
+  it("keeps adding apps from the public directory", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(kept(document.querySelector('[data-test="add"]'))).toBe(true);
+    for (const item of document.querySelectorAll(
+      '[data-test="directory"] [role=menuitem]',
+    ))
+      expect(kept(item)).toBe(true);
+  });
+});
+
+describe("ChatGPT's account", () => {
+  it("isn't named at the foot of the sidebar", () => {
+    document.body.innerHTML = fixture("sidebar-footer");
     const removed = chatgpt.surfaces
       .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
       .flatMap((match) => [...document.querySelectorAll(match)]);
-    expect(removed).toContain(
-      document.querySelector("[data-scheduled-tasks-main]"),
-    );
+    const hidden = (element: Element | null) =>
+      removed.some((match) => match.contains(element));
+    expect(hidden(document.querySelector('[data-test="name"]'))).toBe(true);
+    expect(hidden(document.querySelector('[data-test="plan"]'))).toBe(true);
+    expect(hidden(document.querySelector("img"))).toBe(false);
+    expect(hidden(document.querySelector("button"))).toBe(false);
+  });
+
+  it("covers Dot, which greets the owner by name", () => {
+    for (const path of ["/dots", "/dots/home"])
+      expect(showsPastContent(chatgpt, path, null, START)).toBe(true);
+    expect(showsPastContent(chatgpt, "/dotsy", () => true, START)).toBe(false);
+  });
+});
+
+describe("ChatGPT's home screen", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+
+  it("doesn't render the personalised suggestions in Guest mode", () => {
+    document.body.innerHTML = fixture("home");
+    expect(removed()).toContain(document.querySelector("[data-suggestions]"));
+  });
+
+  it("never hides the message box, whatever sits next to it", () => {
+    document.body.innerHTML = fixture("home");
+    const box = document.querySelector("[contenteditable]");
+    for (const element of removed()) expect(element.contains(box)).toBe(false);
   });
 });

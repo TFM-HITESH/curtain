@@ -29,6 +29,7 @@ function render(
     openMarked: vi.fn(),
     report: vi.fn(),
     checkForUpdate,
+    seenWhatsNew: vi.fn(),
   };
   document.body.append(
     renderHome(model, {
@@ -48,6 +49,20 @@ const button = (name: string) =>
   );
 const text = () => document.body.textContent;
 
+/** Clicks a link without following it, so the test stays offline. */
+function openLink(link: Element | undefined) {
+  link?.addEventListener(
+    "click",
+    (event) => {
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  link?.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true }),
+  );
+}
+
 describe("renderHome", () => {
   describe("on a chat site", () => {
     const model: HomeModel = {
@@ -55,6 +70,7 @@ describe("renderHome", () => {
       current: { site: "claude", host: "claude.ai" },
       healthy: allHealthy,
       marks: noMarks,
+      whatsNew: false,
     };
 
     it("names the site and offers the switch", () => {
@@ -134,6 +150,7 @@ describe("renderHome", () => {
         current: null,
         healthy: { ...allHealthy, gemini: false },
         marks: noMarks,
+        whatsNew: false,
       });
       const rows = [...document.querySelectorAll("[data-site-row]")];
       expect(rows.map((row) => row.textContent)).toEqual([
@@ -183,6 +200,7 @@ describe("renderHome", () => {
               openMarked: vi.fn(),
               report: vi.fn(),
               checkForUpdate: vi.fn(),
+              seenWhatsNew: vi.fn(),
             },
           },
         ),
@@ -200,6 +218,7 @@ describe("home extras while Guest mode is off", () => {
     current: { site: "claude", host: "claude.ai" },
     healthy: allHealthy,
     marks: { chatgpt: 0, claude: 2, gemini: 0 },
+    whatsNew: false,
   };
 
   it("shows how many chats are shown on this site, leading to the list", () => {
@@ -240,6 +259,27 @@ describe("home extras while Guest mode is off", () => {
       ["Rate", "https://chromewebstore.google.com/detail/abc/reviews"],
       ["v1.2.0 · What's new", "https://github.com/TFM-HITESH/curtain/releases"],
     ]);
+  });
+
+  it("shows a dot on ⋯ after an update until What's new is opened", () => {
+    render(model);
+    expect(document.querySelector("[data-news-dot]")).toBeNull();
+    document.body.replaceChildren();
+
+    const { seenWhatsNew } = render({ ...model, whatsNew: true });
+    expect(document.querySelector("[data-news-dot]")).not.toBeNull();
+    openLink(
+      [...document.querySelectorAll("[role=menuitem]")].find(
+        (item) => item.textContent === "What's new",
+      ),
+    );
+    expect(seenWhatsNew).toHaveBeenCalledOnce();
+    openLink(
+      [...document.querySelectorAll("footer a")].find((link) =>
+        link.textContent.endsWith("What's new"),
+      ),
+    );
+    expect(seenWhatsNew).toHaveBeenCalledTimes(2);
   });
 
   it("leaves all of that out while Guest mode is on", () => {
