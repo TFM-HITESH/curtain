@@ -27,15 +27,18 @@ const SETTINGS_ALLOWED = [
   "keyboard-shortcuts",
 ];
 
-// The profile menu opens from the avatar at the bottom of the left rail. Its
-// items have no names in the markup, so they're told apart by their icons,
-// which come from a sprite with stable names.
-const PROFILE_TRIGGER =
-  'nav[data-app-navigation-rail] button[aria-haspopup="menu"]:has(img)';
-const PROFILE_MENU = '[role=menu]:has(use[href*="icon-gear"])';
+// The profile menu opens from the avatar, at the bottom of the sidebar or in
+// the rail beside it when the sidebar is closed. It's found by what it holds,
+// Settings and Log out, not by where it opens from. Its items have no names in
+// the markup, so they're told apart by their icons, which come from a sprite
+// with stable names.
+const PROFILE_MENU =
+  '[role=menu]:has(use[href*="icon-gear"]):has(use[href*="icon-open-base-arrow-forward"])';
 const profileItem = (icon: string) =>
   `${PROFILE_MENU} [role=menuitem]:has(use[href*="${icon}"])`;
 const PROJECT = 'div[data-sidebar-project-container-id^="project:"]';
+// A chat menu's Pin item, or Unpin for a pinned chat.
+const PIN_ITEM = '[role=menuitem]:has(use[href*="icon-pin"])';
 
 export const chatgpt = defineSite({
   id: "chatgpt",
@@ -154,6 +157,14 @@ export const chatgpt = defineSite({
       id: "account",
       match: `${PROFILE_MENU} [role=menuitem][aria-haspopup=menu]:has(img)`,
     },
+    {
+      // "Move to project" lists every project, with no IDs to date them by.
+      // Only "New project" stays; the submenu is the one holding it.
+      kind: "remove",
+      id: "move-to-project",
+      match:
+        '[role=menu]:has(use[href*="icon-folder-badge-plus"]) [role=menuitem]:has(use[href*="icon-folder-light"])',
+    },
     { kind: "remove", id: "upgrade", match: profileItem("icon-sparkles") },
     {
       kind: "remove",
@@ -247,20 +258,18 @@ export const chatgpt = defineSite({
   menus: [
     {
       id: "profile",
-      menu: "[role=menu]",
-      trigger: PROFILE_TRIGGER,
+      menu: PROFILE_MENU,
       // "Guest mode" is a copy of Settings, placed right after it.
       template: '[role=menuitem]:has(use[href*="icon-gear"])',
     },
     {
       id: "chat",
-      // Each row's "…" menu, a native popover inside the row.
-      menu: `${CHAT_ROW} [data-native-menu-root] > [role=menu]`,
-      // A copy of the first plain item, Pin, placed right after it. Its icon
-      // is a CSS mask.
-      template:
-        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
-      iconMask: "[data-leading-icon-slot] > span",
+      // Each row's "…" menu. It opens outside the row, linked to the row's
+      // button.
+      menu: "[role=menu]",
+      trigger: `${CHAT_ROW} button[aria-haspopup="menu"]`,
+      // A copy of Pin (or Unpin), placed right after it.
+      template: PIN_ITEM,
       chat: {
         item: CHAT_ROW,
         idFrom: { attribute: "data-sidebar-archive-chatgpt-id" },
@@ -268,14 +277,11 @@ export const chatgpt = defineSite({
     },
     {
       id: "chat-header",
-      // The "…" menu in an open chat's header, for the chat open in the tab.
-      // Its button is found by its icon; the menu is placed elsewhere.
+      // The menu in an open chat's header, for the chat open in the tab. Its
+      // button's icon changes with the chat, so any menu button there counts.
       menu: "[role=menu]",
-      trigger:
-        'header[data-app-shell-titlebar] button[aria-haspopup="menu"]:has(use[href*="icon-ellipsis-horizontal"])',
-      // A copy of the first plain item, Pin, placed right after it.
-      template:
-        "[role=menuitem]:not([aria-haspopup]):has([data-leading-icon-slot])",
+      trigger: 'header[data-app-shell-titlebar] button[aria-haspopup="menu"]',
+      template: PIN_ITEM,
       chat: "open",
     },
   ],
