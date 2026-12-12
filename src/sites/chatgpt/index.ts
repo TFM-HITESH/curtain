@@ -260,6 +260,15 @@ export const chatgpt = defineSite({
         "[data-sidebar-navigation-root] div:has(> button[aria-haspopup=menu]:empty) > div:has(img) span:not(:has(*))",
     },
     {
+      // The suggestions below the home screen's message box are personalised,
+      // some linking to what the owner has been working on, so they aren't
+      // rendered. A section holding the message box itself is never hidden.
+      kind: "remove",
+      id: "home-suggestions",
+      match:
+        "section:has([data-dismissible][data-composer-mode]):not(:has(form, textarea))",
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',
