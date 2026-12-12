@@ -520,8 +520,26 @@ describe("ChatGPT's message box list", () => {
   it("doesn't render the owner's apps in Guest mode", () => {
     document.body.innerHTML = fixture("composer-menu");
     expect(
-      removed().map((element) => element.getAttribute("data-app")),
+      removed().flatMap((element) => element.getAttribute("data-app") ?? []),
     ).toEqual(["calendar", "notes", "unlabelled"]);
+  });
+
+  it("doesn't render the owner's skills in Guest mode", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    const skill = document.querySelector('[data-app="skill"]');
+    expect(removed().some((element) => element.contains(skill))).toBe(true);
+  });
+
+  it("doesn't list the owner's projects", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    for (const selector of [
+      '[data-test="projects-entry"]',
+      '[data-test="project"]',
+    ]) {
+      const element = document.querySelector(selector);
+      expect(element).not.toBeNull();
+      expect(removed().some((hidden) => hidden.contains(element))).toBe(true);
+    }
   });
 
   it("keeps uploading files and ChatGPT's own tools", () => {
@@ -544,6 +562,15 @@ describe("ChatGPT's Guest mode pill", () => {
     );
     // The pill goes before it, the default.
     expect(chatgpt.indicator?.position).toBeUndefined();
+  });
+
+  it("anchors on Share in a chat, where there's no Temporary chat", () => {
+    document.body.innerHTML = fixture("chat-header");
+    const anchor = chatgpt.indicator
+      ? document.querySelectorAll(chatgpt.indicator.anchor)
+      : [];
+    expect(anchor).toHaveLength(1);
+    expect(anchor[0]?.hasAttribute("data-chat-share-button")).toBe(true);
   });
 
   it("takes ChatGPT's own colours", () => {
@@ -756,5 +783,50 @@ describe("ChatGPT's library", () => {
     const rows = document.querySelectorAll('[data-library-item="true"]');
     expect(rows).toHaveLength(2);
     for (const row of rows) expect(shown(row)).toBe(false);
+  });
+});
+
+describe("ChatGPT's apps and skills", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const kept = (element: Element | null) =>
+    element !== null && !removed().some((hidden) => hidden.contains(element));
+
+  it("keeps ChatGPT's own pages in the More menu, not the owner's apps", () => {
+    document.body.innerHTML = fixture("more-menu");
+    const items = [...document.querySelectorAll("[role=menuitem]")];
+    expect(items.filter(kept).map((item) => item.textContent.trim())).toEqual([
+      "Images",
+      "Sites",
+      "Scheduled",
+      "Maps",
+      "Customize sidebar",
+    ]);
+  });
+
+  it("hides the owner's skills on the Skills page, not the directory", () => {
+    document.body.innerHTML = fixture("skills");
+    expect(kept(document.querySelector('[data-test="installed"]'))).toBe(false);
+    for (const card of document.querySelectorAll(
+      '[data-test="installed-collection"] [role=button]',
+    ))
+      expect(kept(card)).toBe(false);
+    expect(kept(document.querySelector('[data-test="directory"]'))).toBe(true);
+    expect(kept(document.querySelector('[data-test="public-skill"]'))).toBe(
+      true,
+    );
+    expect(kept(document.querySelector("[role=tablist]"))).toBe(true);
+  });
+});
+
+describe("ChatGPT's project picker", () => {
+  it("lists only projects made during the session, and New project", () => {
+    start(fixture("project-picker"));
+    const options = [...document.querySelectorAll("[role=option]")];
+    expect(
+      options.filter(shown).map((option) => option.getAttribute("data-value")),
+    ).toEqual(["New project", "g-p-6b0ad0500000800080000000000000a1"]);
   });
 });

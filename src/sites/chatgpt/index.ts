@@ -187,6 +187,47 @@ export const chatgpt = defineSite({
         '[data-composer-overlay-floating-ui] [data-mention-section-id="plugins"] [data-list-navigation-item]:is([data-plugin-impression-id], :not(:has(svg)))',
     },
     {
+      // The "+" list's skills section holds the owner's installed skills.
+      kind: "remove",
+      id: "composer-skills",
+      match:
+        '[data-composer-overlay-floating-ui] [data-mention-section-id="skills"]',
+    },
+    {
+      // The sidebar and its More menu list ChatGPT's own pages as "builtin:"
+      // destinations, followed by the owner's connected apps.
+      kind: "remove",
+      id: "sidebar-apps",
+      match:
+        '[data-sidebar-destination]:not([data-sidebar-destination^="builtin:"])',
+    },
+    {
+      // The Skills page's Installed section, and the owner's skills wherever
+      // they're listed: cards with a picture and a menu. Public skills in the
+      // directory have neither.
+      kind: "remove",
+      id: "installed-skills",
+      match:
+        '[data-app-shell-active-page="true"] section:has(a[href*="collection=installed"]):not(:has(section)), [data-app-shell-active-page="true"] section [role=button]:has(img):has([aria-haspopup=menu])',
+    },
+    {
+      // Work mode's project picker. Options carry the project's ID; "New
+      // project" has none and stays.
+      kind: "filter",
+      id: "project-picker",
+      item: '[data-slot=popover-content] [role=option][data-value^="g-p-"]',
+      itemKind: "project",
+      idFrom: { attribute: "data-value", match: /^(g-p-[0-9a-f]{32})$/ },
+    },
+    {
+      // The "+" list's Projects entry opens a list of every project, with no
+      // IDs to date them by, so both the entry and the list are hidden.
+      kind: "remove",
+      id: "composer-projects",
+      match:
+        '[data-composer-overlay-floating-ui] :is([data-mention-section-id="chatgpt-projects"], [data-mention-section-id="chatgpt-primary"] [data-list-navigation-item]:has(use[href*="icon-folder"]))',
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',
@@ -252,8 +293,10 @@ export const chatgpt = defineSite({
   },
   // The pill sits just before the "Temporary chat" button, found by its icon.
   indicator: {
+    // Next to Temporary chat on the home screen, or Share in a chat. Only one
+    // of them shows at a time.
     anchor:
-      'header[data-app-shell-titlebar] button:has(use[href*="icon-incognito"])',
+      'header[data-app-shell-titlebar] :is(button:has(use[href*="icon-incognito"]), [data-chat-share-button])',
   },
   menus: [
     {

@@ -1,0 +1,56 @@
+<!--
+  Work mode's project picker, written by hand after ChatGPT's real structure
+  (December 2026): a popover opened from the message box, with a search field
+  and one option per project. Text and IDs are made up.
+-->
+<button
+  type="button"
+  aria-label="Choose project"
+  data-chatgpt-project-picker="true"
+  aria-haspopup="dialog"
+  aria-expanded="true"
+  data-state="open"
+  data-slot="popover-trigger"
+></button>
+<div
+  data-side="bottom"
+  data-state="open"
+  role="dialog"
+  data-slot="popover-content"
+>
+  <div cmdk-root="">
+    <input cmdk-input="" role="combobox" type="text" value="" />
+    <div cmdk-list="" role="listbox">
+      <div
+        role="option"
+        data-value="New project"
+        cmdk-item=""
+        aria-selected="false"
+      >
+        <span>New project</span>
+      </div>
+      <div
+        role="option"
+        data-value="g-p-6b0ad0500000800080000000000000a1"
+        cmdk-item=""
+        aria-selected="false"
+      >
+        <svg aria-hidden="true">
+          <use href="/cdn/assets/icons.svg#codex-icon-folder-light-16"></use>
+        </svg>
+        <span>New project from today</span>
+      </div>
+      <div
+        role="option"
+        data-value="g-p-6b0970c00000800080000000000000a2"
+        cmdk-item=""
+        aria-selected="false"
+      >
+        <svg aria-hidden="true">
+          <use href="/cdn/assets/icons.svg#codex-icon-folder-light-16"></use>
+        </svg>
+        <span>Old project</span>
+      </div>
+    </div>
+  </div>
+</div>

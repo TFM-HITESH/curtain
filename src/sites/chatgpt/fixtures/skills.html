@@ -1,0 +1,78 @@
+<!--
+  ChatGPT's Skills page, written by hand after its real structure (December
+  2026). An "Installed" section lists the owner's skills, each a card with a
+  picture and a menu; the directory below lists public skills without either.
+  "?collection=installed" shows the same cards on their own. Text is made up.
+-->
+<div data-app-shell-active-page="true">
+  <div data-app-shell-inline-page-header="true">
+    <h1>Skills</h1>
+    <div role="tablist" aria-label="Browse plugins or skills">
+      <button type="button" role="tab" aria-selected="false">Plugins</button>
+      <button type="button" role="tab" aria-selected="true">Skills</button>
+    </div>
+  </div>
+  <div>
+    <section data-test="installed">
+      <h2><a href="/skills?collection=installed">Installed</a></h2>
+      <div>
+        <div role="button">
+          <div>
+            <span><img src="/skill-1.png" alt="" /></span>
+            <div>
+              <div><div>Example skill</div></div>
+              <div>
+                <div role="presentation">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    data-state="closed"
+                  >
+                    <span>…</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section data-test="directory">
+      <h2>Featured</h2>
+      <div>
+        <div role="button" data-test="public-skill">
+          <svg aria-hidden="true"></svg>
+          <div>Example public skill</div>
+          <button type="button" aria-label="Add">+</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div data-test="installed-collection">
+    <section>
+      <div>
+        <div role="button">
+          <div>
+            <span><img src="/skill-1.png" alt="" /></span>
+            <div>
+              <div><div>Example skill</div></div>
+              <div>
+                <div role="presentation">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    data-state="closed"
+                  >
+                    <span>…</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
