@@ -860,3 +860,24 @@ describe("ChatGPT's Work mode", () => {
       expect(kept(item)).toBe(true);
   });
 });
+
+describe("ChatGPT's account", () => {
+  it("isn't named at the foot of the sidebar", () => {
+    document.body.innerHTML = fixture("sidebar-footer");
+    const removed = chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+    const hidden = (element: Element | null) =>
+      removed.some((match) => match.contains(element));
+    expect(hidden(document.querySelector('[data-test="name"]'))).toBe(true);
+    expect(hidden(document.querySelector('[data-test="plan"]'))).toBe(true);
+    expect(hidden(document.querySelector("img"))).toBe(false);
+    expect(hidden(document.querySelector("button"))).toBe(false);
+  });
+
+  it("covers Dot, which greets the owner by name", () => {
+    for (const path of ["/dots", "/dots/home"])
+      expect(showsPastContent(chatgpt, path, null, START)).toBe(true);
+    expect(showsPastContent(chatgpt, "/dotsy", () => true, START)).toBe(false);
+  });
+});
