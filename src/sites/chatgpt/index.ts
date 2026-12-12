@@ -170,6 +170,30 @@ export const chatgpt = defineSite({
       idFrom: chatLink,
     },
     {
+      // Search also finds files and images, whose times come from the
+      // library's own data, like Space's.
+      kind: "filter",
+      id: "search-files",
+      item: 'a[role=option][href*="/library/file/"]',
+      itemKind: "item",
+      idFrom: { href: /\/library\/file\/(libfile_[A-Za-z0-9]+)/ },
+    },
+    {
+      kind: "filter",
+      id: "search-projects",
+      item: 'a[role=option][href$="/project"]',
+      itemKind: "project",
+      idFrom: { href: /\/g\/(g-p-[0-9a-f]{32})/ },
+    },
+    {
+      // Any other result, like a page, has no known time. Whatever else
+      // search learns to find later is hidden too.
+      kind: "remove",
+      id: "search-other",
+      match:
+        '[role=listbox] a[role=option]:not([href*="/c/"], [href*="/library/file/"], [href$="/project"])',
+    },
+    {
       kind: "collapse-empty",
       id: "search-groups",
       group: "[role=listbox] li[role=group]",

@@ -207,6 +207,57 @@ describe("ChatGPT", () => {
   });
 });
 
+describe("ChatGPT's search, across every kind of result", () => {
+  const response: unknown = JSON.parse(
+    readFileSync(join(here, "fixtures", "library-response.json"), "utf8"),
+  );
+  const source = chatgpt.data?.[0];
+  const times = new Map(
+    source ? extractTimes(response, source.id ?? "id", source.createdAt) : [],
+  );
+  const result = (href: string) =>
+    document.querySelector(`a[role=option][href^="${href}"]`);
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const visible = (element: Element | null) =>
+    shown(element) && !removed().some((hidden) => hidden === element);
+
+  it("shows chats, files and projects from the session", () => {
+    start(
+      fixture("search-all"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    expect(visible(result(`/c/${ids.recentNew}`))).toBe(true);
+    expect(
+      visible(result("/library/file/libfile_00000000000000000000000000000002")),
+    ).toBe(true);
+    expect(visible(result(`/g/${ids.projectNew}/project`))).toBe(true);
+  });
+
+  it("hides older ones, files with no known time, and everything else", () => {
+    start(
+      fixture("search-all"),
+      createGuestState(START),
+      (id) => times.get(id) ?? null,
+    );
+    for (const href of [
+      `/c/${ids.recentOld}`,
+      "/library/file/libfile_00000000000000000000000000000001",
+      "/library/file/libfile_00000000000000000000000000000009",
+      `/g/${ids.projectOld}-garden/project`,
+      "/library/d/",
+      "/something-new/",
+    ]) {
+      const element = result(href);
+      expect(element, href).not.toBeNull();
+      expect(visible(element), href).toBe(false);
+    }
+  });
+});
+
 describe("ChatGPT's profile menu", () => {
   const icon = (item: Element | null | undefined) =>
     item?.querySelector("use")?.getAttribute("href")?.split("#codex-icon-")[1];
