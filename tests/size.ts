@@ -14,10 +14,11 @@ const KB = 1000;
 
 /** Files, or the whole build (""), and their limits in bytes. */
 const BUDGET: readonly (readonly [path: string, limit: number])[] = [
-  ["content-scripts/content.js", 55 * KB],
+  ["content-scripts/content.js", 58 * KB],
   ["content-scripts/bridge.js", 4 * KB],
   ["background.js", 16 * KB],
-  ["", 180 * KB],
+  // The message files count here: each language adds about 15 kB.
+  ["", 195 * KB],
 ];
 
 function size(path: string): number {

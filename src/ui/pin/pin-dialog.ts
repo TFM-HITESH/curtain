@@ -1,6 +1,5 @@
 import type { ActionResult } from "@/platform";
 import { h } from "../dom/h";
-import { fill } from "../format";
 import type { PinText } from "../strings";
 
 /**
@@ -78,7 +77,7 @@ export function createPinDialog({
       inputmode: "numeric",
       autocomplete: "off",
       spellcheck: "false",
-      "aria-label": fill(text.digit, { n: String(index + 1) }),
+      "aria-label": text.digit(String(index + 1)),
       "data-pin-digit": true,
       onInput: () => {
         onDigitInput(index);
@@ -249,7 +248,7 @@ export function createPinDialog({
       say(
         result.attemptsLeft === 1
           ? text.wrongOne
-          : fill(text.wrongMany, { n: String(result.attemptsLeft) }),
+          : text.wrongMany(String(result.attemptsLeft)),
         "alert",
       );
     } else if (result.reason === "locked-out") {
@@ -282,7 +281,7 @@ export function createPinDialog({
   function tick() {
     const left = lockedUntil - now();
     if (left > 0) {
-      say(fill(text.lockedRetry, { time: formatWait(left) }), "status");
+      say(text.lockedRetry(formatWait(left)), "status");
       return;
     }
     stopTimer();

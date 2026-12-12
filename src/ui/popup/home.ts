@@ -1,7 +1,6 @@
 import { SITE_IDS, type SiteId } from "@/core";
 import type { UpdateCheck } from "@/platform";
 import { h } from "../dom/h";
-import { fill } from "../format";
 import { SITE_NAMES, type PopupText } from "../strings";
 import { LINKS, rateUrl } from "./links";
 import { siteLogo } from "./logos";
@@ -73,11 +72,9 @@ function onScreen(
   model: Extract<HomeModel, { kind: "on" }>,
   { text, actions, formatTime = defaultFormatTime }: HomeOptions,
 ) {
-  const since = fill(text.since, { time: formatTime(model.startedAt) });
+  const since = text.since(formatTime(model.startedAt));
   const chats =
-    model.chats === 1
-      ? text.chatsOne
-      : fill(text.chatsMany, { n: String(model.chats) });
+    model.chats === 1 ? text.chatsOne : text.chatsMany(String(model.chats));
   // "0 chats" says nothing useful, so it's left out until there's one.
   return [
     h(
@@ -145,9 +142,9 @@ function notice(site: SiteId, { text, actions }: HomeOptions) {
       "h2",
       { id: "curtain-notice-title", "data-notice-title": true },
       icon(ICONS.warning),
-      fill(text.changedTitle, { site: name }),
+      text.changedTitle(name),
     ),
-    h("p", { "data-muted": true }, fill(text.changedBody, { site: name })),
+    h("p", { "data-muted": true }, text.changedBody(name)),
     h(
       "div",
       { "data-notice-actions": true },
@@ -250,11 +247,10 @@ function shownInGuest(
   const name = SITE_NAMES[site];
   const label =
     count === 0
-      ? fill(text.marksOnSiteNone, { site: name })
-      : fill(count === 1 ? text.marksOnSiteOne : text.marksOnSiteMany, {
-          n: String(count),
-          site: name,
-        });
+      ? text.marksOnSiteNone(name)
+      : count === 1
+        ? text.marksOnSiteOne(name)
+        : text.marksOnSiteMany(String(count), name);
   return h(
     "section",
     { "aria-labelledby": "curtain-shown-label" },
@@ -353,7 +349,7 @@ function footer({
       link(text.rateShort, rateUrl(extensionId)),
     ),
     link(
-      `${fill(text.version, { version })} · ${text.whatsNew}`,
+      `${text.version(version)} · ${text.whatsNew}`,
       LINKS.whatsNew,
       actions.seenWhatsNew,
     ),

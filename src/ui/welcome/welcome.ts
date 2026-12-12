@@ -1,7 +1,6 @@
 import { SITE_IDS } from "@/core";
 import type { ActionResult } from "@/platform";
 import { h } from "../dom/h";
-import { fill } from "../format";
 import { createPinDialog, type PinDialog } from "../pin/pin-dialog";
 import { siteLogo } from "../popup/logos";
 import { ICONS, icon } from "../popup/parts";
@@ -32,6 +31,8 @@ export interface WelcomeOptions {
 }
 
 const TITLE_ID = "curtain-welcome-title";
+// Stands in for the keys in the shortcut text, which are drawn as elements.
+const KEYS_MARKER = "{keys}";
 
 function title(text: string) {
   return h("h1", { id: TITLE_ID, tabindex: -1, "data-title": true }, text);
@@ -468,7 +469,9 @@ function stepThree(options: WelcomeOptions): HTMLElement[] {
   ];
 
   if (shortcut) {
-    const [before = "", after = ""] = text.shortcutText.split("{keys}");
+    const [before = "", after = ""] = text
+      .shortcutText(KEYS_MARKER)
+      .split(KEYS_MARKER);
     cards.push(
       card(
         3,
@@ -529,7 +532,7 @@ export function renderWelcome(options: WelcomeOptions): HTMLElement {
   function go(step: WelcomeStep) {
     pin?.destroy();
     pin = null;
-    label.textContent = fill(text.step, { n: String(step) });
+    label.textContent = text.step(String(step));
     progress.setAttribute("aria-valuenow", String(step));
     progress.setAttribute("aria-valuetext", label.textContent);
     segments.forEach((segment, index) => {
