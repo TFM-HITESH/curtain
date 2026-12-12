@@ -830,3 +830,33 @@ describe("ChatGPT's project picker", () => {
     ).toEqual(["New project", "g-p-6b0ad0500000800080000000000000a1"]);
   });
 });
+
+describe("ChatGPT's Work mode", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const kept = (element: Element | null) =>
+    element !== null && !removed().some((hidden) => hidden.contains(element));
+
+  it("hides the owner's suggestions, files and apps", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(
+      kept(document.querySelector("[data-work-onboarding-carousel]")),
+    ).toBe(false);
+    expect(kept(document.querySelector('[data-test="files"]'))).toBe(false);
+    for (const app of document.querySelectorAll(
+      '[data-test="plugins"] [role=menuitemcheckbox]',
+    ))
+      expect(kept(app)).toBe(false);
+  });
+
+  it("keeps adding apps from the public directory", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(kept(document.querySelector('[data-test="add"]'))).toBe(true);
+    for (const item of document.querySelectorAll(
+      '[data-test="directory"] [role=menuitem]',
+    ))
+      expect(kept(item)).toBe(true);
+  });
+});
