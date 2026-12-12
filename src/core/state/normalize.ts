@@ -134,6 +134,7 @@ export function normalizePrefs(value: unknown): Prefs {
     sites: perSite(raw["sites"], (on) => on !== false),
     showIndicator: raw["showIndicator"] !== false,
     theme: isTheme(raw["theme"]) ? raw["theme"] : "system",
+    whatsNew: raw["whatsNew"] === true,
   };
 }
 

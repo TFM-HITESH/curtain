@@ -72,6 +72,11 @@ export interface Prefs {
   /** Whether the "Guest mode" pill shows on the sites while it's on. */
   readonly showIndicator: boolean;
   readonly theme: Theme;
+  /**
+   * A minor or major update arrived, and "What's new" hasn't been opened
+   * since. The popup's ⋯ button shows a dot meanwhile.
+   */
+  readonly whatsNew: boolean;
 }
 
 /**
@@ -145,6 +150,7 @@ export function defaultPrefs(): Prefs {
     sites: perSite(() => true),
     showIndicator: true,
     theme: "system",
+    whatsNew: false,
   };
 }
 

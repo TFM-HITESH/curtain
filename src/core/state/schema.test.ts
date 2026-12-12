@@ -22,6 +22,7 @@ describe("defaultState", () => {
         sites: { chatgpt: true, claude: true, gemini: true },
         showIndicator: true,
         theme: "system",
+        whatsNew: false,
       },
       health: {
         chatgpt: { missing: [], failures: [], checkedAt: 0 },
