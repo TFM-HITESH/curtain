@@ -222,7 +222,7 @@ describe("ChatGPT's search, across every kind of result", () => {
       .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
       .flatMap((match) => [...document.querySelectorAll(match)]);
   const visible = (element: Element | null) =>
-    shown(element) && !removed().includes(element as Element);
+    shown(element) && !removed().some((hidden) => hidden === element);
 
   it("shows chats, files and projects from the session", () => {
     start(
