@@ -27,34 +27,36 @@
         <div><button type="button" aria-label="Share">Share</button></div>
       </div>
     </div>
-    <div data-request-input-activity-root="true">
-      <div
-        role="region"
-        aria-label="Conversation"
-        tabindex="0"
-        data-mcp-app-scroll-host="true"
-        data-app-action-timeline-scroll=""
-      >
-        <div data-thread-user-message-navigation-content="true">
-          <div
-            data-chatgpt-conversation-selection-target=""
-            data-thread-find-target="conversation"
-          >
-            <div data-virtualized-turn="" data-turn-key="1">
-              <div data-conversation-role="user">An earlier question</div>
-            </div>
-            <div data-virtualized-turn="" data-turn-key="2">
-              <div data-conversation-role="assistant">An earlier answer</div>
+    <div data-app-shell-focus-area="main">
+      <div data-request-input-activity-root="true">
+        <div
+          role="region"
+          aria-label="Conversation"
+          tabindex="0"
+          data-mcp-app-scroll-host="true"
+          data-app-action-timeline-scroll=""
+        >
+          <div data-thread-user-message-navigation-content="true">
+            <div
+              data-chatgpt-conversation-selection-target=""
+              data-thread-find-target="conversation"
+            >
+              <div data-virtualized-turn="" data-turn-key="1">
+                <div data-conversation-role="user">An earlier question</div>
+              </div>
+              <div data-virtualized-turn="" data-turn-key="2">
+                <div data-conversation-role="assistant">An earlier answer</div>
+              </div>
             </div>
           </div>
+          <form
+            data-composer-placement="thread"
+            data-chatgpt-composer=""
+            data-thread-find-composer="true"
+          >
+            <div contenteditable="true">Reply</div>
+          </form>
         </div>
-        <form
-          data-composer-placement="thread"
-          data-chatgpt-composer=""
-          data-thread-find-composer="true"
-        >
-          <div contenteditable="true">Reply</div>
-        </form>
       </div>
     </div>
   </div>
