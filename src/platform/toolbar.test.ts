@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { setToolbarIcon, toolbarIconPaths } from "./toolbar";
+import { openToolbarPopup, setToolbarIcon, toolbarIconPaths } from "./toolbar";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -36,5 +36,17 @@ describe("setToolbarIcon", () => {
       path: toolbarIconPaths({ on: true, colorScheme: "light" }),
     });
     expect(setTitle).toHaveBeenCalledWith({ title: "Guest mode is on" });
+  });
+});
+
+describe("openToolbarPopup", () => {
+  it("opens the popup, or passes on the browser's refusal", async () => {
+    const openPopup = vi
+      .spyOn(fakeBrowser.action, "openPopup")
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("no window"));
+    await openToolbarPopup();
+    expect(openPopup).toHaveBeenCalledOnce();
+    await expect(openToolbarPopup()).rejects.toThrow("no window");
   });
 });

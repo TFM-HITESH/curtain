@@ -1,15 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import {
   closeThisTab,
   commandShortcut,
   extensionInfo,
+  onCommand,
   onInstalled,
   openWelcomePage,
   pinPageUrl,
   welcomePageUrl,
 } from "./pages";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("pinPageUrl", () => {
   it("asks the browser for the PIN page's address", () => {
@@ -77,6 +82,30 @@ describe("commandShortcut", () => {
   it("finds nothing where there's no commands API, as on Firefox", async () => {
     vi.spyOn(browser, "commands", "get").mockReturnValue(undefined as never);
     expect(await commandShortcut("toggle")).toBeNull();
+  });
+});
+
+describe("onCommand", () => {
+  it("passes on commands, and stops when asked", () => {
+    const add = vi
+      .spyOn(browser.commands.onCommand, "addListener")
+      .mockReturnValue();
+    const remove = vi
+      .spyOn(browser.commands.onCommand, "removeListener")
+      .mockReturnValue();
+    const listener = vi.fn();
+    const stop = onCommand(listener);
+    const handler = add.mock.calls[0]?.[0];
+    handler?.("toggle", undefined);
+    expect(listener).toHaveBeenCalledWith("toggle");
+    stop();
+    expect(remove).toHaveBeenCalledWith(handler);
+  });
+
+  it("listens for nothing where there's no commands API", () => {
+    vi.spyOn(browser, "commands", "get").mockReturnValue(undefined as never);
+    const stop = onCommand(vi.fn());
+    expect(stop).not.toThrow();
   });
 });
 
