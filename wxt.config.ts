@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Wxt } from "wxt";
+import { TOGGLE_COMMAND } from "./src/platform/commands";
 import { MATCH_PATTERNS } from "./src/sites/hosts";
 import { MOCK_ORIGIN } from "./tests/e2e/mock/origin";
 
@@ -91,6 +92,14 @@ export default defineConfig({
       32: "icons/app-32.png",
       48: "icons/app-48.png",
       128: "icons/app-128.png",
+    },
+    // The keys are only a suggestion: people can change them in either
+    // browser's shortcut settings.
+    commands: {
+      [TOGGLE_COMMAND]: {
+        suggested_key: { default: "Alt+Shift+G" },
+        description: "Turn Guest mode on, or open Curtain while it's on",
+      },
     },
     action: {
       default_title: "Curtain",

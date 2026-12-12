@@ -1,13 +1,16 @@
-import { closeThisTab, commandShortcut, messages, readState } from "@/platform";
+import {
+  TOGGLE_COMMAND,
+  closeThisTab,
+  commandShortcut,
+  messages,
+  readState,
+} from "@/platform";
 import { WELCOME_TEXT, applyTheme, renderWelcome } from "@/ui";
 
 /**
  * The welcome page, bundled with the extension. It opens once after install
  * and again from Welcome tour; nothing in it is fetched.
  */
-
-/** The command a keyboard shortcut will turn Guest mode on with. */
-export const TOGGLE_COMMAND = "toggle-guest-mode";
 
 export interface WelcomePageOptions {
   readonly doc?: Document;

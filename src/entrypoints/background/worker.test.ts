@@ -4,7 +4,7 @@ import {
   defaultState,
   hashPin,
 } from "@/core";
-import { messages, readState, writeState } from "@/platform";
+import { TOGGLE_COMMAND, messages, readState, writeState } from "@/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { startWorker, type Worker } from "./worker";
@@ -15,9 +15,18 @@ const FAST = { iterations: 1000 };
 let clock = START;
 let worker: Worker;
 let openWelcome = vi.fn(() => Promise.resolve());
+let openPopup = vi.fn(() => Promise.resolve());
+
+/** The fake browser has no keyboard commands, so they're kept here. */
+const commandListeners = new Set<(name: string) => void>();
 
 async function launch() {
-  worker = startWorker({ now: () => clock, hashOptions: FAST, openWelcome });
+  worker = startWorker({
+    now: () => clock,
+    hashOptions: FAST,
+    openWelcome,
+    openPopup,
+  });
   await worker.ready;
 }
 
@@ -34,6 +43,18 @@ beforeEach(async () => {
   fakeBrowser.reset();
   clock = START;
   openWelcome = vi.fn(() => Promise.resolve());
+  openPopup = vi.fn(() => Promise.resolve());
+  commandListeners.clear();
+  vi.spyOn(fakeBrowser.commands.onCommand, "addListener").mockImplementation(
+    (listener) => {
+      commandListeners.add(listener);
+    },
+  );
+  vi.spyOn(fakeBrowser.commands.onCommand, "removeListener").mockImplementation(
+    (listener) => {
+      commandListeners.delete(listener);
+    },
+  );
   await launch();
   await introduce();
 });
@@ -706,6 +727,60 @@ describe("the welcome page", () => {
       reason: "install",
     });
     expect(openWelcome).not.toHaveBeenCalled();
+    await launch();
+  });
+});
+
+describe("the keyboard shortcut", () => {
+  async function press(name = TOGGLE_COMMAND) {
+    for (const listener of commandListeners) listener(name);
+    // The command runs on the worker's queue, so this waits for it.
+    await messages.send("marks/clear", {});
+  }
+
+  it("turns Guest mode on", async () => {
+    await press();
+    expect((await readState(clock)).guest).toEqual(createGuestState(START));
+    expect(openPopup).not.toHaveBeenCalled();
+  });
+
+  it("opens the popup while Guest mode is on, leaving it on", async () => {
+    await setPin("1234");
+    await messages.send("guest/turn-on", {});
+    await press();
+    await vi.waitFor(() => {
+      expect(openPopup).toHaveBeenCalledOnce();
+    });
+    expect((await readState(clock)).guest).not.toBeNull();
+  });
+
+  it("opens the popup to explain Guest mode the first time", async () => {
+    await writeState({ prefs: defaultState().prefs });
+    await press();
+    await vi.waitFor(() => {
+      expect(openPopup).toHaveBeenCalledOnce();
+    });
+    expect((await readState(clock)).guest).toBeNull();
+  });
+
+  it("doesn't get in the way if the popup can't open", async () => {
+    openPopup.mockRejectedValueOnce(new Error("no popup"));
+    await messages.send("guest/turn-on", {});
+    await press();
+    await vi.waitFor(() => {
+      expect(openPopup).toHaveBeenCalledOnce();
+    });
+    expect(await messages.send("guest/turn-off", {})).toEqual({ ok: true });
+  });
+
+  it("ignores other commands", async () => {
+    await press("something-else");
+    expect((await readState(clock)).guest).toBeNull();
+  });
+
+  it("stops listening when the worker stops", async () => {
+    worker.stop();
+    expect(commandListeners.size).toBe(0);
     await launch();
   });
 });
