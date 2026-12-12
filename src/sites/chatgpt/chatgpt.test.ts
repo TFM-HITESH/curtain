@@ -530,6 +530,18 @@ describe("ChatGPT's message box list", () => {
     expect(removed().some((element) => element.contains(skill))).toBe(true);
   });
 
+  it("doesn't list the owner's projects", () => {
+    document.body.innerHTML = fixture("composer-menu");
+    for (const selector of [
+      '[data-test="projects-entry"]',
+      '[data-test="project"]',
+    ]) {
+      const element = document.querySelector(selector);
+      expect(element).not.toBeNull();
+      expect(removed().some((hidden) => hidden.contains(element))).toBe(true);
+    }
+  });
+
   it("keeps uploading files and ChatGPT's own tools", () => {
     document.body.innerHTML = fixture("composer-menu");
     const tools = [...document.querySelectorAll("[data-tool]")];
@@ -806,5 +818,15 @@ describe("ChatGPT's apps and skills", () => {
       true,
     );
     expect(kept(document.querySelector("[role=tablist]"))).toBe(true);
+  });
+});
+
+describe("ChatGPT's project picker", () => {
+  it("lists only projects made during the session, and New project", () => {
+    start(fixture("project-picker"));
+    const options = [...document.querySelectorAll("[role=option]")];
+    expect(
+      options.filter(shown).map((option) => option.getAttribute("data-value")),
+    ).toEqual(["New project", "g-p-6b0ad0500000800080000000000000a1"]);
   });
 });
