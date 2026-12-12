@@ -26,8 +26,11 @@ import {
   type Theme,
 } from "@/core";
 import {
+  TOGGLE_COMMAND,
   messages,
+  onCommand,
   onInstalled,
+  openToolbarPopup,
   openWelcomePage,
   readRawState,
   readState,
@@ -47,6 +50,8 @@ export interface WorkerOptions {
   readonly now?: () => number;
   /** Opens the welcome page. Only tests change this. */
   readonly openWelcome?: () => Promise<void>;
+  /** Opens the popup. Only tests change this. */
+  readonly openPopup?: () => Promise<void>;
   /** PIN hashing settings. Only tests change these. */
   readonly hashOptions?: HashOptions;
 }
@@ -90,6 +95,7 @@ function idOf(value: unknown): string {
 export function startWorker({
   now = Date.now,
   openWelcome = openWelcomePage,
+  openPopup = openToolbarPopup,
   hashOptions = {},
 }: WorkerOptions = {}): Worker {
   let queue: Promise<unknown> = Promise.resolve();
@@ -147,6 +153,28 @@ export function startWorker({
         };
   }
 
+  /**
+   * Starts Guest mode, unless it's already on. The first time, it's refused
+   * until Guest mode has been explained.
+   */
+  async function turnOn(
+    { guest, prefs }: StorageState,
+    openChat?: { readonly site: unknown; readonly chatId: unknown },
+    introduced = false,
+  ): Promise<ActionResult> {
+    if (guest !== null) return OK;
+    if (!prefs.introduced && !introduced)
+      return { ok: false, reason: "intro-required" };
+    const start = openChat
+      ? { site: siteOf(openChat.site), chatId: idOf(openChat.chatId) }
+      : undefined;
+    await writeState({
+      guest: startSession(now(), start),
+      ...(prefs.introduced ? {} : { prefs: { ...prefs, introduced: true } }),
+    });
+    return OK;
+  }
+
   const ready = serialize(async () => {
     const result = migrate(await readRawState(), now());
     // State from a newer build is left alone rather than overwritten.
@@ -168,21 +196,7 @@ export function startWorker({
 
   const stopHandling = messages.handle({
     "guest/turn-on": ({ openChat, introduced }) =>
-      change(async ({ guest, prefs }) => {
-        if (guest !== null) return OK;
-        if (!prefs.introduced && introduced !== true)
-          return { ok: false, reason: "intro-required" };
-        const start = openChat
-          ? { site: siteOf(openChat.site), chatId: idOf(openChat.chatId) }
-          : undefined;
-        await writeState({
-          guest: startSession(now(), start),
-          ...(prefs.introduced
-            ? {}
-            : { prefs: { ...prefs, introduced: true } }),
-        });
-        return OK;
-      }),
+      change((state) => turnOn(state, openChat, introduced === true)),
 
     "guest/turn-off": ({ pin }) =>
       change(async (state) => {
@@ -350,11 +364,24 @@ export function startWorker({
       }),
   });
 
+  // The shortcut turns Guest mode on. While it's on, it opens the popup
+  // instead, so exiting still asks for the PIN. The first time, the popup
+  // explains Guest mode before turning it on.
+  const stopCommands = onCommand((name) => {
+    if (name !== TOGGLE_COMMAND) return;
+    change(async (state) => (state.guest === null ? turnOn(state) : GUEST_ON))
+      .then((result) => (result.ok ? undefined : openPopup()))
+      .catch(() => {
+        // Some browsers can't open the popup; the toolbar button still can.
+      });
+  });
+
   return {
     ready,
     stop: () => {
       stopInstalled();
       stopHandling();
+      stopCommands();
     },
   };
 }

@@ -49,6 +49,23 @@ export async function commandShortcut(name: string): Promise<string | null> {
   return shortcut === undefined || shortcut === "" ? null : shortcut;
 }
 
+/**
+ * Calls `listener` with the command's name when a keyboard command is
+ * pressed. Register it as soon as the worker starts, or the press is missed.
+ */
+export function onCommand(listener: (name: string) => void): () => void {
+  // Firefox has no commands API until the manifest declares a command.
+  const api = browser.commands as typeof browser.commands | undefined;
+  if (!api) return () => undefined;
+  const handler = (name: string) => {
+    listener(name);
+  };
+  api.onCommand.addListener(handler);
+  return () => {
+    api.onCommand.removeListener(handler);
+  };
+}
+
 export type InstallReason = "install" | "update" | "other";
 
 /**

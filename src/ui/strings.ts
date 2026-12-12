@@ -264,7 +264,7 @@ export const WELCOME_TEXT = {
   menuCallout: "Your profile menu",
   shortcutTitle: "With a shortcut",
   shortcutText:
-    "Press {keys} on any chat site and Guest mode turns on everywhere. Press it again to exit.",
+    "Press {keys} on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
 } as const;
 
 export type WelcomeText = Readonly<Record<keyof typeof WELCOME_TEXT, string>>;

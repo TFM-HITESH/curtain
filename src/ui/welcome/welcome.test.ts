@@ -160,7 +160,7 @@ describe("renderWelcome", () => {
     expect(cards).toHaveLength(3);
     const text = cards[2]?.querySelector("[data-card-text] p")?.textContent;
     expect(text).toBe(
-      "Press AltShiftG on any chat site and Guest mode turns on everywhere. Press it again to exit.",
+      "Press AltShiftG on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
     );
     expect(cards[2]?.querySelectorAll("[data-card-text] kbd")).toHaveLength(3);
   });
