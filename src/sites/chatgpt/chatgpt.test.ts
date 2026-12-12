@@ -830,3 +830,72 @@ describe("ChatGPT's project picker", () => {
     ).toEqual(["New project", "g-p-6b0ad0500000800080000000000000a1"]);
   });
 });
+
+describe("ChatGPT's Work mode", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+  const kept = (element: Element | null) =>
+    element !== null && !removed().some((hidden) => hidden.contains(element));
+
+  it("hides the owner's suggestions, files and apps", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(
+      kept(document.querySelector("[data-work-onboarding-carousel]")),
+    ).toBe(false);
+    expect(kept(document.querySelector('[data-test="files"]'))).toBe(false);
+    for (const app of document.querySelectorAll(
+      '[data-test="plugins"] [role=menuitemcheckbox]',
+    ))
+      expect(kept(app)).toBe(false);
+  });
+
+  it("keeps adding apps from the public directory", () => {
+    document.body.innerHTML = fixture("work-mode");
+    expect(kept(document.querySelector('[data-test="add"]'))).toBe(true);
+    for (const item of document.querySelectorAll(
+      '[data-test="directory"] [role=menuitem]',
+    ))
+      expect(kept(item)).toBe(true);
+  });
+});
+
+describe("ChatGPT's account", () => {
+  it("isn't named at the foot of the sidebar", () => {
+    document.body.innerHTML = fixture("sidebar-footer");
+    const removed = chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+    const hidden = (element: Element | null) =>
+      removed.some((match) => match.contains(element));
+    expect(hidden(document.querySelector('[data-test="name"]'))).toBe(true);
+    expect(hidden(document.querySelector('[data-test="plan"]'))).toBe(true);
+    expect(hidden(document.querySelector("img"))).toBe(false);
+    expect(hidden(document.querySelector("button"))).toBe(false);
+  });
+
+  it("covers Dot, which greets the owner by name", () => {
+    for (const path of ["/dots", "/dots/home"])
+      expect(showsPastContent(chatgpt, path, null, START)).toBe(true);
+    expect(showsPastContent(chatgpt, "/dotsy", () => true, START)).toBe(false);
+  });
+});
+
+describe("ChatGPT's home screen", () => {
+  const removed = () =>
+    chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+
+  it("doesn't render the personalised suggestions in Guest mode", () => {
+    document.body.innerHTML = fixture("home");
+    expect(removed()).toContain(document.querySelector("[data-suggestions]"));
+  });
+
+  it("never hides the message box, whatever sits next to it", () => {
+    document.body.innerHTML = fixture("home");
+    const box = document.querySelector("[contenteditable]");
+    for (const element of removed()) expect(element.contains(box)).toBe(false);
+  });
+});

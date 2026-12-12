@@ -1,0 +1,105 @@
+<!--
+  The home screen in Work mode, written by hand after ChatGPT's real
+  structure (December 2026): personalised suggestions, the Files menu and the
+  plugins menu with its "add" submenu. Text and IDs are made up.
+-->
+<section aria-busy="false" data-work-onboarding-carousel="true">
+  <div><button type="button">Example suggestion</button></div>
+</section>
+<div role="menu" data-test="files" data-state="open" data-radix-menu-content="">
+  <div>
+    <span data-leading-icon-slot="menu"
+      ><svg aria-hidden="true">
+        <use
+          href="/cdn/assets/icons.svg#codex-icon-magnifying-glass-md-light-16"
+        ></use></svg
+    ></span>
+    <input type="text" value="" />
+  </div>
+  <div>
+    <div role="menuitemcheckbox" aria-checked="false" data-state="unchecked">
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><img src="/file.png" alt=""
+        /></span>
+        <div><span>Example item</span></div>
+      </div>
+    </div>
+    <div role="menuitemcheckbox" aria-checked="false" data-state="unchecked">
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><img src="/file.png" alt=""
+        /></span>
+        <div><span>Example item</span></div>
+      </div>
+    </div>
+  </div>
+  <div role="menuitem">
+    <svg aria-hidden="true">
+      <use
+        href="/cdn/assets/icons.svg#codex-icon-arrow-up-right-md-light-16"
+      ></use></svg
+    ><span>Browse all</span>
+  </div>
+</div>
+<div
+  role="menu"
+  data-test="plugins"
+  data-state="open"
+  data-radix-menu-content=""
+>
+  <div
+    role="menuitemcheckbox"
+    aria-checked="false"
+    data-state="unchecked"
+    data-plugin-impression-id="plugin_connector_1p_00000000000000000000000000000001"
+  >
+    <div data-menu-row-content="true">
+      <span data-leading-icon-slot="menu"></span>
+      <div><span>Example item</span></div>
+    </div>
+  </div>
+  <div
+    role="menuitemcheckbox"
+    aria-checked="false"
+    data-state="unchecked"
+    data-plugin-impression-id="plugin_asdk_app_00000000000000000000000000000002"
+  >
+    <div data-menu-row-content="true">
+      <span data-leading-icon-slot="menu"><img src="/file.png" alt="" /></span>
+      <div><span>Example item</span></div>
+    </div>
+  </div>
+  <div role="menuitem" aria-haspopup="menu" data-test="add">
+    <svg aria-hidden="true">
+      <use href="/cdn/assets/icons.svg#codex-icon-plugin-light-16"></use></svg
+    ><span>Add plugins</span
+    ><svg aria-hidden="true">
+      <use
+        href="/cdn/assets/icons.svg#codex-icon-chevron-right-md-light-16"
+      ></use>
+    </svg>
+  </div>
+</div>
+<div
+  role="menu"
+  data-test="directory"
+  data-state="open"
+  data-radix-menu-content=""
+>
+  <div
+    role="menuitem"
+    data-plugin-impression-id="plugin_asdk_app_00000000000000000000000000000003"
+  >
+    <img src="/app.png" alt="" /><svg aria-hidden="true">
+      <use href="/cdn/assets/icons.svg#codex-icon-plus-md-light-16"></use></svg
+    ><span>Example app</span>
+  </div>
+  <div role="menuitem">
+    <svg aria-hidden="true">
+      <use
+        href="/cdn/assets/icons.svg#codex-icon-arrow-up-right-lg-light-16"
+      ></use></svg
+    ><span>Browse plugins</span>
+  </div>
+</div>

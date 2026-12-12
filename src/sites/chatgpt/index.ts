@@ -60,8 +60,9 @@ export const chatgpt = defineSite({
       panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
     },
     // Scheduled tasks have no creation time anywhere, and the page names
-    // nothing stable to match, so it's covered whole.
-    blocked: [/^\/scheduled(?:\/|$)/],
+    // nothing stable to match, so it's covered whole. Dot greets the owner by
+    // name and is built from their chats and memories.
+    blocked: [/^\/scheduled(?:\/|$)/, /^\/dots(?:\/|$)/],
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -226,6 +227,46 @@ export const chatgpt = defineSite({
       id: "composer-projects",
       match:
         '[data-composer-overlay-floating-ui] :is([data-mention-section-id="chatgpt-projects"], [data-mention-section-id="chatgpt-primary"] [data-list-navigation-item]:has(use[href*="icon-folder"]))',
+    },
+    {
+      // Work mode's suggestions are made from the owner's past work.
+      kind: "remove",
+      id: "work-suggestions",
+      match: "[data-work-onboarding-carousel]",
+    },
+    {
+      // Work mode's Files menu lists recent files from the owner's Space, as
+      // checkboxes above "Browse all". It has nothing else, so it's hidden
+      // whole.
+      kind: "remove",
+      id: "work-files",
+      match:
+        '[role=menu]:has([role=menuitemcheckbox]:not([data-plugin-impression-id])):has(> [role=menuitem] use[href*="icon-arrow-up-right"])',
+    },
+    {
+      // Work mode's plugins menu lists the owner's apps as checkboxes. Adding
+      // one from the public directory stays.
+      kind: "remove",
+      id: "work-apps",
+      match: "[role=menu] [role=menuitemcheckbox][data-plugin-impression-id]",
+    },
+    {
+      // The sidebar's foot names the account and its plan, beside the avatar
+      // that opens the profile menu. The names are hidden; the avatar stays,
+      // since the menu leads to Settings and Exit.
+      kind: "remove",
+      id: "account-name",
+      match:
+        "[data-sidebar-navigation-root] div:has(> button[aria-haspopup=menu]:empty) > div:has(img) span:not(:has(*))",
+    },
+    {
+      // The suggestions below the home screen's message box are personalised,
+      // some linking to what the owner has been working on, so they aren't
+      // rendered. A section holding the message box itself is never hidden.
+      kind: "remove",
+      id: "home-suggestions",
+      match:
+        "section:has([data-dismissible][data-composer-mode]):not(:has(form, textarea))",
     },
     {
       kind: "filter",
