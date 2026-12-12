@@ -1,6 +1,5 @@
 import { SITE_IDS, type SiteId } from "@/core";
 import { h } from "../dom/h";
-import { fill } from "../format";
 import { SITE_NAMES, type PopupText } from "../strings";
 import { siteLogo } from "./logos";
 import { confirmLink, infoTip, subHeader } from "./parts";
@@ -16,9 +15,7 @@ export interface MarkedActions {
 }
 
 export function countText(text: PopupText, count: number): string {
-  return count === 1
-    ? text.marksOne
-    : fill(text.marksMany, { n: String(count) });
+  return count === 1 ? text.marksOne : text.marksMany(String(count));
 }
 
 export function renderMarked(

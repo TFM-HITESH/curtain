@@ -1,0 +1,672 @@
+{
+  "name": {
+    "message": "Guest Mode for ChatGPT, Claude & Gemini"
+  },
+  "description": {
+    "message": "Hide your chat history while sharing your screen or your device. New chats still work and save."
+  },
+  "command_toggle": {
+    "message": "Turn Guest mode on, or open Curtain while it's on"
+  },
+  "cover_heading": {
+    "message": "This chat is hidden"
+  },
+  "cover_body": {
+    "message": "You're in Guest mode. Chats from before this session aren't shown."
+  },
+  "cover_pageHeading": {
+    "message": "This page is hidden"
+  },
+  "cover_pageBody": {
+    "message": "You're in Guest mode. Things from before this session aren't shown."
+  },
+  "cover_newChat": {
+    "message": "New chat"
+  },
+  "cover_exit": {
+    "message": "Exit guest mode"
+  },
+  "cover_reveal": {
+    "message": "Show this chat"
+  },
+  "toolbar_off": {
+    "message": "Curtain"
+  },
+  "toolbar_on": {
+    "message": "Guest mode is on"
+  },
+  "menu_turnOn": {
+    "message": "Guest mode"
+  },
+  "menu_turnOff": {
+    "message": "Exit guest mode"
+  },
+  "menu_showChat": {
+    "message": "Show in guest mode"
+  },
+  "menu_hideChat": {
+    "message": "Don't show in guest mode"
+  },
+  "indicator_label": {
+    "message": "Guest mode"
+  },
+  "indicator_announcement": {
+    "message": "Guest mode on"
+  },
+  "indicator_details": {
+    "message": "Guest mode is on. Only chats from this session are shown."
+  },
+  "indicator_exit": {
+    "message": "Exit guest mode"
+  },
+  "toast_title": {
+    "message": "Guest mode on"
+  },
+  "toast_detail": {
+    "message": "Past chats are hidden"
+  },
+  "toast_exit": {
+    "message": "Exit"
+  },
+  "pin_exitTitle": {
+    "message": "Exit guest mode"
+  },
+  "pin_exitBody": {
+    "message": "Enter your PIN to bring your chats back."
+  },
+  "pin_revealTitle": {
+    "message": "Show this chat"
+  },
+  "pin_revealBody": {
+    "message": "Enter your PIN to show this chat until Guest mode ends."
+  },
+  "pin_digit": {
+    "message": "Digit $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin_cancel": {
+    "message": "Cancel"
+  },
+  "pin_wrongOne": {
+    "message": "That's not it. 1 try left."
+  },
+  "pin_wrongMany": {
+    "message": "That's not it. $N$ tries left.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin_lockedTitle": {
+    "message": "Too many tries"
+  },
+  "pin_lockedRetry": {
+    "message": "Try again in $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin_failed": {
+    "message": "Something went wrong. Try again."
+  },
+  "intro_title": {
+    "message": "Turn on Guest mode"
+  },
+  "intro_pointHide": {
+    "message": "Chats from before now are hidden."
+  },
+  "intro_pointSave": {
+    "message": "New chats still work and save to your account."
+  },
+  "intro_pointBack": {
+    "message": "Exit Guest mode to bring everything back."
+  },
+  "intro_pinOffer": {
+    "message": "Add a PIN so only you can exit."
+  },
+  "intro_setPin": {
+    "message": "Set a PIN"
+  },
+  "intro_pinSet": {
+    "message": "PIN set. Only you can exit."
+  },
+  "intro_pinAlreadySet": {
+    "message": "Your PIN protects exiting."
+  },
+  "intro_pinChoose": {
+    "message": "Choose 4 digits"
+  },
+  "intro_pinConfirm": {
+    "message": "Type it again"
+  },
+  "intro_pinHint": {
+    "message": "Forgot it later? Reinstalling Curtain resets it."
+  },
+  "intro_pinMismatch": {
+    "message": "Those didn't match. Try again."
+  },
+  "intro_back": {
+    "message": "Back"
+  },
+  "intro_cancel": {
+    "message": "Cancel"
+  },
+  "intro_turnOn": {
+    "message": "Turn on"
+  },
+  "intro_failed": {
+    "message": "Something went wrong. Try again."
+  },
+  "popup_brand": {
+    "message": "Curtain"
+  },
+  "popup_guestMode": {
+    "message": "Guest mode"
+  },
+  "popup_guestModeBody": {
+    "message": "Hide your past chats while someone else is looking. New chats still work and save."
+  },
+  "popup_worksOn": {
+    "message": "Guest mode works on"
+  },
+  "popup_working": {
+    "message": "Working"
+  },
+  "popup_mayNeedUpdate": {
+    "message": "May need an update"
+  },
+  "popup_turnOn": {
+    "message": "Turn on guest mode"
+  },
+  "popup_turnOnHint": {
+    "message": "It applies to every open chat site at once."
+  },
+  "popup_onStatus": {
+    "message": "Guest mode is on"
+  },
+  "popup_since": {
+    "message": "Since $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_chatsOne": {
+    "message": "1 chat this session"
+  },
+  "popup_chatsMany": {
+    "message": "$N$ chats this session",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_exit": {
+    "message": "Exit guest mode"
+  },
+  "popup_onNote": {
+    "message": "Only chats from this session are shown on ChatGPT, Claude and Gemini. Your other chats are safe and come back when you exit."
+  },
+  "popup_changedTitle": {
+    "message": "$SITE$ changed recently",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_changedBody": {
+    "message": "Hidden content stays hidden, but some parts of $SITE$ may look empty until Curtain is updated.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_report": {
+    "message": "Report this"
+  },
+  "popup_checkUpdate": {
+    "message": "Check for update"
+  },
+  "popup_updateAvailable": {
+    "message": "An update is ready. It installs when you restart the browser."
+  },
+  "popup_noUpdate": {
+    "message": "You have the latest version. A fix is on its way."
+  },
+  "popup_updateThrottled": {
+    "message": "Checked recently. Try again in a few minutes."
+  },
+  "popup_updateFailed": {
+    "message": "Couldn't check right now."
+  },
+  "popup_back": {
+    "message": "Back"
+  },
+  "popup_pinTitle": {
+    "message": "Enter your PIN"
+  },
+  "popup_pinBody": {
+    "message": "Guest mode stays on until the right PIN is entered."
+  },
+  "popup_settings": {
+    "message": "Settings"
+  },
+  "popup_pinGroup": {
+    "message": "PIN"
+  },
+  "popup_pinRow": {
+    "message": "PIN to exit guest mode"
+  },
+  "popup_pinOn": {
+    "message": "On"
+  },
+  "popup_pinOff": {
+    "message": "Off"
+  },
+  "popup_setPin": {
+    "message": "Set a PIN"
+  },
+  "popup_changePin": {
+    "message": "Change PIN"
+  },
+  "popup_removePin": {
+    "message": "Remove PIN"
+  },
+  "popup_pinForgot": {
+    "message": "Forgot your PIN? Reinstalling Curtain resets it."
+  },
+  "popup_pinNone": {
+    "message": "Without a PIN, anyone using this browser can exit Guest mode."
+  },
+  "popup_sitesGroup": {
+    "message": "Sites"
+  },
+  "popup_sitesHint": {
+    "message": "Curtain leaves a site that's off completely alone."
+  },
+  "popup_onSitesGroup": {
+    "message": "On the sites"
+  },
+  "popup_showPill": {
+    "message": "Show the Guest mode pill"
+  },
+  "popup_showPillHint": {
+    "message": "When it's off, the toolbar icon still shows that Guest mode is on."
+  },
+  "popup_appearance": {
+    "message": "Appearance"
+  },
+  "popup_theme": {
+    "message": "Popup theme"
+  },
+  "popup_themeSystem": {
+    "message": "System"
+  },
+  "popup_themeLight": {
+    "message": "Light"
+  },
+  "popup_themeDark": {
+    "message": "Dark"
+  },
+  "popup_dataGroup": {
+    "message": "Data"
+  },
+  "popup_marksRow": {
+    "message": "Chats shown in guest mode"
+  },
+  "popup_marksNone": {
+    "message": "None"
+  },
+  "popup_clearAll": {
+    "message": "Clear all"
+  },
+  "popup_confirmClear": {
+    "message": "Clear all?"
+  },
+  "popup_resetRow": {
+    "message": "Reset Curtain"
+  },
+  "popup_reset": {
+    "message": "Reset"
+  },
+  "popup_confirmReset": {
+    "message": "Reset everything?"
+  },
+  "popup_resetHint": {
+    "message": "Removes the PIN, marks and settings."
+  },
+  "popup_resetHintPin": {
+    "message": "Removes the PIN, marks and settings. Needs your PIN."
+  },
+  "popup_uninstall": {
+    "message": "Uninstall Curtain"
+  },
+  "popup_newPinTitle": {
+    "message": "Choose a PIN"
+  },
+  "popup_newPinBody": {
+    "message": "Four digits. You'll need them to exit Guest mode."
+  },
+  "popup_confirmPinTitle": {
+    "message": "Enter it again"
+  },
+  "popup_confirmPinBody": {
+    "message": "To make sure it's the PIN you meant."
+  },
+  "popup_currentPinTitle": {
+    "message": "Enter your current PIN"
+  },
+  "popup_currentPinBody": {
+    "message": "To make sure it's you."
+  },
+  "popup_pinMismatch": {
+    "message": "Those didn't match. Try again."
+  },
+  "popup_shownInGuest": {
+    "message": "Shown in guest mode"
+  },
+  "popup_shownInGuestTip": {
+    "message": "Old chats you chose to keep visible while Guest mode is on. Everything else from before stays hidden."
+  },
+  "popup_whatsThis": {
+    "message": "What's this?"
+  },
+  "popup_marksOnSiteOne": {
+    "message": "1 chat on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_marksOnSiteMany": {
+    "message": "$N$ chats on $SITE$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_marksOnSiteNone": {
+    "message": "None on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_marksOne": {
+    "message": "1 chat"
+  },
+  "popup_marksMany": {
+    "message": "$N$ chats",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_clear": {
+    "message": "Clear"
+  },
+  "popup_confirmClearSite": {
+    "message": "Clear them?"
+  },
+  "popup_marksNote": {
+    "message": "Mark a chat from its “…” menu on the site, with “Show in guest mode”. Curtain doesn't store chat titles, so only counts appear here."
+  },
+  "popup_more": {
+    "message": "More"
+  },
+  "popup_news": {
+    "message": "Something new since the last update"
+  },
+  "popup_whatsNew": {
+    "message": "What's new"
+  },
+  "popup_help": {
+    "message": "Help and FAQ"
+  },
+  "popup_welcomeTour": {
+    "message": "Welcome tour"
+  },
+  "popup_helpShort": {
+    "message": "Help"
+  },
+  "popup_suggest": {
+    "message": "Suggest a feature"
+  },
+  "popup_source": {
+    "message": "Source code"
+  },
+  "popup_privacy": {
+    "message": "Privacy policy"
+  },
+  "popup_rate": {
+    "message": "Rate Curtain"
+  },
+  "popup_rateShort": {
+    "message": "Rate"
+  },
+  "popup_version": {
+    "message": "v$VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_opensInNewTab": {
+    "message": "(opens in a new tab)"
+  },
+  "popup_reportProblem": {
+    "message": "Report a problem"
+  },
+  "popup_whatHappened": {
+    "message": "What happened?"
+  },
+  "popup_whichSite": {
+    "message": "On which site?"
+  },
+  "popup_sharedLabel": {
+    "message": "What will be shared"
+  },
+  "popup_sharedNote": {
+    "message": "Only this, never your chats, titles or links. You can review it on GitHub before sending."
+  },
+  "popup_openReport": {
+    "message": "Open report on GitHub"
+  },
+  "popup_copyDetails": {
+    "message": "Copy details"
+  },
+  "popup_copied": {
+    "message": "Copied."
+  },
+  "popup_copyFailed": {
+    "message": "Couldn't copy. Select the text above instead."
+  },
+  "welcome_brand": {
+    "message": "Curtain"
+  },
+  "welcome_step": {
+    "message": "Step $N$ of 3",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "welcome_progress": {
+    "message": "Welcome steps"
+  },
+  "welcome_introEyebrow": {
+    "message": "Welcome to Curtain"
+  },
+  "welcome_introTitle": {
+    "message": "Guest mode for your AI chats"
+  },
+  "welcome_introLead": {
+    "message": "Lend someone your laptop or share your screen without showing your chat history."
+  },
+  "welcome_pointHideTitle": {
+    "message": "Past chats step out of view"
+  },
+  "welcome_pointHideText": {
+    "message": "The sidebar, search and projects show only chats from this session."
+  },
+  "welcome_pointWorkTitle": {
+    "message": "New chats still work and save"
+  },
+  "welcome_pointWorkText": {
+    "message": "It's your own account, just without the history on show."
+  },
+  "welcome_pointBackTitle": {
+    "message": "Everything comes back when you exit"
+  },
+  "welcome_pointBackText": {
+    "message": "Optionally behind a 4-digit PIN that only you know."
+  },
+  "welcome_memoryNote": {
+    "message": "The assistant may still remember past chats and use them in its answers. To stop that, turn off memory in the site's settings."
+  },
+  "welcome_worksOn": {
+    "message": "Works on"
+  },
+  "welcome_getStarted": {
+    "message": "Get started"
+  },
+  "welcome_underAMinute": {
+    "message": "Takes under a minute"
+  },
+  "welcome_videoLabel": {
+    "message": "Guest mode hiding past chats, then bringing them back"
+  },
+  "welcome_videoCaption": {
+    "message": "Turning Guest mode on and off in ChatGPT, Claude and Gemini, recorded on test accounts"
+  },
+  "welcome_standInVideo": {
+    "message": "Stand-in until the recording is made"
+  },
+  "welcome_pause": {
+    "message": "Pause animation"
+  },
+  "welcome_play": {
+    "message": "Play animation"
+  },
+  "welcome_pinEyebrow": {
+    "message": "Optional"
+  },
+  "welcome_pinTitle": {
+    "message": "Protect exiting with a PIN"
+  },
+  "welcome_pinLead": {
+    "message": "Without a PIN, anyone at your computer can exit Guest mode. With one, only you can bring your chats back."
+  },
+  "welcome_pinChoose": {
+    "message": "Choose 4 digits"
+  },
+  "welcome_pinConfirm": {
+    "message": "Type it again"
+  },
+  "welcome_pinHint": {
+    "message": "You'll type it twice. Forgot it later? Reinstalling Curtain resets it."
+  },
+  "welcome_pinMismatch": {
+    "message": "Those didn't match. Try again."
+  },
+  "welcome_pinStored": {
+    "message": "Stored only on this device, as a salted hash. Never sent anywhere."
+  },
+  "welcome_pinAlreadySet": {
+    "message": "A PIN is already set. You can change it in the popup's settings."
+  },
+  "welcome_pinSaved": {
+    "message": "PIN set."
+  },
+  "welcome_skip": {
+    "message": "Skip for now"
+  },
+  "welcome_continue": {
+    "message": "Continue"
+  },
+  "welcome_pinPreviewTitle": {
+    "message": "Exit guest mode"
+  },
+  "welcome_pinPreviewPrompt": {
+    "message": "Enter your PIN"
+  },
+  "welcome_pinPreviewNote": {
+    "message": "Guest mode stays on until the right PIN is entered."
+  },
+  "welcome_pinPreviewCaption": {
+    "message": "What someone sees if they try to exit Guest mode"
+  },
+  "welcome_findEyebrow": {
+    "message": "You're all set"
+  },
+  "welcome_findTitle": {
+    "message": "Ways to turn it on"
+  },
+  "welcome_closeTab": {
+    "message": "You can close this tab."
+  },
+  "welcome_done": {
+    "message": "Done"
+  },
+  "welcome_standInShot": {
+    "message": "Stand-in screenshot"
+  },
+  "welcome_toolbarTitle": {
+    "message": "From your toolbar"
+  },
+  "welcome_toolbarText": {
+    "message": "Chrome hides new extensions behind the puzzle piece. Pin Curtain once and it's always one click away; its icon fills in while Guest mode is on."
+  },
+  "welcome_toolbarPuzzle": {
+    "message": "1. Puzzle piece"
+  },
+  "welcome_toolbarPin": {
+    "message": "2. Pin"
+  },
+  "welcome_extensions": {
+    "message": "Extensions"
+  },
+  "welcome_anotherExtension": {
+    "message": "Another extension"
+  },
+  "welcome_menuTitle": {
+    "message": "From each site's menu"
+  },
+  "welcome_menuText": {
+    "message": "ChatGPT, Claude and Gemini each get a Guest mode item in their own profile menu, right where you'd expect it."
+  },
+  "welcome_menuCallout": {
+    "message": "Your profile menu"
+  },
+  "welcome_shortcutTitle": {
+    "message": "With a shortcut"
+  },
+  "welcome_shortcutText": {
+    "message": "Press $KEYS$ on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
+    "placeholders": {
+      "keys": {
+        "content": "$1"
+      }
+    }
+  }
+}

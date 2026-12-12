@@ -52,7 +52,6 @@ export type {
 } from "./pin/pin-frame";
 export { applyFrameTheme, frameTheme, themeParams } from "./pin/frame-theme";
 export type { FrameTheme } from "./pin/frame-theme";
-export { fill } from "./format";
 export { renderHome, renderIntroScreen, renderPinScreen } from "./popup/home";
 export { LINKS, rateUrl } from "./popup/links";
 export {

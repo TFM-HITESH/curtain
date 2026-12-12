@@ -72,10 +72,11 @@ export default defineConfig({
   },
   manifest: ({ browser }) => ({
     ...(browser === "firefox" ? { browser_specific_settings: FIREFOX } : {}),
-    name: "Guest Mode for ChatGPT, Claude & Gemini",
+    // Chrome and Firefox both read these from public/_locales.
+    default_locale: "en",
+    name: "__MSG_name__",
     short_name: "Curtain",
-    description:
-      "Hide your chat history while sharing your screen or your device. New chats still work and save.",
+    description: "__MSG_description__",
     permissions: ["storage"],
     host_permissions: [...MATCH_PATTERNS],
     // The PIN dialog is framed into the sites. A dynamic URL means sites
@@ -98,7 +99,7 @@ export default defineConfig({
     commands: {
       [TOGGLE_COMMAND]: {
         suggested_key: { default: "Alt+Shift+G" },
-        description: "Turn Guest mode on, or open Curtain while it's on",
+        description: "__MSG_command_toggle__",
       },
     },
     action: {

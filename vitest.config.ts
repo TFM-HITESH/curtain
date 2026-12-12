@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     // The end-to-end tests in tests/e2e run with Playwright instead.
     include: ["src/**/*.test.ts"],
+    // Lets the code read its text from the English message file.
+    setupFiles: ["tests/setup.ts"],
     passWithNoTests: true,
     coverage: {
       provider: "v8",
