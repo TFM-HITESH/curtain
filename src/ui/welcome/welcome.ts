@@ -163,6 +163,12 @@ function stepOne(text: WelcomeText, next: () => void): HTMLElement[] {
       ),
       h(
         "p",
+        { "data-note": true, "data-memory": true },
+        icon(ICONS.info),
+        text.memoryNote,
+      ),
+      h(
+        "p",
         { "data-works": true },
         text.worksOn,
         SITE_IDS.map((site) =>
