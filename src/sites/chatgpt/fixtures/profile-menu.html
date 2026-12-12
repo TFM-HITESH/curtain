@@ -1,6 +1,9 @@
 <!--
   ChatGPT's profile menu, written by hand after its real structure (December
-  2026). Items carry no names in the markup; their icons do. Text is made up.
+  2026). With the sidebar open, it opens from the account button at the
+  sidebar's foot, which shows initials rather than a picture; with the sidebar
+  closed, from the avatar in the rail. Items carry no names in the markup;
+  their icons do. Text is made up.
 -->
 <nav aria-label="Main" data-app-navigation-rail="true">
   <button
@@ -11,17 +14,21 @@
   >
     <svg aria-hidden="true"></svg>
   </button>
-  <button
-    type="button"
-    aria-haspopup="menu"
-    aria-label="Open profile menu"
-    aria-controls="radix-:r1:"
-    aria-expanded="true"
-    data-state="open"
-  >
-    <img src="/avatar.png" alt="" />
-  </button>
 </nav>
+<aside>
+  <div>
+    <button
+      type="button"
+      aria-haspopup="menu"
+      aria-controls="radix-:r1:"
+      aria-expanded="true"
+      data-state="open"
+    >
+      <span aria-hidden="true">SE</span>
+      <span><span>Sam Example</span><span>Plus</span></span>
+    </button>
+  </div>
+</aside>
 <div
   role="menu"
   id="radix-:r1:"
