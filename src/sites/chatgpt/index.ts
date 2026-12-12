@@ -228,6 +228,28 @@ export const chatgpt = defineSite({
         '[data-composer-overlay-floating-ui] :is([data-mention-section-id="chatgpt-projects"], [data-mention-section-id="chatgpt-primary"] [data-list-navigation-item]:has(use[href*="icon-folder"]))',
     },
     {
+      // Work mode's suggestions are made from the owner's past work.
+      kind: "remove",
+      id: "work-suggestions",
+      match: "[data-work-onboarding-carousel]",
+    },
+    {
+      // Work mode's Files menu lists recent files from the owner's Space, as
+      // checkboxes above "Browse all". It has nothing else, so it's hidden
+      // whole.
+      kind: "remove",
+      id: "work-files",
+      match:
+        '[role=menu]:has([role=menuitemcheckbox]:not([data-plugin-impression-id])):has(> [role=menuitem] use[href*="icon-arrow-up-right"])',
+    },
+    {
+      // Work mode's plugins menu lists the owner's apps as checkboxes. Adding
+      // one from the public directory stays.
+      kind: "remove",
+      id: "work-apps",
+      match: "[role=menu] [role=menuitemcheckbox][data-plugin-impression-id]",
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',
