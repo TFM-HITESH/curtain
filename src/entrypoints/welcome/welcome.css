@@ -524,6 +524,16 @@ ol {
   gap: var(--space-2);
 }
 
+[data-memory] {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+[data-memory] svg {
+  flex: none;
+}
+
 [data-preview] {
   width: 320px;
   overflow: hidden;

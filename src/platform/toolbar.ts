@@ -27,3 +27,11 @@ export async function setToolbarIcon(icon: ToolbarIcon): Promise<void> {
     browser.action.setTitle({ title: icon.title }),
   ]);
 }
+
+/**
+ * Opens the popup, as if the toolbar button were clicked. Browsers that
+ * can't, or won't without a click, reject.
+ */
+export async function openToolbarPopup(): Promise<void> {
+  await browser.action.openPopup();
+}

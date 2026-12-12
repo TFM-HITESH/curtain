@@ -1,7 +1,8 @@
 <!--
-  A sidebar chat row with its "…" menu open, written by hand after ChatGPT's
-  real structure (December 2026). The menu is a native popover inside the
-  row, and its icons are CSS masks. Text and IDs are made up.
+  A sidebar chat row with its "…" menu open, and the menu's "Move to project"
+  submenu, written by hand after ChatGPT's real structure (December 2026).
+  Both menus open outside the row, each linked to what opened it by
+  aria-controls. Text and IDs are made up.
 -->
 <nav role="navigation" aria-label="Chat history">
   <div
@@ -21,80 +22,181 @@
       </div>
     </div>
     <div>
-      <div role="presentation" data-dropdown-overlay-side="auto">
-        <button
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded="true"
-          aria-controls="--native-popover-r2-menu-items"
-          id="--native-popover-r2-menu-trigger"
-          command="toggle-popover"
-          commandfor="--native-popover-r2-menu"
-          data-state="open"
-        ></button>
-        <div
-          data-native-menu-root=""
-          data-native-menu-surface="--native-popover-r2-menu-trigger"
-          id="--native-popover-r2-menu"
-          tabindex="-1"
-          popover="auto"
-        >
-          <div
-            role="menu"
-            id="--native-popover-r2-menu-items"
-            aria-labelledby="--native-popover-r2-menu-trigger"
-            data-state="open"
-          >
-            <button role="menuitem" type="button" aria-keyshortcuts="P">
-              <div data-menu-row-content="true">
-                <span
-                  ><span
-                    ><span data-leading-icon-slot="menu"
-                      ><span
-                        aria-hidden="true"
-                        style="mask-image: url(/icons/pin.svg)"
-                      ></span></span
-                    ><span>Pin</span><span aria-hidden="true">P</span></span
-                  ></span
-                >
-              </div>
-            </button>
-            <button role="menuitem" type="button" aria-keyshortcuts="R">
-              <div data-menu-row-content="true">
-                <span
-                  ><span
-                    ><span data-leading-icon-slot="menu"
-                      ><span
-                        aria-hidden="true"
-                        style="mask-image: url(/icons/pencil.svg)"
-                      ></span></span
-                    ><span>Rename</span><span aria-hidden="true">R</span></span
-                  ></span
-                >
-              </div>
-            </button>
-            <button role="menuitem" type="button" aria-haspopup="menu">
-              <div data-menu-row-content="true">
-                <span>Move to project</span>
-              </div>
-            </button>
-            <button role="menuitem" type="button" aria-keyshortcuts="A">
-              <div data-menu-row-content="true">
-                <span
-                  ><span
-                    ><span data-leading-icon-slot="menu"
-                      ><span
-                        aria-hidden="true"
-                        style="mask-image: url(/icons/archive.svg)"
-                      ></span></span
-                    ><span>Archive</span><span aria-hidden="true">A</span></span
-                  ></span
-                >
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="true"
+        aria-controls="radix-row-menu"
+        id="radix-row-trigger"
+        data-state="open"
+      >
+        <svg aria-hidden="true">
+          <use
+            href="/cdn/assets/icons.svg#codex-icon-ellipsis-horizontal-light-16"
+          ></use>
+        </svg>
+      </button>
     </div>
   </div>
 </nav>
+<div data-radix-popper-content-wrapper="" dir="ltr">
+  <div
+    role="menu"
+    id="radix-row-menu"
+    aria-labelledby="radix-row-trigger"
+    data-radix-menu-content=""
+    data-state="open"
+    tabindex="-1"
+  >
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="P"
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-pin-light-16"
+            ></use></svg></span
+        ><span>Pin</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="R"
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-pencil-light-16"
+            ></use></svg></span
+        ><span>Rename</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-arrow-up-open-base-light-16"
+            ></use></svg></span
+        ><span>Share</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-haspopup="menu"
+      aria-expanded="false"
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-folder-badge-arrow-right-light-16"
+            ></use></svg></span
+        ><span>Move to project</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+      aria-keyshortcuts="A"
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-archive-light-16"
+            ></use></svg></span
+        ><span>Archive</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-trash-light-16"
+            ></use></svg></span
+        ><span>Delete</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div data-radix-popper-content-wrapper="" dir="ltr">
+  <div
+    role="menu"
+    id="radix-move-menu"
+    data-radix-menu-content=""
+    data-state="open"
+    tabindex="-1"
+  >
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-folder-light-16"
+            ></use></svg></span
+        ><span>Garden plans</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-folder-light-16"
+            ></use></svg></span
+        ><span>Reading list</span>
+      </div>
+    </div>
+    <div
+      role="menuitem"
+      tabindex="-1"
+      data-orientation="vertical"
+      data-radix-collection-item=""
+    >
+      <div data-menu-row-content="true">
+        <span data-leading-icon-slot="menu"
+          ><svg aria-hidden="true" width="16" height="16">
+            <use
+              href="/cdn/assets/icons.svg#codex-icon-folder-badge-plus-light-16"
+            ></use></svg></span
+        ><span>New project</span>
+      </div>
+    </div>
+  </div>
+</div>

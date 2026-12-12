@@ -288,6 +288,12 @@ describe("ChatGPT's profile menu", () => {
     expect(
       document.querySelector("#radix-\\:r9\\: [data-curtain-menu-item]"),
     ).toBeNull();
+    // It opens from the sidebar's foot, not the rail.
+    expect(
+      document
+        .querySelector('[aria-controls="radix-:r1:"]')
+        ?.closest("[data-app-navigation-rail]"),
+    ).toBeNull();
     menus.stop();
   });
 
@@ -350,7 +356,7 @@ describe("ChatGPT's chat menus", () => {
     expect(itemFor).toHaveBeenCalledWith("chat", { chatId });
     expect(itemFor).not.toHaveBeenCalledWith("profile", expect.anything());
     const items = [
-      ...document.querySelectorAll("[role=menu] > [role=menuitem]"),
+      ...document.querySelectorAll("#radix-row-menu > [role=menuitem]"),
     ];
     const ours = items.findIndex((item) =>
       item.hasAttribute("data-curtain-menu-item"),
@@ -359,13 +365,32 @@ describe("ChatGPT's chat menus", () => {
     expect(items[0]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
     expect(element?.textContent.trim()).toBe("Show in guest mode");
-    const mask = element?.querySelector<HTMLElement>(
-      "[data-leading-icon-slot] > span",
-    );
-    expect(mask?.style.getPropertyValue("mask-image")).toContain(
-      "data:image/svg+xml",
-    );
+    expect(element?.hasAttribute("aria-keyshortcuts")).toBe(false);
+    expect(element?.querySelectorAll("use")).toHaveLength(0);
+    // The "Move to project" submenu has no Pin, so it's left alone.
+    expect(
+      document.querySelector("#radix-move-menu [data-curtain-menu-item]"),
+    ).toBeNull();
     menus.stop();
+  });
+
+  it("keep only New project in Move to project, in Guest mode", () => {
+    document.body.innerHTML = fixture("chat-menu");
+    const removed = chatgpt.surfaces
+      .flatMap((surface) => (surface.kind === "remove" ? [surface.match] : []))
+      .flatMap((match) => [...document.querySelectorAll(match)]);
+    const label = (item: Element) => item.textContent.trim();
+    const move = [
+      ...document.querySelectorAll("#radix-move-menu > [role=menuitem]"),
+    ];
+    expect(move.filter((item) => !removed.includes(item)).map(label)).toEqual([
+      "New project",
+    ]);
+    // The chat's own menu keeps every item, Move to project included.
+    for (const item of document.querySelectorAll(
+      "#radix-row-menu > [role=menuitem]",
+    ))
+      expect(removed).not.toContain(item);
   });
 
   it("include the header menu of the chat open in the tab", () => {
@@ -389,7 +414,9 @@ describe("ChatGPT's chat menus", () => {
     const ours = items.findIndex((item) =>
       item.hasAttribute("data-curtain-menu-item"),
     );
-    expect(ours).toBe(1);
+    // Rename comes first now; ours goes right after Pin.
+    expect(ours).toBe(2);
+    expect(items[1]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
     expect(element?.textContent.trim()).toBe("Show in guest mode");
     // Pin's shortcut stays Pin's.
@@ -523,6 +550,15 @@ describe("ChatGPT's Guest mode pill", () => {
     );
     // The pill goes before it, the default.
     expect(chatgpt.indicator?.position).toBeUndefined();
+  });
+
+  it("anchors on Share in a chat, where there's no Temporary chat", () => {
+    document.body.innerHTML = fixture("chat-header");
+    const anchor = chatgpt.indicator
+      ? document.querySelectorAll(chatgpt.indicator.anchor)
+      : [];
+    expect(anchor).toHaveLength(1);
+    expect(anchor[0]?.hasAttribute("data-chat-share-button")).toBe(true);
   });
 
   it("takes ChatGPT's own colours", () => {

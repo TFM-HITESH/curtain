@@ -23,6 +23,7 @@ Curtain is built for moments like these:
 
 - **One click to turn on, a PIN to turn off.** The PIN is optional.
 - **Only the session is visible.** New chats appear normally. Older chats, projects, libraries, memory and account settings aren't shown.
+- **Hidden, not forgotten.** The assistant can still use your account's memory and past chats in its answers, so a guest who asks what you've talked about may get a real answer. To keep that private too, turn off memory in the site's settings.
 - **Show chats on purpose.** Mark the chats you want to keep visible in Guest mode ahead of time.
 - **Looks like it belongs.** Controls are built into each site's own menus and styling, not bolted on.
 

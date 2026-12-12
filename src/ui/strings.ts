@@ -217,6 +217,8 @@ export const WELCOME_TEXT = {
   pointWorkText: "It's your own account, just without the history on show.",
   pointBackTitle: "Everything comes back when you exit",
   pointBackText: "Optionally behind a 4-digit PIN that only you know.",
+  memoryNote:
+    "The assistant may still remember past chats and use them in its answers. To stop that, turn off memory in the site's settings.",
   worksOn: "Works on",
   getStarted: "Get started",
   underAMinute: "Takes under a minute",
@@ -264,7 +266,7 @@ export const WELCOME_TEXT = {
   menuCallout: "Your profile menu",
   shortcutTitle: "With a shortcut",
   shortcutText:
-    "Press {keys} on any chat site and Guest mode turns on everywhere. Press it again to exit.",
+    "Press {keys} on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
 } as const;
 
 export type WelcomeText = Readonly<Record<keyof typeof WELCOME_TEXT, string>>;
