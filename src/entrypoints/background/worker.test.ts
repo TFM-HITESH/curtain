@@ -26,6 +26,7 @@ async function launch() {
     hashOptions: FAST,
     openWelcome,
     openPopup,
+    version: () => "1.2.3",
   });
   await worker.ready;
 }
@@ -629,6 +630,9 @@ describe("settings", () => {
     await expect(
       messages.send("prefs/set", { theme: "sepia" as never }),
     ).rejects.toThrow("Invalid request.");
+    await expect(
+      messages.send("prefs/set", { whatsNew: "seen" as never }),
+    ).rejects.toThrow("Invalid request.");
   });
 
   it("can't be changed while Guest mode is on", async () => {
@@ -728,6 +732,26 @@ describe("the welcome page", () => {
     });
     expect(openWelcome).not.toHaveBeenCalled();
     await launch();
+  });
+
+  it("marks what's new after a minor or major update", async () => {
+    await installed({ reason: "update", previousVersion: "1.1.4" });
+    expect((await readState(clock)).prefs.whatsNew).toBe(true);
+    expect(openWelcome).not.toHaveBeenCalled();
+
+    await messages.send("prefs/set", { whatsNew: false });
+    expect((await readState(clock)).prefs.whatsNew).toBe(false);
+
+    await installed({ reason: "update", previousVersion: "0.9.0" });
+    expect((await readState(clock)).prefs.whatsNew).toBe(true);
+  });
+
+  it("marks nothing after a patch or an unclear update", async () => {
+    await installed({ reason: "update", previousVersion: "1.2.1" });
+    await installed({ reason: "update" });
+    await installed({ reason: "update", previousVersion: "1.1" });
+    await installed({ reason: "install" });
+    expect((await readState(clock)).prefs.whatsNew).toBe(false);
   });
 });
 

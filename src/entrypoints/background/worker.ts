@@ -6,6 +6,7 @@ import {
   defaultPrefs,
   emptyMarks,
   hashPin,
+  isFeatureUpdate,
   isLockedOut,
   isSiteId,
   lockoutRemaining,
@@ -27,6 +28,7 @@ import {
 } from "@/core";
 import {
   TOGGLE_COMMAND,
+  extensionInfo,
   messages,
   onCommand,
   onInstalled,
@@ -54,6 +56,8 @@ export interface WorkerOptions {
   readonly openPopup?: () => Promise<void>;
   /** PIN hashing settings. Only tests change these. */
   readonly hashOptions?: HashOptions;
+  /** Curtain's current version. Only tests change this. */
+  readonly version?: () => string;
 }
 
 export interface Worker {
@@ -97,6 +101,7 @@ export function startWorker({
   openWelcome = openWelcomePage,
   openPopup = openToolbarPopup,
   hashOptions = {},
+  version = () => extensionInfo().version,
 }: WorkerOptions = {}): Worker {
   let queue: Promise<unknown> = Promise.resolve();
 
@@ -182,7 +187,20 @@ export function startWorker({
   });
 
   // The welcome page opens once, after the first install, never on updates.
-  const stopInstalled = onInstalled((reason) => {
+  // An update with new features only marks "What's new" in the popup, so
+  // nothing opens on its own.
+  const stopInstalled = onInstalled((reason, previousVersion) => {
+    if (reason === "update") {
+      if (!isFeatureUpdate(previousVersion, version())) return;
+      change(async ({ prefs }) => {
+        if (!prefs.whatsNew)
+          await writeState({ prefs: { ...prefs, whatsNew: true } });
+        return OK;
+      }).catch(() => {
+        // Missing the dot is harmless.
+      });
+      return;
+    }
     if (reason !== "install") return;
     change(async (state) => {
       if (state.prefs.onboarded) return OK;
@@ -315,7 +333,7 @@ export function startWorker({
         return checkPin(state, typeof pin === "string" ? pin : "");
       }),
 
-    "prefs/set": ({ sites, showIndicator, theme }) =>
+    "prefs/set": ({ sites, showIndicator, theme, whatsNew }) =>
       change(async ({ guest, prefs }) => {
         if (guest !== null) return GUEST_ON;
         const changed = { ...prefs.sites };
@@ -333,6 +351,8 @@ export function startWorker({
                 ? prefs.showIndicator
                 : booleanOf(showIndicator),
             theme: theme === undefined ? prefs.theme : themeOf(theme),
+            whatsNew:
+              whatsNew === undefined ? prefs.whatsNew : booleanOf(whatsNew),
           },
         });
         return OK;

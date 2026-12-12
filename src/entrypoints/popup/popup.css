@@ -434,12 +434,31 @@ ul {
 
 /* The ⋯ menu */
 
-[data-more] {
+[data-more],
+[data-more] > [data-icon-button] {
   position: relative;
 }
 
 [data-icon-button][aria-expanded="true"] {
   background: var(--color-hover);
+}
+
+/* Something new since an update, until "What's new" is opened. */
+[data-news-dot] {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-solid);
+  /* A ring in the button's colour keeps it apart from the icon. */
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+[data-icon-button]:hover [data-news-dot],
+[data-icon-button][aria-expanded="true"] [data-news-dot] {
+  box-shadow: 0 0 0 2px var(--color-hover);
 }
 
 [data-menu] {

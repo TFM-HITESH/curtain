@@ -149,3 +149,44 @@ describe("moreMenu actions", () => {
     );
   });
 });
+
+describe("moreMenu news", () => {
+  it("has no dot by default", () => {
+    const { button } = render();
+    expect(button.querySelector("[data-news-dot]")).toBeNull();
+    expect(button.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("shows a dot on the button and says why", () => {
+    document.body.append(
+      moreMenu(
+        POPUP_TEXT,
+        [[{ label: "One", href: "https://example.com/1", icon: [] }]],
+        true,
+      ),
+    );
+    const button = document.querySelector<HTMLButtonElement>("[aria-haspopup]");
+    expect(button?.querySelector("[data-news-dot]")).not.toBeNull();
+    expect(button?.getAttribute("aria-label")).toBe("More");
+    const id = button?.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(id)?.textContent).toBe(POPUP_TEXT.news);
+  });
+
+  it("tells a link it was opened", () => {
+    const onOpen = vi.fn();
+    document.body.append(
+      moreMenu(POPUP_TEXT, [
+        [{ label: "One", href: "https://example.com/1", icon: [], onOpen }],
+      ]),
+    );
+    const link = document.querySelector("[role=menuitem]");
+    // Not followed, so the test stays offline.
+    link?.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+    link?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+});

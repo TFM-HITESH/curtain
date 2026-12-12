@@ -176,6 +176,7 @@ export const POPUP_TEXT = {
   marksNote:
     "Mark a chat from its “…” menu on the site, with “Show in guest mode”. Curtain doesn't store chat titles, so only counts appear here.",
   more: "More",
+  news: "Something new since the last update",
   whatsNew: "What's new",
   help: "Help and FAQ",
   welcomeTour: "Welcome tour",
