@@ -519,6 +519,15 @@ describe("ChatGPT's Guest mode pill", () => {
     expect(chatgpt.indicator?.position).toBeUndefined();
   });
 
+  it("anchors on Share in a chat, where there's no Temporary chat", () => {
+    document.body.innerHTML = fixture("chat-header");
+    const anchor = chatgpt.indicator
+      ? document.querySelectorAll(chatgpt.indicator.anchor)
+      : [];
+    expect(anchor).toHaveLength(1);
+    expect(anchor[0]?.hasAttribute("data-chat-share-button")).toBe(true);
+  });
+
   it("takes ChatGPT's own colours", () => {
     document.body.innerHTML = fixture("header");
     const theme = resolveTheme(document, chatgpt.theme);

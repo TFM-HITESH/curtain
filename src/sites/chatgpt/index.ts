@@ -241,8 +241,10 @@ export const chatgpt = defineSite({
   },
   // The pill sits just before the "Temporary chat" button, found by its icon.
   indicator: {
+    // Next to Temporary chat on the home screen, or Share in a chat. Only one
+    // of them shows at a time.
     anchor:
-      'header[data-app-shell-titlebar] button:has(use[href*="icon-incognito"])',
+      'header[data-app-shell-titlebar] :is(button:has(use[href*="icon-incognito"]), [data-chat-share-button])',
   },
   menus: [
     {
