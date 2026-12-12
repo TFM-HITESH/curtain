@@ -1,0 +1,71 @@
+<!--
+  The "All" tab of ChatGPT's search, written by hand after its real structure
+  (December 2026): one flat list mixing chats, files, projects and pages.
+  Text and IDs are made up.
+-->
+<div role="dialog">
+  <input type="text" />
+  <div role="tablist">
+    <button type="button" role="tab" aria-selected="true">All</button>
+    <button type="button" role="tab" aria-selected="false">Chats</button>
+  </div>
+  <div role="listbox">
+    <ul role="presentation">
+      <li role="presentation">
+        <a role="option" href="/c/6b0ad050-0000-8000-8000-000000000003"
+          >New chat from the session</a
+        >
+      </li>
+      <li role="presentation">
+        <a role="option" href="/c/6b0970c0-0000-8000-8000-000000000002"
+          >Old chat</a
+        >
+      </li>
+      <li role="presentation">
+        <a
+          role="option"
+          href="/library/file/libfile_00000000000000000000000000000002"
+          >notes-from-the-session.pdf</a
+        >
+      </li>
+      <li role="presentation">
+        <a
+          role="option"
+          href="/library/file/libfile_00000000000000000000000000000001"
+          >old-draft.pdf</a
+        >
+      </li>
+      <li role="presentation">
+        <a
+          role="option"
+          href="/library/file/libfile_00000000000000000000000000000009"
+          >an-image-with-no-known-time.png</a
+        >
+      </li>
+      <li role="presentation">
+        <a role="option" href="/g/g-p-6b0ad050000000000000000000000002/project"
+          >Project from the session</a
+        >
+      </li>
+      <li role="presentation">
+        <a
+          role="option"
+          href="/g/g-p-6b0970c0000000000000000000000001-garden/project"
+          >Old project</a
+        >
+      </li>
+      <li role="presentation">
+        <a
+          role="option"
+          href="/library/d/6b0ad050000000000000000000000004?entry_point=glob"
+          >A page</a
+        >
+      </li>
+      <li role="presentation">
+        <a role="option" href="/something-new/7"
+          >A kind of result yet to come</a
+        >
+      </li>
+    </ul>
+  </div>
+</div>

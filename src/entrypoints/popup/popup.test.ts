@@ -62,6 +62,20 @@ const screen = () =>
 const mode = () =>
   document.querySelector("[data-screen]")?.getAttribute("data-mode");
 
+/** Clicks a link without following it, so the test stays offline. */
+function openLink(link: Element | undefined) {
+  link?.addEventListener(
+    "click",
+    (event) => {
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  link?.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true }),
+  );
+}
+
 async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -109,6 +123,7 @@ describe("homeModel", () => {
       current: { site: "claude", host: "claude.ai" },
       healthy: { chatgpt: false, claude: true, gemini: false },
       marks: { chatgpt: 0, claude: 0, gemini: 0 },
+      whatsNew: false,
     });
   });
 
@@ -396,6 +411,33 @@ describe("startPopup", () => {
       },
     });
     expect(document.querySelector("[data-notice]")).not.toBeNull();
+  });
+
+  it("clears the dot when What's new is opened", async () => {
+    const set = vi.fn(async (request: object): Promise<ActionResult> => {
+      const { prefs } = await readState();
+      await writeState({ prefs: { ...prefs, ...request } });
+      return { ok: true };
+    });
+    stopHandling = messages.handle({ "prefs/set": set });
+    await writeState({ prefs: { ...defaultPrefs(), whatsNew: true } });
+    await startPopup({ activeUrl: () => url("https://claude.ai/") });
+    expect(document.querySelector("[data-news-dot]")).not.toBeNull();
+
+    const whatsNew = () =>
+      [...document.querySelectorAll("[role=menuitem]")].find(
+        (item) => item.textContent === "What's new",
+      );
+    openLink(whatsNew());
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-news-dot]")).toBeNull();
+    });
+    expect(set).toHaveBeenCalledWith({ whatsNew: false }, expect.anything());
+
+    // Once it's gone, opening it again writes nothing.
+    openLink(whatsNew());
+    await settle();
+    expect(set).toHaveBeenCalledOnce();
   });
 
   it("passes a time format through", async () => {

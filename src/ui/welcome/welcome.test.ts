@@ -64,6 +64,13 @@ describe("renderWelcome", () => {
     expect(document.body.textContent).toContain(WELCOME_TEXT.standInVideo);
   });
 
+  it("says the assistant may still remember past chats", () => {
+    render();
+    expect(document.querySelector("[data-memory]")?.textContent).toBe(
+      "The assistant may still remember past chats and use them in its answers. To stop that, turn off memory in the site's settings.",
+    );
+  });
+
   it("pauses and plays the loop", () => {
     render();
     const figure = document.querySelector("figure");
@@ -160,7 +167,7 @@ describe("renderWelcome", () => {
     expect(cards).toHaveLength(3);
     const text = cards[2]?.querySelector("[data-card-text] p")?.textContent;
     expect(text).toBe(
-      "Press AltShiftG on any chat site and Guest mode turns on everywhere. Press it again to exit.",
+      "Press AltShiftG on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
     );
     expect(cards[2]?.querySelectorAll("[data-card-text] kbd")).toHaveLength(3);
   });

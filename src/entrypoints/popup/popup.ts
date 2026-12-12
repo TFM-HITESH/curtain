@@ -89,6 +89,7 @@ export function homeModel(state: StorageState, url: URL | null): HomeModel {
     current: site && url ? { site, host: url.hostname } : null,
     healthy,
     marks: markCounts(state),
+    whatsNew: state.prefs.whatsNew,
   };
 }
 
@@ -228,6 +229,7 @@ export async function startPopup({
           openMarked: marked,
           report,
           checkForUpdate: updateCheck,
+          seenWhatsNew,
         },
         version,
         extensionId,
@@ -239,6 +241,12 @@ export async function startPopup({
 
   function send(result: Promise<ActionResult>) {
     result.catch(ignore);
+  }
+
+  function seenWhatsNew() {
+    // Only an update sets it, so most of the time there's nothing to write.
+    if (current.prefs.whatsNew)
+      send(messages.send("prefs/set", { whatsNew: false }));
   }
 
   function report(site?: SiteId) {
@@ -469,11 +477,17 @@ export async function startPopup({
   }
 
   onStateChanged((changes: StateChanges) => {
+    const previous = current;
     current = { ...current, ...changes };
     if (changes.prefs) applyTheme(current.prefs.theme, doc);
     switch (screen) {
       case "home":
-        if (changes.guest !== undefined || changes.health !== undefined) home();
+        if (
+          changes.guest !== undefined ||
+          changes.health !== undefined ||
+          current.prefs.whatsNew !== previous.prefs.whatsNew
+        )
+          home();
         break;
       case "settings":
         // Guest mode turned on from a site closes settings.

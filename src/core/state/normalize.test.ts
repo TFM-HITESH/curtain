@@ -216,6 +216,12 @@ describe("normalizePrefs", () => {
     expect(normalizePrefs({ colorScheme: "light" }).colorScheme).toBe("light");
     expect(normalizePrefs({ colorScheme: "purple" }).colorScheme).toBe("light");
   });
+
+  it("shows nothing new unless an update said so", () => {
+    expect(normalizePrefs({ whatsNew: true }).whatsNew).toBe(true);
+    expect(normalizePrefs({ whatsNew: "yes" }).whatsNew).toBe(false);
+    expect(normalizePrefs({}).whatsNew).toBe(false);
+  });
 });
 
 describe("normalizeState", () => {

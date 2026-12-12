@@ -1,0 +1,26 @@
+<!--
+  An open chat's title bar, written by hand after ChatGPT's real structure
+  (December 2026). Temporary chat isn't offered here; Share sits at the right.
+  Text is made up.
+-->
+<main data-app-shell-main-surface="browser">
+  <header data-app-shell-titlebar="true">
+    <div data-app-shell-main-titlebar="" data-testid="titlebar">
+      <button type="button" aria-haspopup="menu" aria-expanded="false">
+        <span>Example chat</span>
+      </button>
+      <button
+        type="button"
+        data-chat-share-button=""
+        aria-label="Share"
+        data-state="closed"
+      >
+        <svg aria-hidden="true">
+          <use
+            href="/cdn/assets/icons.svg#codex-icon-arrow-up-open-base-light-20"
+          ></use>
+        </svg>
+      </button>
+    </div>
+  </header>
+</main>
