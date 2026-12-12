@@ -591,6 +591,14 @@ describe("ChatGPT's Images page", () => {
     expect(removed()).toContain(tile("own-2"));
   });
 
+  it("drops the spinner under the owner's images, not the feed's", () => {
+    document.body.innerHTML = fixture("images");
+    const loader = (name: string) =>
+      document.querySelector(`[data-loader="${name}"]`);
+    expect(removed()).toContain(loader("yours"));
+    expect(removed()).not.toContain(loader("discover"));
+  });
+
   it("keeps ChatGPT's public feed, and images in a chat", () => {
     document.body.innerHTML = fixture("images");
     for (const name of ["public-1", "public-2", "in-chat"]) {

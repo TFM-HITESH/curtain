@@ -143,6 +143,14 @@ export const chatgpt = defineSite({
       match:
         "[role=tabpanel] [data-image-preview-tile]:not(:has([data-feed-image-id]))",
     },
+    {
+      // With the owner's images hidden, the list's end stays in view, so its
+      // loading spinner never goes away. Panels of the public feed keep it.
+      kind: "remove",
+      id: "your-images-loading",
+      match:
+        "[role=tabpanel]:not(:has([data-feed-image-id])) [data-loading-indicator]",
+    },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
     {
