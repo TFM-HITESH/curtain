@@ -134,6 +134,15 @@ export const chatgpt = defineSite({
       id: "scheduled",
       match: "[data-scheduled-tasks-main]",
     },
+    {
+      // The Images page's own images. They carry no ID or time, so none are
+      // rendered. ChatGPT's public feed on the same page stays: each of its
+      // images has a feed ID. Images in a chat aren't in a tab panel.
+      kind: "remove",
+      id: "your-images",
+      match:
+        "[role=tabpanel] [data-image-preview-tile]:not(:has([data-feed-image-id]))",
+    },
     // In Guest mode the profile menu keeps only Settings, Help and our Exit:
     // nothing that names the account, manages it or signs out.
     {

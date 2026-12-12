@@ -1,0 +1,70 @@
+<!--
+  ChatGPT's Images page, written by hand after its real structure (December
+  2026). Discover is ChatGPT's public feed: each image carries a feed ID. Yours
+  lists the owner's own images, with no ID or time on them. Only the open
+  tab's panel is on the real page; both are here. Links and IDs are made up.
+-->
+<div data-app-shell-active-page="true">
+  <div data-app-shell-inline-page-header="">
+    <div role="tablist">
+      <button type="button" role="tab" aria-selected="false">Yours</button>
+      <button type="button" role="tab" aria-selected="true">Discover</button>
+    </div>
+    <div role="tabpanel" data-panel="discover">
+      <div>
+        <div data-image-preview-tile="" data-tile="public-1">
+          <div>
+            <button type="button">
+              <img
+                alt=""
+                src="https://images.example.com/feed/1.png"
+                data-feed-image-id="uuid://00000000000000000001.example"
+                data-feed-item-index="0"
+              />
+            </button>
+          </div>
+        </div>
+        <div data-image-preview-tile="" data-tile="public-2">
+          <div>
+            <button type="button">
+              <img
+                alt=""
+                src="https://images.example.com/feed/2.png"
+                data-feed-image-id="uuid://00000000000000000002.example"
+                data-feed-item-index="1"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div role="tabpanel" data-panel="yours">
+      <section>
+        <div>
+          <div>Today</div>
+          <div>
+            <div data-image-preview-tile="" data-tile="own-1">
+              <div>
+                <button type="button" data-image-preview-tile="">
+                  <span><img alt="" src="blob:https://example.com/1" /></span>
+                </button>
+              </div>
+            </div>
+            <div data-image-preview-tile="" data-tile="own-2">
+              <div>
+                <button type="button" data-image-preview-tile="">
+                  <span><img alt="" src="blob:https://example.com/2" /></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div data-chat-turn>
+  <div data-image-preview-tile="" data-tile="in-chat">
+    <img alt="" src="blob:https://example.com/3" />
+  </div>
+</div>
