@@ -1,0 +1,43 @@
+<!--
+  The sidebar's More menu, written by hand after ChatGPT's real structure
+  (December 2026). ChatGPT's own pages are "builtin:" destinations; the
+  owner's connected apps follow them. Text and IDs are made up.
+-->
+<div
+  role="menu"
+  data-side="right"
+  data-align="start"
+  aria-orientation="vertical"
+  data-state="open"
+  data-radix-menu-content=""
+>
+  <div role="menuitem" data-sidebar-destination="builtin:images">
+    <span>Images</span>
+  </div>
+  <div role="menuitem" data-sidebar-destination="builtin:sites">
+    <svg aria-hidden="true">
+      <use href="/cdn/assets/icons.svg#codex-icon-sites-light-16"></use>
+    </svg>
+    <span>Sites</span>
+  </div>
+  <div role="menuitem" data-sidebar-destination="builtin:automations">
+    <span>Scheduled</span>
+  </div>
+  <div role="menuitem" data-sidebar-destination="builtin:maps">
+    <span>Maps</span>
+  </div>
+  <div
+    role="menuitem"
+    data-sidebar-destination='mcp:["mcp-global","asdk_app_00000000000000000000000000000001"]'
+    aria-expanded="false"
+    data-state="closed"
+  >
+    <img src="/app-1.png" alt="" /><span>Example Calendar</span>
+  </div>
+  <div role="menuitem">
+    <svg aria-hidden="true">
+      <use href="/cdn/assets/icons.svg#codex-icon-sliders-light-16"></use>
+    </svg>
+    <span>Customize sidebar</span>
+  </div>
+</div>

@@ -187,6 +187,30 @@ export const chatgpt = defineSite({
         '[data-composer-overlay-floating-ui] [data-mention-section-id="plugins"] [data-list-navigation-item]:is([data-plugin-impression-id], :not(:has(svg)))',
     },
     {
+      // The "+" list's skills section holds the owner's installed skills.
+      kind: "remove",
+      id: "composer-skills",
+      match:
+        '[data-composer-overlay-floating-ui] [data-mention-section-id="skills"]',
+    },
+    {
+      // The sidebar and its More menu list ChatGPT's own pages as "builtin:"
+      // destinations, followed by the owner's connected apps.
+      kind: "remove",
+      id: "sidebar-apps",
+      match:
+        '[data-sidebar-destination]:not([data-sidebar-destination^="builtin:"])',
+    },
+    {
+      // The Skills page's Installed section, and the owner's skills wherever
+      // they're listed: cards with a picture and a menu. Public skills in the
+      // directory have neither.
+      kind: "remove",
+      id: "installed-skills",
+      match:
+        '[data-app-shell-active-page="true"] section:has(a[href*="collection=installed"]):not(:has(section)), [data-app-shell-active-page="true"] section [role=button]:has(img):has([aria-haspopup=menu])',
+    },
+    {
       kind: "filter",
       id: "search",
       item: 'a[role=option][href*="/c/"]',
