@@ -60,8 +60,9 @@ export const chatgpt = defineSite({
       panel: '[data-app-shell-active-page="true"] [data-settings-panel]',
     },
     // Scheduled tasks have no creation time anywhere, and the page names
-    // nothing stable to match, so it's covered whole.
-    blocked: [/^\/scheduled(?:\/|$)/],
+    // nothing stable to match, so it's covered whole. Dot greets the owner by
+    // name and is built from their chats and memories.
+    blocked: [/^\/scheduled(?:\/|$)/, /^\/dots(?:\/|$)/],
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
@@ -248,6 +249,15 @@ export const chatgpt = defineSite({
       kind: "remove",
       id: "work-apps",
       match: "[role=menu] [role=menuitemcheckbox][data-plugin-impression-id]",
+    },
+    {
+      // The sidebar's foot names the account and its plan, beside the avatar
+      // that opens the profile menu. The names are hidden; the avatar stays,
+      // since the menu leads to Settings and Exit.
+      kind: "remove",
+      id: "account-name",
+      match:
+        "[data-sidebar-navigation-root] div:has(> button[aria-haspopup=menu]:empty) > div:has(img) span:not(:has(*))",
     },
     {
       kind: "filter",
