@@ -880,6 +880,20 @@ describe("ChatGPT's account", () => {
       expect(showsPastContent(chatgpt, path, null, START)).toBe(true);
     expect(showsPastContent(chatgpt, "/dotsy", () => true, START)).toBe(false);
   });
+
+  it("covers Space's lists but not a single file's page", () => {
+    for (const path of ["/space", "/space/", "/space/d/x", "/library"])
+      expect(showsPastContent(chatgpt, path, null, START), path).toBe(true);
+    for (const path of [
+      "/space/file/libfile_1",
+      "/library/file/libfile_1",
+      "/spaces",
+    ])
+      expect(
+        showsPastContent(chatgpt, path, () => true, START),
+        path,
+      ).toBe(false);
+  });
 });
 
 describe("ChatGPT's home screen", () => {

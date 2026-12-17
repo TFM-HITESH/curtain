@@ -61,8 +61,15 @@ export const chatgpt = defineSite({
     },
     // Scheduled tasks have no creation time anywhere, and the page names
     // nothing stable to match, so it's covered whole. Dot greets the owner by
-    // name and is built from their chats and memories.
-    blocked: [/^\/scheduled(?:\/|$)/, /^\/dots(?:\/|$)/],
+    // name and is built from their chats and memories. Space (once Library)
+    // is covered too: with its older items hidden the list looks empty, so
+    // ChatGPT keeps loading page after page behind grey placeholder rows. A
+    // single file's page stays open, for files made in the session.
+    blocked: [
+      /^\/scheduled(?:\/|$)/,
+      /^\/dots(?:\/|$)/,
+      /^\/(?:space|library)(?:\/(?!file\/)|$)/,
+    ],
   },
   idTime: decodeChatGptIdTime,
   surfaces: [
