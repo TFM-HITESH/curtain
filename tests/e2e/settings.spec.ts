@@ -25,7 +25,7 @@ test("sets, changes and removes the PIN", async ({ context }) => {
   );
   await popup.keyboard.type("1234");
   await popup.keyboard.type("1234");
-  await expect(popup.getByText("PIN to exit guest mode")).toBeVisible();
+  await expect(popup.getByText("PIN to exit Guest mode")).toBeVisible();
   await expect(popup.getByRole("button", { name: "Change PIN" })).toBeVisible();
 
   await popup.getByRole("button", { name: "Change PIN" }).click();
@@ -58,7 +58,7 @@ test("a site that's turned off is left alone", async ({ context, page }) => {
   await expect(chatgpt).toBeFocused();
 
   await popup.getByRole("button", { name: "Back" }).click();
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
   await expect(popup.getByText("Guest mode is on")).toBeVisible();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
   await expect(page.getByRole("button", { name: "Guest mode" })).toHaveCount(0);
@@ -70,7 +70,7 @@ test("hides the pill when it's turned off", async ({ context, page }) => {
   await settings(popup);
   await popup.getByRole("switch", { name: "Show the Guest mode pill" }).click();
   await popup.getByRole("button", { name: "Back" }).click();
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
   await expect(page.getByRole("button", { name: "Guest mode" })).toHaveCount(0);
 });
@@ -111,7 +111,7 @@ test("resets with the PIN", async ({ context }) => {
 test("settings aren't offered while Guest mode is on", async ({ context }) => {
   const popup = await openPopup(context);
   await expect(popup.getByRole("button", { name: "Settings" })).toBeVisible();
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
   await expect(popup.getByText("Guest mode is on")).toBeVisible();
   await expect(popup.getByRole("button", { name: "Settings" })).toHaveCount(0);
 });

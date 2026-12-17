@@ -16,7 +16,7 @@ test("Guest mode survives the background stopping", async ({
   const sidebar = page.locator("nav[data-sidebar]");
 
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar.getByText("Trip plans")).toBeHidden();
 
   // A mark left in the background page goes with it when it stops.
@@ -32,7 +32,7 @@ test("Guest mode survives the background stopping", async ({
   await expect(sidebar.getByText("Trip plans")).toBeHidden();
 
   // Exiting wakes the background, which carries on from storage.
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await expect(sidebar.getByText("Trip plans")).toBeVisible();
   // A fresh page, so the mark is gone (the helper reports it as null).
   expect(

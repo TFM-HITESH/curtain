@@ -51,7 +51,7 @@ describe("renderSettings", () => {
 
   it("offers to set a PIN when there's none", () => {
     const { setPin } = render();
-    expect(text()).toContain("PIN to exit guest modeOff");
+    expect(text()).toContain("PIN to exit Guest modeOff");
     expect(text()).toContain(POPUP_TEXT.pinNone);
     expect(button("Change PIN")).toBeUndefined();
     button("Set a PIN")?.click();
@@ -60,7 +60,7 @@ describe("renderSettings", () => {
 
   it("offers to change or remove a PIN that's set", () => {
     const { changePin, removePin } = render({ pinSet: true });
-    expect(text()).toContain("PIN to exit guest modeOn");
+    expect(text()).toContain("PIN to exit Guest modeOn");
     expect(text()).toContain(POPUP_TEXT.pinForgot);
     button("Change PIN")?.click();
     button("Remove PIN")?.click();
@@ -125,7 +125,7 @@ describe("renderSettings", () => {
 
   it("has nothing to clear without marks", () => {
     render();
-    expect(text()).toContain("Chats shown in guest modeNone");
+    expect(text()).toContain("Chats shown in Guest modeNone");
     expect(button("Clear all")).toBeUndefined();
   });
 

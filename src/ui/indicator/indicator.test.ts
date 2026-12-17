@@ -166,7 +166,7 @@ describe("createIndicator", () => {
       expect(pill().getAttribute("aria-expanded")).toBe("true");
       expect(details()?.getAttribute("role")).toBe("dialog");
       expect(details()?.textContent).toContain(INDICATOR_TEXT.details);
-      expect(document.activeElement?.textContent).toBe("Exit guest mode");
+      expect(document.activeElement?.textContent).toBe("Exit Guest mode");
 
       find("[data-curtain-indicator-details] button").click();
       expect(onExit).toHaveBeenCalledOnce();

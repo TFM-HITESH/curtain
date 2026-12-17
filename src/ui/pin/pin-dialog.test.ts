@@ -25,7 +25,7 @@ function make({
   now?: () => number;
 } = {}) {
   dialog = createPinDialog({
-    title: "Exit guest mode",
+    title: "Exit Guest mode",
     body: "Enter your PIN.",
     text: PIN_TEXT,
     submit,
@@ -94,7 +94,7 @@ describe("createPinDialog", () => {
     const element = document.querySelector("[role=dialog]");
     expect(element?.getAttribute("aria-modal")).toBe("true");
     expect(element?.getAttribute("aria-labelledby")).toBe("curtain-pin-title");
-    expect(heading()).toBe("Exit guest mode");
+    expect(heading()).toBe("Exit Guest mode");
     expect(digits().map((input) => input.getAttribute("aria-label"))).toEqual([
       "Digit 1",
       "Digit 2",
@@ -249,7 +249,7 @@ describe("createPinDialog", () => {
 
     time = 2_000;
     vi.advanceTimersByTime(1_000);
-    expect(heading()).toBe("Exit guest mode");
+    expect(heading()).toBe("Exit Guest mode");
     expect(message()?.textContent).toBe("");
     expect(message()?.hasAttribute("role")).toBe(false);
     expect(digits().every((input) => !input.disabled)).toBe(true);

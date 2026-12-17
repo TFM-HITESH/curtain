@@ -228,12 +228,12 @@ describe("createMenuInjector", () => {
 
   it("updates open menus when the item changes", () => {
     injector.start();
-    item = { label: "Exit guest mode", icon, onSelect };
+    item = { label: "Exit Guest mode", icon, onSelect };
     injector.refresh();
     expect(rowLabels()).toEqual([
       "Profile",
       "Settings",
-      "Exit guest mode",
+      "Exit Guest mode",
       "Help",
     ]);
     item = null;

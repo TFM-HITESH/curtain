@@ -184,7 +184,7 @@ describe("startPopup", () => {
     const turnOn = vi.fn((): ActionResult => ({ ok: true }));
     stopHandling = messages.handle({ "guest/turn-on": turnOn });
     await startPopup({ activeUrl: () => Promise.reject(new Error("no tab")) });
-    button("Turn on guest mode")?.click();
+    button("Turn on Guest mode")?.click();
     await settle();
     expect(turnOn).toHaveBeenCalledWith({}, expect.anything());
   });
@@ -238,7 +238,7 @@ describe("startPopup", () => {
         },
       });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
-      button("Turn on guest mode")?.click();
+      button("Turn on Guest mode")?.click();
       await vi.waitFor(() => {
         expect(button("Set a PIN")).toBeDefined();
       });
@@ -258,7 +258,7 @@ describe("startPopup", () => {
       stopHandling = messages.handle({ "guest/turn-on": firstTime });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
       for (const label of ["Cancel", "Back"]) {
-        button("Turn on guest mode")?.click();
+        button("Turn on Guest mode")?.click();
         await vi.waitFor(() => {
           expect(document.querySelector("[data-intro]")).not.toBeNull();
         });
@@ -272,7 +272,7 @@ describe("startPopup", () => {
   it("ignores a worker that can't be reached", async () => {
     vi.spyOn(messages, "send").mockRejectedValue(new Error("gone"));
     await startPopup({ activeUrl: () => Promise.resolve(null) });
-    button("Turn on guest mode")?.click();
+    button("Turn on Guest mode")?.click();
     await settle();
     expect(mode()).toBe("off");
   });
@@ -291,7 +291,7 @@ describe("startPopup", () => {
       });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
       expect(mode()).toBe("on");
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await vi.waitFor(() => {
         expect(mode()).toBe("off");
       });
@@ -310,7 +310,7 @@ describe("startPopup", () => {
       stopHandling = messages.handle({ "guest/turn-off": turnOff });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
 
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await vi.waitFor(() => {
         expect(screen()).toBe("pin");
       });
@@ -322,7 +322,7 @@ describe("startPopup", () => {
       expect(screen()).toBe("home");
       expect(mode()).toBe("on");
 
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await vi.waitFor(() => {
         expect(screen()).toBe("pin");
       });
@@ -350,7 +350,7 @@ describe("startPopup", () => {
         activeUrl: () => Promise.resolve(null),
         now: () => 0,
       });
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await vi.waitFor(() => {
         expect(document.querySelector("[data-pin-title]")?.textContent).toBe(
           "Too many tries",
@@ -361,7 +361,7 @@ describe("startPopup", () => {
     it("stays put if the worker can't be reached", async () => {
       vi.spyOn(messages, "send").mockRejectedValue(new Error("gone"));
       await startPopup({ activeUrl: () => Promise.resolve(null) });
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await settle();
       expect(mode()).toBe("on");
     });
@@ -371,7 +371,7 @@ describe("startPopup", () => {
         "guest/turn-off": () => ({ ok: false, reason: "guest-on" }),
       });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await settle();
       expect(screen()).toBe("home");
       expect(mode()).toBe("on");
@@ -382,7 +382,7 @@ describe("startPopup", () => {
         "guest/turn-off": () => ({ ok: false, reason: "pin-required" }),
       });
       await startPopup({ activeUrl: () => Promise.resolve(null) });
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       await vi.waitFor(() => {
         expect(screen()).toBe("pin");
       });

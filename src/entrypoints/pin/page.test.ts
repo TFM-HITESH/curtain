@@ -74,8 +74,8 @@ describe("startPinPage", () => {
       post,
     });
 
-    expect(heading()).toBe("Exit guest mode");
-    expect(document.title).toBe("Exit guest mode");
+    expect(heading()).toBe("Exit Guest mode");
+    expect(document.title).toBe("Exit Guest mode");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(document.documentElement.style.getPropertyValue("--color-bg")).toBe(
       "rgb(33, 33, 33)",
@@ -180,7 +180,7 @@ describe("startPinPage", () => {
       new Error("x"),
     );
     await startPinPage({ search: "?purpose=exit", post: vi.fn() });
-    expect(heading()).toBe("Exit guest mode");
+    expect(heading()).toBe("Exit Guest mode");
   });
 
   it("cancels on a click on the backdrop, not inside the dialog", async () => {

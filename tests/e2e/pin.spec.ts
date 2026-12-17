@@ -16,7 +16,7 @@ async function typePin(page: Page, pin: string) {
 test.beforeEach(async ({ context, page }) => {
   await setPin(context, "1234");
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 });
 
@@ -25,9 +25,9 @@ test("asks for the PIN to exit, in a frame the site can't read", async ({
   context,
   browserName,
 }) => {
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await expect(
-    dialog(page).getByRole("heading", { name: "Exit guest mode" }),
+    dialog(page).getByRole("heading", { name: "Exit Guest mode" }),
   ).toBeVisible();
 
   // The frame's document is closed to the page. On Chromium its address
@@ -64,7 +64,7 @@ test("cancelling keeps Guest mode on and gives focus back", async ({
 }) => {
   const pill = page.getByRole("button", { name: "Guest mode" });
   await pill.click();
-  await page.getByRole("button", { name: "Exit guest mode" }).click();
+  await page.getByRole("button", { name: "Exit Guest mode" }).click();
   await expect(dialog(page)).toBeVisible();
 
   // Focus stays in the dialog.
@@ -100,7 +100,7 @@ test("shows one past chat after the PIN", async ({ page }) => {
 
 test("takes the site's colours in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   const box = dialog(page);
   await expect(box).toBeVisible();
   await expect(box).toHaveCSS("background-color", "rgb(33, 33, 33)");

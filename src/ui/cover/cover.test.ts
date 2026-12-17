@@ -162,7 +162,7 @@ describe("createCover", () => {
     const labels = [...element.querySelectorAll("button")].map(
       (button) => button.textContent,
     );
-    expect(labels).toEqual(["New chat", "Exit guest mode"]);
+    expect(labels).toEqual(["New chat", "Exit Guest mode"]);
   });
 
   it("offers Show this chat only while it can be used", () => {

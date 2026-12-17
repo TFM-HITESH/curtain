@@ -447,7 +447,7 @@ function stepThree(options: WelcomeOptions): HTMLElement[] {
           "p",
           { "data-s-item": true, "data-highlight": true },
           icon(ICONS.glyph, 14),
-          "Guest mode",
+          "Turn on Guest mode",
         ),
         h(
           "p",
