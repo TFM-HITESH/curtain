@@ -43,12 +43,12 @@ test("hides thousands of past chats quickly, without freezing the page", async (
   const visible = page.locator("nav[data-sidebar] a[data-chat-row]:visible");
 
   let started = Date.now();
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(visible).toHaveCount(0, { timeout: MAX_MS * 2 });
   const hiding = Date.now() - started;
 
   started = Date.now();
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await expect(visible).toHaveCount(CHATS + 2, { timeout: MAX_MS * 2 });
   const showing = Date.now() - started;
 

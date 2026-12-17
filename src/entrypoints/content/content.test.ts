@@ -695,7 +695,7 @@ describe("startContent", () => {
         navigation: at("/chat/abc"),
       });
       await vi.waitFor(() => {
-        expect(menuItem()?.textContent).toBe("Guest mode");
+        expect(menuItem()?.textContent).toBe("Turn on Guest mode");
       });
       menuItem()?.click();
       await vi.waitFor(() => {
@@ -771,7 +771,7 @@ describe("startContent", () => {
       });
     });
 
-    it("offers Exit guest mode while it's on", async () => {
+    it("offers Exit Guest mode while it's on", async () => {
       await writeState({ guest: createGuestState(Date.now()) });
       const turnOff = vi.fn(() => ({ ok: true as const }));
       messages.handle({ "guest/turn-off": turnOff });
@@ -781,7 +781,7 @@ describe("startContent", () => {
         navigation: at("/new"),
       });
       await vi.waitFor(() => {
-        expect(menuItem()?.textContent).toBe("Exit guest mode");
+        expect(menuItem()?.textContent).toBe("Exit Guest mode");
       });
       menuItem()?.click();
       await vi.waitFor(() => {
@@ -868,13 +868,13 @@ describe("startContent", () => {
         registry: [withChatMenu],
       });
       await vi.waitFor(() => {
-        expect(menuItem()?.textContent).toBe("Show in guest mode");
+        expect(menuItem()?.textContent).toBe("Show in Guest mode");
       });
       expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
 
       menuItem()?.click();
       await vi.waitFor(() => {
-        expect(menuItem()?.textContent).toBe("Don't show in guest mode");
+        expect(menuItem()?.textContent).toBe("Don't show in Guest mode");
       });
       expect(setMark).toHaveBeenCalledWith(
         { site: "claude", chatId: "abc", marked: true },
@@ -884,7 +884,7 @@ describe("startContent", () => {
 
       menuItem()?.click();
       await vi.waitFor(() => {
-        expect(menuItem()?.textContent).toBe("Show in guest mode");
+        expect(menuItem()?.textContent).toBe("Show in Guest mode");
       });
       expect(chatRow()?.hasAttribute("data-curtain-marked")).toBe(false);
     });
@@ -1004,7 +1004,7 @@ describe("startContent", () => {
       await start({ ok: false, reason: "pin-required" });
       await exitFromCover();
       expect(frame()).not.toBeNull();
-      expect(frame()?.title).toBe("Exit guest mode");
+      expect(frame()?.title).toBe("Exit Guest mode");
       expect(frameParams()).toMatchObject({ purpose: "exit", scheme: "light" });
       expect(frameParams()).not.toHaveProperty("chat");
     });

@@ -24,7 +24,7 @@
     "message": "New chat"
   },
   "cover_exit": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "cover_reveal": {
     "message": "Show this chat"
@@ -36,16 +36,16 @@
     "message": "Guest mode is on"
   },
   "menu_turnOn": {
-    "message": "Guest mode"
+    "message": "Turn on Guest mode"
   },
   "menu_turnOff": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "menu_showChat": {
-    "message": "Show in guest mode"
+    "message": "Show in Guest mode"
   },
   "menu_hideChat": {
-    "message": "Don't show in guest mode"
+    "message": "Don't show in Guest mode"
   },
   "indicator_label": {
     "message": "Guest mode"
@@ -57,7 +57,7 @@
     "message": "Guest mode is on. Only chats from this session are shown."
   },
   "indicator_exit": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "toast_title": {
     "message": "Guest mode on"
@@ -69,7 +69,7 @@
     "message": "Exit"
   },
   "pin_exitTitle": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "pin_exitBody": {
     "message": "Enter your PIN to bring your chats back."
@@ -183,7 +183,7 @@
     "message": "May need an update"
   },
   "popup_turnOn": {
-    "message": "Turn on guest mode"
+    "message": "Turn on Guest mode"
   },
   "popup_turnOnHint": {
     "message": "It applies to every open chat site at once."
@@ -211,7 +211,7 @@
     }
   },
   "popup_exit": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "popup_onNote": {
     "message": "Only chats from this session are shown on ChatGPT, Claude and Gemini. Your other chats are safe and come back when you exit."
@@ -266,7 +266,7 @@
     "message": "PIN"
   },
   "popup_pinRow": {
-    "message": "PIN to exit guest mode"
+    "message": "PIN to exit Guest mode"
   },
   "popup_pinOn": {
     "message": "On"
@@ -323,7 +323,7 @@
     "message": "Data"
   },
   "popup_marksRow": {
-    "message": "Chats shown in guest mode"
+    "message": "Chats shown in Guest mode"
   },
   "popup_marksNone": {
     "message": "None"
@@ -374,7 +374,7 @@
     "message": "Those didn't match. Try again."
   },
   "popup_shownInGuest": {
-    "message": "Shown in guest mode"
+    "message": "Shown in Guest mode"
   },
   "popup_shownInGuestTip": {
     "message": "Old chats you chose to keep visible while Guest mode is on. Everything else from before stays hidden."
@@ -427,7 +427,7 @@
     "message": "Clear them?"
   },
   "popup_marksNote": {
-    "message": "Mark a chat from its “…” menu on the site, with “Show in guest mode”. Curtain doesn't store chat titles, so only counts appear here."
+    "message": "Mark a chat from its “…” menu on the site, with “Show in Guest mode”. Curtain doesn't store chat titles, so only counts appear here."
   },
   "popup_more": {
     "message": "More"
@@ -605,7 +605,7 @@
     "message": "Continue"
   },
   "welcome_pinPreviewTitle": {
-    "message": "Exit guest mode"
+    "message": "Exit Guest mode"
   },
   "welcome_pinPreviewPrompt": {
     "message": "Enter your PIN"

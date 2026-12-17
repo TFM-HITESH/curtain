@@ -21,7 +21,7 @@ describe("renderMarked", () => {
       renderMarked({ chatgpt: 3, claude: 1, gemini: 0 }, POPUP_TEXT, actions),
     );
     const title = document.querySelector("h1");
-    expect(title?.textContent).toContain("Shown in guest mode");
+    expect(title?.textContent).toContain("Shown in Guest mode");
     expect(title?.querySelector("[role=tooltip]")?.textContent).toBe(
       POPUP_TEXT.shownInGuestTip,
     );

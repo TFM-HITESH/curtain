@@ -345,7 +345,7 @@ describe("ChatGPT's chat menus", () => {
   it("get an item for the row's chat right after Pin", () => {
     document.body.innerHTML = fixture("chat-menu");
     const itemFor = vi.fn(() => ({
-      label: "Show in guest mode",
+      label: "Show in Guest mode",
       icon: (doc: Document) =>
         doc.createElementNS("http://www.w3.org/2000/svg", "svg"),
       onSelect: vi.fn(),
@@ -364,7 +364,7 @@ describe("ChatGPT's chat menus", () => {
     expect(ours).toBe(1);
     expect(items[0]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
-    expect(element?.textContent.trim()).toBe("Show in guest mode");
+    expect(element?.textContent.trim()).toBe("Show in Guest mode");
     expect(element?.hasAttribute("aria-keyshortcuts")).toBe(false);
     expect(element?.querySelectorAll("use")).toHaveLength(0);
     // The "Move to project" submenu has no Pin, so it's left alone.
@@ -396,7 +396,7 @@ describe("ChatGPT's chat menus", () => {
   it("include the header menu of the chat open in the tab", () => {
     document.body.innerHTML = fixture("header-menu");
     const itemFor = vi.fn(() => ({
-      label: "Show in guest mode",
+      label: "Show in Guest mode",
       icon: (doc: Document) =>
         doc.createElementNS("http://www.w3.org/2000/svg", "svg"),
       onSelect: vi.fn(),
@@ -418,7 +418,7 @@ describe("ChatGPT's chat menus", () => {
     expect(ours).toBe(2);
     expect(items[1]?.getAttribute("aria-keyshortcuts")).toBe("P");
     const element = items[ours];
-    expect(element?.textContent.trim()).toBe("Show in guest mode");
+    expect(element?.textContent.trim()).toBe("Show in Guest mode");
     // Pin's shortcut stays Pin's.
     expect(element?.hasAttribute("aria-keyshortcuts")).toBe(false);
     // Our icon replaces both of the item's sizes.

@@ -160,7 +160,7 @@ describe("renderHome", () => {
       ]);
       expect(rows[2]?.querySelector("[data-warn]")).not.toBeNull();
       expect(rows[0]?.querySelector("[data-warn]")).toBeNull();
-      button("Turn on guest mode")?.click();
+      button("Turn on Guest mode")?.click();
       expect(turnOn).toHaveBeenCalledOnce();
     });
   });
@@ -172,7 +172,7 @@ describe("renderHome", () => {
         "Guest mode is onSince 2:14 PM · 2 chats this session",
       );
       expect([...document.querySelectorAll("button, a")]).toHaveLength(1);
-      button("Exit guest mode")?.click();
+      button("Exit Guest mode")?.click();
       expect(exit).toHaveBeenCalledOnce();
     });
 
@@ -295,10 +295,10 @@ describe("renderPinScreen", () => {
     const onBack = vi.fn();
     const dialog = document.createElement("div");
     document.body.append(
-      renderPinScreen("Exit guest mode", POPUP_TEXT, dialog, onBack),
+      renderPinScreen("Exit Guest mode", POPUP_TEXT, dialog, onBack),
     );
     expect(document.querySelector("[data-brand]")?.textContent).toBe(
-      "Exit guest mode",
+      "Exit Guest mode",
     );
     expect(dialog.isConnected).toBe(true);
     button("Back")?.click();

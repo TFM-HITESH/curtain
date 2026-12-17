@@ -23,7 +23,7 @@ test("shows everything while Guest mode is off", async ({ page }) => {
 
   await page.getByRole("button", { name: "Account" }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Guest mode" }),
+    page.getByRole("menuitem", { name: "Turn on Guest mode" }),
   ).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Log out" })).toBeVisible();
 });
@@ -33,7 +33,7 @@ test("hides past content and keeps new chats, through a reload", async ({
 }) => {
   await open(page);
   const sizeBefore = await pageSize(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
 
   // Past chats, the project holding only past chats, and empty groups go.
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
@@ -48,7 +48,7 @@ test("hides past content and keeps new chats, through a reload", async ({
   await page.getByRole("button", { name: "Account" }).click();
   await expect(page.getByRole("menuitem", { name: "Log out" })).toBeHidden();
   await expect(
-    page.getByRole("menuitem", { name: "Exit guest mode" }),
+    page.getByRole("menuitem", { name: "Exit Guest mode" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
 
@@ -73,7 +73,7 @@ test("hides past content and keeps new chats, through a reload", async ({
 
 test("covers a past chat and blocked pages", async ({ page }) => {
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 
   await open(page, "/c/c-old-yesterday");
@@ -103,7 +103,7 @@ test("keeps the chat that was open when Guest mode turned on", async ({
   page,
 }) => {
   await open(page, "/c/c-old-today");
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(page).getByText("Tax questions")).toBeHidden();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
   await expect(
@@ -115,7 +115,7 @@ test("shows library files added in the session, from the site's own data", async
   page,
 }) => {
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await open(page, "/library");
   await expect(page.getByText("old-notes.pdf")).toBeHidden();
 
@@ -132,11 +132,11 @@ test("brings everything back on exit, in every tab", async ({
   const other = await context.newPage();
   await open(other, "/c/c-old-today");
 
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(other).getByText("Tax questions")).toBeHidden();
 
   await page.getByRole("button", { name: "Guest mode" }).click();
-  await page.getByRole("button", { name: "Exit guest mode" }).click();
+  await page.getByRole("button", { name: "Exit Guest mode" }).click();
 
   for (const tab of [page, other]) {
     await expect(sidebar(tab).getByText("Tax questions")).toBeVisible();
@@ -149,9 +149,9 @@ test("brings everything back on exit, in every tab", async ({
 
 test("turns off from the account menu too", async ({ page }) => {
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 });
 
@@ -182,14 +182,14 @@ test.describe("with motion", () => {
       );
     const stillMoving = page.locator("[data-curtain-moving]");
 
-    await chooseFromMenu(page, "Guest mode");
+    await chooseFromMenu(page, "Turn on Guest mode");
     await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
     await expect(stillMoving).toHaveCount(0);
     const leaving = await moved();
     expect(leaving.some((text) => text.includes("Trip plans"))).toBe(true);
     expect(leaving.some((text) => text.includes("New chat"))).toBe(false);
 
-    await chooseFromMenu(page, "Exit guest mode");
+    await chooseFromMenu(page, "Exit Guest mode");
     await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
     await expect(stillMoving).toHaveCount(0);
     expect((await moved()).some((text) => text.includes("Trip plans"))).toBe(
@@ -199,7 +199,7 @@ test.describe("with motion", () => {
 
   test("says so, and exits from the notice", async ({ page }) => {
     await open(page);
-    await chooseFromMenu(page, "Guest mode");
+    await chooseFromMenu(page, "Turn on Guest mode");
     await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 
     const notice = page.locator("[data-curtain-toast]");
@@ -209,7 +209,7 @@ test.describe("with motion", () => {
     await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 
     // A page loaded in Guest mode doesn't announce it again.
-    await chooseFromMenu(page, "Guest mode");
+    await chooseFromMenu(page, "Turn on Guest mode");
     await page.reload();
     await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
     await expect(

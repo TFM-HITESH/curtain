@@ -54,11 +54,11 @@ describe("isPinFrameMessage", () => {
 describe("createPinFrame", () => {
   it("covers the page with a titled frame that sites can't restyle", () => {
     frame = createPinFrame();
-    frame.open(URL, { title: "Exit guest mode", scheme: "dark" });
+    frame.open(URL, { title: "Exit Guest mode", scheme: "dark" });
     expect(frame.isOpen).toBe(true);
     expect(node()?.parentElement).toBe(document.documentElement);
     expect(node()?.getAttribute("src")).toBe(URL);
-    expect(node()?.title).toBe("Exit guest mode");
+    expect(node()?.title).toBe("Exit Guest mode");
     const style = node()?.getAttribute("style") ?? "";
     expect(style).toContain("position:fixed !important");
     expect(style).toContain("z-index:2147483647 !important");

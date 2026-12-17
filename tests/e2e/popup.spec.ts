@@ -25,10 +25,10 @@ test("turns Guest mode on away from the chat sites", async ({
     /Gemini\s*Working/,
   ]);
 
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
   await expect(popup.getByText("Guest mode is on")).toBeVisible();
   // Only the status and Exit while it's on.
-  await expect(popup.getByRole("button")).toHaveText(["Exit guest mode"]);
+  await expect(popup.getByRole("button")).toHaveText(["Exit Guest mode"]);
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 });
 
@@ -58,10 +58,10 @@ test("turns on from the keyboard and keeps the open chat", async ({
 test("exits straight away without a PIN", async ({ context, page }) => {
   await open(page);
   const popup = await openPopup(context);
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
-  await popup.getByRole("button", { name: "Exit guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
+  await popup.getByRole("button", { name: "Exit Guest mode" }).click();
   await expect(
-    popup.getByRole("button", { name: "Turn on guest mode" }),
+    popup.getByRole("button", { name: "Turn on Guest mode" }),
   ).toBeVisible();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 });
@@ -70,9 +70,9 @@ test("asks for the PIN to exit", async ({ context, page }) => {
   await setPin(context, "1234");
   await open(page);
   const popup = await openPopup(context);
-  await popup.getByRole("button", { name: "Turn on guest mode" }).click();
+  await popup.getByRole("button", { name: "Turn on Guest mode" }).click();
 
-  const exit = popup.getByRole("button", { name: "Exit guest mode" });
+  const exit = popup.getByRole("button", { name: "Exit Guest mode" });
   await exit.focus();
   await popup.keyboard.press("Enter");
   const dialog = popup.getByRole("dialog", { name: "Enter your PIN" });
@@ -82,14 +82,14 @@ test("asks for the PIN to exit", async ({ context, page }) => {
   await popup.getByRole("button", { name: "Back" }).click();
   await expect(popup.getByText("Guest mode is on")).toBeVisible();
 
-  await popup.getByRole("button", { name: "Exit guest mode" }).click();
+  await popup.getByRole("button", { name: "Exit Guest mode" }).click();
   await popup.keyboard.type("9999");
   await expect(dialog.getByRole("alert")).toHaveText(
     "That's not it. 4 tries left.",
   );
   await popup.keyboard.type("1234");
   await expect(
-    popup.getByRole("button", { name: "Turn on guest mode" }),
+    popup.getByRole("button", { name: "Turn on Guest mode" }),
   ).toBeVisible();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 });
@@ -154,7 +154,7 @@ test("hides the menu, footer and marks while Guest mode is on", async ({
   await expect(popup.getByText("Guest mode is on")).toBeVisible();
   await expect(popup.getByRole("button", { name: "More" })).toHaveCount(0);
   await expect(popup.getByRole("contentinfo")).toHaveCount(0);
-  await expect(popup.getByText("Shown in guest mode")).toHaveCount(0);
+  await expect(popup.getByText("Shown in Guest mode")).toHaveCount(0);
 });
 
 test("reports a problem with only the listed details", async ({ context }) => {

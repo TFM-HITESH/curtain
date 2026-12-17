@@ -19,7 +19,7 @@ test("explains Guest mode, sets a PIN, and is one click after", async ({
   page,
 }) => {
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(
     dialog(page).getByRole("heading", { name: "Turn on Guest mode" }),
   ).toBeVisible();
@@ -40,13 +40,13 @@ test("explains Guest mode, sets a PIN, and is one click after", async ({
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 
   // The PIN set there protects exiting.
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await typePin(page, "1234");
   await expect(frame(page)).toHaveCount(0);
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
 
   // From now on it's one click.
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
   await expect(frame(page)).toHaveCount(0);
 });
@@ -55,13 +55,13 @@ test("cancelling leaves Guest mode off, and it explains again next time", async 
   page,
 }) => {
   await open(page);
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await dialog(page).getByRole("button", { name: "Cancel" }).click();
   await expect(frame(page)).toHaveCount(0);
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
   await expect(page.getByRole("button", { name: "Guest mode" })).toHaveCount(0);
 
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect(
     dialog(page).getByRole("heading", { name: "Turn on Guest mode" }),
   ).toBeVisible();

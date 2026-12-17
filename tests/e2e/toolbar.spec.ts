@@ -12,9 +12,9 @@ test("the toolbar icon follows Guest mode", async ({ page, context }) => {
   await open(page);
   await expect.poll(title).toBe("Curtain");
 
-  await chooseFromMenu(page, "Guest mode");
+  await chooseFromMenu(page, "Turn on Guest mode");
   await expect.poll(title).toBe("Guest mode is on");
 
-  await chooseFromMenu(page, "Exit guest mode");
+  await chooseFromMenu(page, "Exit Guest mode");
   await expect.poll(title).toBe("Curtain");
 });

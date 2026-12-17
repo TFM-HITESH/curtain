@@ -84,7 +84,7 @@ for (const scheme of ["light", "dark"] as const) {
         popup.getByText("Guest mode is on", { exact: true }),
       ).toBeVisible();
       await check(popup);
-      await popup.getByRole("button", { name: "Exit guest mode" }).click();
+      await popup.getByRole("button", { name: "Exit Guest mode" }).click();
       await popup.keyboard.type("99");
       await check(popup);
     });
@@ -92,8 +92,8 @@ for (const scheme of ["light", "dark"] as const) {
     test("PIN dialog inside a site", async ({ context, page }) => {
       await setPin(context, "1234");
       await open(page);
-      await chooseFromMenu(page, "Guest mode");
-      await chooseFromMenu(page, "Exit guest mode");
+      await chooseFromMenu(page, "Turn on Guest mode");
+      await chooseFromMenu(page, "Exit Guest mode");
       await expect(
         page.frameLocator("iframe[data-curtain-pin-frame]").getByRole("dialog"),
       ).toBeVisible();
