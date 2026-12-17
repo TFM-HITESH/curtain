@@ -105,8 +105,8 @@ export default defineConfig({
     action: {
       default_title: "Curtain",
       default_icon: {
-        16: "icons/toolbar-off-light-16.png",
-        32: "icons/toolbar-off-light-32.png",
+        16: "icons/app-16.png",
+        32: "icons/app-32.png",
       },
     },
   }),

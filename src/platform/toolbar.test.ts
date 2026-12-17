@@ -7,14 +7,14 @@ afterEach(() => {
 });
 
 describe("toolbarIconPaths", () => {
-  it("picks the icon for the state and colour scheme", () => {
-    expect(toolbarIconPaths({ on: false, colorScheme: "light" })).toEqual({
-      16: "/icons/toolbar-off-light-16.png",
-      32: "/icons/toolbar-off-light-32.png",
+  it("shows the logo, with a dot while Guest mode is on", () => {
+    expect(toolbarIconPaths(false)).toEqual({
+      16: "/icons/app-16.png",
+      32: "/icons/app-32.png",
     });
-    expect(toolbarIconPaths({ on: true, colorScheme: "dark" })).toEqual({
-      16: "/icons/toolbar-on-dark-16.png",
-      32: "/icons/toolbar-on-dark-32.png",
+    expect(toolbarIconPaths(true)).toEqual({
+      16: "/icons/toolbar-on-16.png",
+      32: "/icons/toolbar-on-32.png",
     });
   });
 });
@@ -27,14 +27,8 @@ describe("setToolbarIcon", () => {
     const setTitle = vi
       .spyOn(fakeBrowser.action, "setTitle")
       .mockResolvedValue(undefined);
-    await setToolbarIcon({
-      on: true,
-      colorScheme: "light",
-      title: "Guest mode is on",
-    });
-    expect(setIcon).toHaveBeenCalledWith({
-      path: toolbarIconPaths({ on: true, colorScheme: "light" }),
-    });
+    await setToolbarIcon({ on: true, title: "Guest mode is on" });
+    expect(setIcon).toHaveBeenCalledWith({ path: toolbarIconPaths(true) });
     expect(setTitle).toHaveBeenCalledWith({ title: "Guest mode is on" });
   });
 });
