@@ -18,7 +18,6 @@ describe("defaultState", () => {
       prefs: {
         onboarded: false,
         introduced: false,
-        colorScheme: "light",
         sites: { chatgpt: true, claude: true, gemini: true },
         showIndicator: true,
         theme: "system",

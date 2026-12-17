@@ -211,12 +211,6 @@ describe("normalizePrefs", () => {
     expect(normalizePrefs({ theme: "sepia" }).theme).toBe("system");
   });
 
-  it("accepts only light or dark for the colour scheme", () => {
-    expect(normalizePrefs({ colorScheme: "dark" }).colorScheme).toBe("dark");
-    expect(normalizePrefs({ colorScheme: "light" }).colorScheme).toBe("light");
-    expect(normalizePrefs({ colorScheme: "purple" }).colorScheme).toBe("light");
-  });
-
   it("shows nothing new unless an update said so", () => {
     expect(normalizePrefs({ whatsNew: true }).whatsNew).toBe(true);
     expect(normalizePrefs({ whatsNew: "yes" }).whatsNew).toBe(false);

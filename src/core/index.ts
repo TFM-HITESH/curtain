@@ -11,7 +11,6 @@ export {
   emptySessionSets,
 } from "./state/schema";
 export type {
-  ColorScheme,
   GuestState,
   Health,
   Lockout,

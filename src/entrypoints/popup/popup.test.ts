@@ -390,7 +390,7 @@ describe("startPopup", () => {
       await writeState({ health: defaultState().health });
       expect(screen()).toBe("pin");
       await writeState({
-        prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "dark" },
+        prefs: { ...defaultPrefs(), onboarded: true },
       });
       expect(screen()).toBe("pin");
 
