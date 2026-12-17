@@ -374,7 +374,7 @@ export function startContent({
       if (cover) {
         if (past)
           cover.show(chatRoute.test(win.location.pathname) ? "chat" : "page");
-        else cover.hide();
+        else cover.hide({ easeOut: turningOff });
         return;
       }
       // Without a cover, the page is still marked, so what the guard hides
@@ -406,7 +406,7 @@ export function startContent({
     else markedChats.stop();
     guard.run(INDICATOR, () => {
       if (guest && showPill) indicator.show({ easeIn: turningOn });
-      else indicator.hide();
+      else indicator.hide({ easeOut: turningOff });
     });
     guard.run(TOAST, () => {
       // Only the tab in front says so; the others just switch.

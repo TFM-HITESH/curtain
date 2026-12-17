@@ -615,8 +615,11 @@ describe("startContent", () => {
       nav.go("/chat/old");
       expect(coverShown()).toBe(true);
 
+      // Guest mode ending fades it out.
       await writeState({ guest: null });
-      expect(coverShown()).toBe(false);
+      await vi.waitFor(() => {
+        expect(coverShown()).toBe(false);
+      });
     });
 
     it("starts a new chat and exits Guest mode from its buttons", async () => {
