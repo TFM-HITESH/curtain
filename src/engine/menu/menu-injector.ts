@@ -220,12 +220,21 @@ export function createMenuInjector(
     copy.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") select(event);
     });
-    // The site highlights its own items from script, so do the same.
-    copy.addEventListener("pointerenter", () => {
+    // The site's own items highlight and take focus under the pointer, which
+    // is also what closes a sibling's open submenu. Do the same.
+    copy.addEventListener("pointermove", () => {
       highlight(copy, true);
+      if (copy.ownerDocument.activeElement !== copy)
+        copy.focus({ preventScroll: true });
     });
     copy.addEventListener("pointerleave", () => {
       highlight(copy, false);
+      // Focus goes back to the menu, as it does after the site's own items.
+      if (
+        copy.ownerDocument.activeElement === copy &&
+        menu instanceof HTMLElement
+      )
+        menu.focus({ preventScroll: true });
     });
     copy.addEventListener("focus", () => {
       highlight(copy, true);

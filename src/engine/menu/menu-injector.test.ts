@@ -152,14 +152,19 @@ describe("createMenuInjector", () => {
     expect(onSelect).toHaveBeenCalledTimes(2);
   });
 
-  it("highlights like the site's own items", () => {
+  it("highlights and takes focus like the site's own items", () => {
     injector.start();
     const element = ours();
     if (!element) throw new Error("No item");
-    element.dispatchEvent(new Event("pointerenter"));
+    const menu = element.closest<HTMLElement>("[role=menu]");
+    if (!menu) throw new Error("No menu");
+    element.dispatchEvent(new Event("pointermove"));
     expect(element.hasAttribute("data-highlighted")).toBe(true);
+    // Taking focus is what closes a sibling's open submenu.
+    expect(document.activeElement).toBe(element);
     element.dispatchEvent(new Event("pointerleave"));
     expect(element.hasAttribute("data-highlighted")).toBe(false);
+    expect(document.activeElement).toBe(menu);
     element.dispatchEvent(new Event("focus"));
     expect(element.hasAttribute("data-highlighted")).toBe(true);
     element.dispatchEvent(new Event("blur"));
