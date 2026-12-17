@@ -5,6 +5,7 @@ import {
   type CoverSpec,
   type SiteTheme,
 } from "@/engine";
+import { easeAway } from "../dom/ease-away";
 import type { CoverText } from "../strings";
 import { coverCss } from "./cover-css";
 
@@ -34,11 +35,15 @@ export type CoverKind = "chat" | "page";
 
 export interface Cover {
   show(kind?: CoverKind): void;
-  hide(): void;
+  /** `easeOut` when Guest mode itself ends: it fades as the page returns. */
+  hide(options?: { readonly easeOut?: boolean }): void;
   /** Offers "Show this chat" on a chat, which needs a PIN to be set. */
   setRevealable(revealable: boolean): void;
   readonly shown: boolean;
 }
+
+/** Leaving mirrors arriving: a plain fade. */
+const FADE_FRAMES: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 
 const LOCK_PATH =
   "M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z";
@@ -58,6 +63,8 @@ export function createCover({
   /** A chat area we made positioned, to undo on hide. */
   let positioned: HTMLElement | null = null;
   let revealable = false;
+  /** Finishes the cover that's fading out, if there is one. */
+  let leaving: (() => void) | null = null;
   let kind: CoverKind = "chat";
   let revealButton: HTMLButtonElement | null = null;
   let heading: HTMLElement | null = null;
@@ -154,6 +161,7 @@ export function createCover({
 
   return {
     show(next = "chat") {
+      leaving?.();
       doc.documentElement.setAttribute(PAST_ATTRIBUTE, "");
       kind = next;
       if (element) {
@@ -165,18 +173,30 @@ export function createCover({
       observer = new MutationObserver(place);
       observer.observe(doc.documentElement, { childList: true, subtree: true });
     },
-    hide() {
+    hide({ easeOut = false } = {}) {
       doc.documentElement.removeAttribute(PAST_ATTRIBUTE);
       observer?.disconnect();
       observer = null;
-      element?.remove();
-      element = null;
       revealButton = null;
       heading = null;
       body = null;
-      style?.remove();
-      style = null;
-      restorePosition();
+      if (!element) {
+        style?.remove();
+        style = null;
+        restorePosition();
+        return;
+      }
+      const leavingElement = element;
+      element = null;
+      const remove = () => {
+        leavingElement.remove();
+        style?.remove();
+        style = null;
+        restorePosition();
+        leaving = null;
+      };
+      if (easeOut) leaving = easeAway(leavingElement, FADE_FRAMES, 150, remove);
+      else remove();
     },
     setRevealable(value) {
       revealable = value;

@@ -1,4 +1,5 @@
 import { resolveTheme, type IndicatorSpec, type SiteTheme } from "@/engine";
+import { easeAway } from "../dom/ease-away";
 import type { IndicatorText } from "../strings";
 import { INDICATOR_ATTRIBUTE, indicatorCss } from "./indicator-css";
 
@@ -29,7 +30,8 @@ export type IndicatorPlacement = "anchored" | "fallback";
 export interface Indicator {
   /** Shows the pill. With `easeIn`, it eases in, as when Guest mode turns on. */
   show(options?: { readonly easeIn?: boolean }): void;
-  hide(): void;
+  /** `easeOut` when Guest mode itself ends, mirroring `easeIn`. */
+  hide(options?: { readonly easeOut?: boolean }): void;
   /** Where the pill is now, or `null` if it isn't on the page. */
   readonly placement: IndicatorPlacement | null;
 }
@@ -38,6 +40,11 @@ const FALLBACK_ATTRIBUTE = "data-curtain-indicator-fallback";
 const DETAILS_ID = "curtain-indicator-details";
 const ENTER_ATTRIBUTE = "data-curtain-indicator-enter";
 const SVG = "http://www.w3.org/2000/svg";
+/** Leaving mirrors arriving: up a little as it fades. */
+const EASE_OUT_FRAMES: Keyframe[] = [
+  { opacity: 1, transform: "none" },
+  { opacity: 0, transform: "translateY(-4px)" },
+];
 
 /** Long enough for a site to render its header on a normal load. */
 export const FALLBACK_DELAY_MS = 2000;
@@ -62,6 +69,8 @@ export function createIndicator({
   let observer: MutationObserver | null = null;
   let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Finishes the pill that's easing out, if there is one. */
+  let leaving: (() => void) | null = null;
 
   function container(): Element {
     // `<body>` doesn't exist yet early in a page's load.
@@ -241,6 +250,7 @@ export function createIndicator({
   return {
     show({ easeIn = false } = {}) {
       if (root) return;
+      leaving?.();
       root = build();
       if (easeIn) {
         // Only once: the pill moves whenever the site redraws its header,
@@ -260,20 +270,28 @@ export function createIndicator({
       observer = new MutationObserver(place);
       observer.observe(doc.documentElement, { childList: true, subtree: true });
     },
-    hide() {
+    hide({ easeOut = false } = {}) {
       observer?.disconnect();
       observer = null;
       clearTimeout(fallbackTimer);
       fallbackTimer = undefined;
       clearTimeout(announceTimer);
       close();
-      root?.remove();
-      root = null;
-      pill = null;
       status?.remove();
       status = null;
-      style?.remove();
+      if (!root) return;
+      const element = root;
+      const sheet = style;
+      root = null;
+      pill = null;
       style = null;
+      const remove = () => {
+        element.remove();
+        sheet?.remove();
+        leaving = null;
+      };
+      if (easeOut) leaving = easeAway(element, EASE_OUT_FRAMES, 150, remove);
+      else remove();
     },
     get placement() {
       if (!root?.isConnected) return null;

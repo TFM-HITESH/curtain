@@ -74,6 +74,21 @@ describe("createIndicator", () => {
     expect(root()?.hasAttribute("data-curtain-indicator-enter")).toBe(false);
   });
 
+  it("eases out when Guest mode ends, and can come straight back", () => {
+    make().show();
+    indicator.hide({ easeOut: true });
+    expect((root() as HTMLElement | null)?.inert).toBe(true);
+    indicator.show();
+    expect(document.querySelectorAll("[data-curtain-indicator]")).toHaveLength(
+      1,
+    );
+    expect((root() as HTMLElement | null)?.inert).toBe(false);
+    indicator.hide({ easeOut: true });
+    vi.advanceTimersByTime(300);
+    expect(root()).toBeNull();
+    expect(document.querySelector("[data-curtain-indicator-style]")).toBeNull();
+  });
+
   it("sits right before its anchor", () => {
     make().show();
     expect(root()?.nextElementSibling).toBe(find("[data-testid=temp-chat]"));
