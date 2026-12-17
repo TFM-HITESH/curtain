@@ -105,6 +105,9 @@ ${D} p {
   color: var(--curtain-muted);
 }
 ${D} button {
+  /* On the right, like the actions in the site's own dialogs. */
+  display: block;
+  margin-left: auto;
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid var(--curtain-border);
