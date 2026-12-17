@@ -79,7 +79,16 @@ describe("createIndicator", () => {
     expect(root()?.nextElementSibling).toBe(find("[data-testid=temp-chat]"));
     expect(indicator.placement).toBe("anchored");
     expect(pill().textContent).toBe("Guest mode");
-    expect(pill().querySelector("svg")?.getAttribute("width")).toBe("16");
+  });
+
+  it("shows that it's on and that it opens the way out", () => {
+    make().show();
+    expect(pill().querySelector("[data-curtain-indicator-dot]")).not.toBeNull();
+    expect(pill().querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+    expect(pill().title).toBe("Guest mode is on. Click to exit.");
+    expect(pill().getAttribute("aria-haspopup")).toBe("dialog");
   });
 
   it("can sit after its anchor", () => {

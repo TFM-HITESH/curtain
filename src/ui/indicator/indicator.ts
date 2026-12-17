@@ -1,5 +1,4 @@
 import { resolveTheme, type IndicatorSpec, type SiteTheme } from "@/engine";
-import { guestIcon } from "../icons";
 import type { IndicatorText } from "../strings";
 import { INDICATOR_ATTRIBUTE, indicatorCss } from "./indicator-css";
 
@@ -38,6 +37,7 @@ export interface Indicator {
 const FALLBACK_ATTRIBUTE = "data-curtain-indicator-fallback";
 const DETAILS_ID = "curtain-indicator-details";
 const ENTER_ATTRIBUTE = "data-curtain-indicator-enter";
+const SVG = "http://www.w3.org/2000/svg";
 
 /** Long enough for a site to render its header on a normal load. */
 export const FALLBACK_DELAY_MS = 2000;
@@ -79,12 +79,14 @@ export function createIndicator({
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-controls", DETAILS_ID);
-    const icon = guestIcon(doc);
-    icon.setAttribute("width", "16");
-    icon.setAttribute("height", "16");
+    button.title = text.tooltip;
+    // A green dot says it's on; the arrow says it opens the way out.
+    const dot = doc.createElement("span");
+    dot.setAttribute("data-curtain-indicator-dot", "");
     const label = doc.createElement("span");
+    label.setAttribute("data-curtain-indicator-label", "");
     label.textContent = text.label;
-    button.append(icon, label);
+    button.append(dot, label, arrow());
     button.addEventListener("click", () => {
       if (details) close();
       else open();
@@ -93,6 +95,18 @@ export function createIndicator({
     element.append(button);
     pill = button;
     return element;
+  }
+
+  function arrow(): SVGSVGElement {
+    const svg = doc.createElementNS(SVG, "svg");
+    svg.setAttribute("width", "12");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("viewBox", "0 0 12 12");
+    svg.setAttribute("aria-hidden", "true");
+    const path = doc.createElementNS(SVG, "path");
+    path.setAttribute("d", "M3 4.5l3 3 3-3");
+    svg.append(path);
+    return svg;
   }
 
   function buildDetails(): HTMLElement {

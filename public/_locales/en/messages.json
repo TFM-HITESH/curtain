@@ -50,6 +50,9 @@
   "indicator_label": {
     "message": "Guest mode"
   },
+  "indicator_tooltip": {
+    "message": "Guest mode is on. Click to exit."
+  },
   "indicator_announcement": {
     "message": "Guest mode on"
   },

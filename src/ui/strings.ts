@@ -30,6 +30,7 @@ export const MENU_TEXT = {
 
 export const INDICATOR_TEXT = {
   label: t("indicator_label"),
+  tooltip: t("indicator_tooltip"),
   announcement: t("indicator_announcement"),
   details: t("indicator_details"),
   exit: t("indicator_exit"),

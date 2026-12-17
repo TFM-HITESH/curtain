@@ -104,7 +104,13 @@ function standInSite(): HTMLElement {
         h(
           "div",
           { "data-top": true },
-          h("span", { "data-pill": true }, icon(ICONS.glyph, 12), "Guest mode"),
+          h(
+            "span",
+            { "data-pill": true },
+            h("span", { "data-dot": true }),
+            "Guest mode",
+            icon(ICONS.chevronDown, 12),
+          ),
         ),
         h("div", { "data-hello": true }),
         h("div", { "data-composer": true }),
