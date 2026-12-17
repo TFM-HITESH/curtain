@@ -217,10 +217,12 @@ export function confirmLink(
     }
     armed = true;
     button.textContent = confirm;
+    button.setAttribute("data-armed", "");
   });
   button.addEventListener("blur", () => {
     armed = false;
     button.textContent = label;
+    button.removeAttribute("data-armed");
   });
   return button;
 }
