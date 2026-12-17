@@ -535,30 +535,6 @@ describe("site health", () => {
   });
 });
 
-describe("the colour scheme", () => {
-  it("is stored when a page reports a new one", async () => {
-    expect(
-      await messages.send("appearance/color-scheme", { colorScheme: "dark" }),
-    ).toEqual({ ok: true });
-    expect((await readState(clock)).prefs.colorScheme).toBe("dark");
-  });
-
-  it("isn't written again when it hasn't changed", async () => {
-    const set = vi.spyOn(fakeBrowser.storage.local, "set");
-    await messages.send("appearance/color-scheme", { colorScheme: "light" });
-    expect(set).not.toHaveBeenCalled();
-    set.mockRestore();
-  });
-
-  it("must be light or dark", async () => {
-    await expect(
-      messages.send("appearance/color-scheme", {
-        colorScheme: "purple" as "dark",
-      }),
-    ).rejects.toThrow("Invalid request.");
-  });
-});
-
 describe("checking the PIN for a change", () => {
   it("needs a PIN to be set", async () => {
     expect(await messages.send("pin/verify", { pin: "1234" })).toEqual({
@@ -646,7 +622,6 @@ describe("settings", () => {
 
 describe("resetting", () => {
   async function customize() {
-    await messages.send("appearance/color-scheme", { colorScheme: "dark" });
     await messages.send("prefs/set", { theme: "light", showIndicator: false });
     await messages.send("marks/set", {
       site: "claude",
@@ -671,11 +646,7 @@ describe("resetting", () => {
     expect(state.pin).toBeNull();
     expect(state.lockout).toEqual({ failures: 0, until: 0 });
     expect(state.marks.claude).toEqual([]);
-    expect(state.prefs).toEqual({
-      ...defaultState().prefs,
-      onboarded: true,
-      colorScheme: "dark",
-    });
+    expect(state.prefs).toEqual({ ...defaultState().prefs, onboarded: true });
   });
 
   it("needs no PIN when none is set", async () => {

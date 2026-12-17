@@ -26,26 +26,18 @@ describe("startToolbarIcon", () => {
   it("shows the stored state as soon as it starts", async () => {
     await writeState({
       guest: createGuestState(Date.now()),
-      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "dark" },
+      prefs: { ...defaultPrefs(), onboarded: true },
     });
     stop = startToolbarIcon({ setIcon });
     await vi.waitFor(() => {
-      expect(lastIcon()).toEqual({
-        on: true,
-        colorScheme: "dark",
-        title: "Guest mode is on",
-      });
+      expect(lastIcon()).toEqual({ on: true, title: "Guest mode is on" });
     });
   });
 
-  it("follows Guest mode and the colour scheme as they change", async () => {
+  it("follows Guest mode as it changes", async () => {
     stop = startToolbarIcon({ setIcon });
     await vi.waitFor(() => {
-      expect(lastIcon()).toEqual({
-        on: false,
-        colorScheme: "light",
-        title: "Curtain",
-      });
+      expect(lastIcon()).toEqual({ on: false, title: "Curtain" });
     });
 
     await writeState({ guest: createGuestState(Date.now()) });
@@ -53,20 +45,9 @@ describe("startToolbarIcon", () => {
       expect(lastIcon()?.on).toBe(true);
     });
 
-    await writeState({
-      prefs: { ...defaultState().prefs, colorScheme: "dark" },
-    });
-    await vi.waitFor(() => {
-      expect(lastIcon()?.colorScheme).toBe("dark");
-    });
-
     await writeState({ guest: null });
     await vi.waitFor(() => {
-      expect(lastIcon()).toEqual({
-        on: false,
-        colorScheme: "dark",
-        title: "Curtain",
-      });
+      expect(lastIcon()).toEqual({ on: false, title: "Curtain" });
     });
   });
 
@@ -76,6 +57,7 @@ describe("startToolbarIcon", () => {
       expect(setIcon).toHaveBeenCalledOnce();
     });
     await writeState({ marks: defaultState().marks });
+    await writeState({ prefs: { ...defaultPrefs(), theme: "dark" } });
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(setIcon).toHaveBeenCalledOnce();
   });

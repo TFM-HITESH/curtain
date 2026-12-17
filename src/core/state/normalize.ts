@@ -129,7 +129,6 @@ export function normalizePrefs(value: unknown): Prefs {
   return {
     onboarded: raw["onboarded"] === true,
     introduced: raw["introduced"] === true,
-    colorScheme: raw["colorScheme"] === "dark" ? "dark" : "light",
     // A site is on unless it was turned off.
     sites: perSite(raw["sites"], (on) => on !== false),
     showIndicator: raw["showIndicator"] !== false,

@@ -8,9 +8,8 @@ import {
 import { TOOLBAR_TEXT } from "@/ui";
 
 /**
- * Keeps the toolbar icon in step with Guest mode and the browser's colour
- * scheme. Both are stored, so the icon is set again whenever the worker
- * starts, including after a browser restart.
+ * Keeps the toolbar icon in step with Guest mode. It's stored, so the icon
+ * is set again whenever the worker starts, including after a browser restart.
  */
 
 export interface ToolbarOptions {
@@ -18,16 +17,9 @@ export interface ToolbarOptions {
   readonly setIcon?: (icon: ToolbarIcon) => Promise<void>;
 }
 
-function iconFor({
-  guest,
-  prefs,
-}: Pick<StorageState, "guest" | "prefs">): ToolbarIcon {
+function iconFor({ guest }: Pick<StorageState, "guest">): ToolbarIcon {
   const on = guest !== null;
-  return {
-    on,
-    colorScheme: prefs.colorScheme,
-    title: on ? TOOLBAR_TEXT.on : TOOLBAR_TEXT.off,
-  };
+  return { on, title: on ? TOOLBAR_TEXT.on : TOOLBAR_TEXT.off };
 }
 
 export function startToolbarIcon({
@@ -43,7 +35,7 @@ export function startToolbarIcon({
   };
 
   const stop = onStateChanged((changes) => {
-    if (changes.guest !== undefined || changes.prefs !== undefined) refresh();
+    if (changes.guest !== undefined) refresh();
   });
   refresh();
   return stop;

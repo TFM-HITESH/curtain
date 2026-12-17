@@ -19,7 +19,6 @@ import {
   setMark,
   startSession,
   verifyPin,
-  type ColorScheme,
   type HashOptions,
   type SessionKind,
   type SiteId,
@@ -76,10 +75,6 @@ function invalid(): never {
 
 function siteOf(value: unknown): SiteId {
   return isSiteId(value) ? value : invalid();
-}
-
-function colorSchemeOf(value: unknown): ColorScheme {
-  return value === "light" || value === "dark" ? value : invalid();
 }
 
 function booleanOf(value: unknown): boolean {
@@ -299,16 +294,6 @@ export function startWorker({
         return OK;
       }),
 
-    "appearance/color-scheme": ({ colorScheme }) =>
-      change(async ({ prefs }) => {
-        const scheme = colorSchemeOf(colorScheme);
-        // Every page load reports it, so only real changes are written.
-        if (prefs.colorScheme !== scheme) {
-          await writeState({ prefs: { ...prefs, colorScheme: scheme } });
-        }
-        return OK;
-      }),
-
     "health/report": ({ site, missing, failures }) =>
       change(async ({ health }) => {
         const id = siteOf(site);
@@ -363,14 +348,13 @@ export function startWorker({
         if (state.guest !== null) return GUEST_ON;
         const check = await checkPin(state, currentPin);
         if (!check.ok) return check;
-        // What Curtain learned about this browser stays: the welcome page
-        // isn't shown again, and the toolbar icon keeps its colour.
-        const { onboarded, colorScheme } = state.prefs;
+        // The welcome page isn't shown again.
+        const { onboarded } = state.prefs;
         await writeState({
           pin: null,
           lockout: NO_LOCKOUT,
           marks: emptyMarks(),
-          prefs: { ...defaultPrefs(), onboarded, colorScheme },
+          prefs: { ...defaultPrefs(), onboarded },
         });
         return OK;
       }),

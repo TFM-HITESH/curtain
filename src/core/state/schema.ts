@@ -55,9 +55,6 @@ export interface Lockout {
   readonly until: number;
 }
 
-/** The browser's colour scheme, which decides the toolbar icon's colour. */
-export type ColorScheme = "light" | "dark";
-
 /** The popup's look: the browser's, or always light or dark. */
 export type Theme = "system" | "light" | "dark";
 
@@ -65,8 +62,6 @@ export interface Prefs {
   readonly onboarded: boolean;
   /** Whether Guest mode has been explained, the first time it was turned on. */
   readonly introduced: boolean;
-  /** Last reported by a page, so the icon is right after a restart. */
-  readonly colorScheme: ColorScheme;
   /** Sites Curtain runs on. A site that's off is left completely alone. */
   readonly sites: Readonly<Record<SiteId, boolean>>;
   /** Whether the "Guest mode" pill shows on the sites while it's on. */
@@ -146,7 +141,6 @@ export function defaultPrefs(): Prefs {
   return {
     onboarded: false,
     introduced: false,
-    colorScheme: "light",
     sites: perSite(() => true),
     showIndicator: true,
     theme: "system",

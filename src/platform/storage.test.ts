@@ -31,7 +31,7 @@ describe("readRawState", () => {
 describe("writeState", () => {
   it("writes only the given keys", async () => {
     await writeState({
-      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "light" },
+      prefs: { ...defaultPrefs(), onboarded: true },
     });
     const state = await readState(NOW);
     expect(state.prefs.onboarded).toBe(true);
@@ -67,7 +67,7 @@ describe("onStateChanged", () => {
     const stop = onStateChanged(listener);
     stop();
     await writeState({
-      prefs: { ...defaultPrefs(), onboarded: true, colorScheme: "light" },
+      prefs: { ...defaultPrefs(), onboarded: true },
     });
     expect(listener).not.toHaveBeenCalled();
   });
