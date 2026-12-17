@@ -427,7 +427,7 @@
     "message": "Clear"
   },
   "popup_confirmClearSite": {
-    "message": "Clear them?"
+    "message": "Clear?"
   },
   "popup_marksNote": {
     "message": "Mark a chat from its “…” menu on the site, with “Show in Guest mode”. Curtain doesn't store chat titles, so only counts appear here."

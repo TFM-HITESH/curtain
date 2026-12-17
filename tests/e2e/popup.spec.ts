@@ -136,7 +136,7 @@ test("shows and clears the chats shown in guest mode", async ({ context }) => {
   ]);
   const clear = rows.first().getByRole("button", { name: "Clear" });
   await clear.click();
-  await rows.first().getByRole("button", { name: "Clear them?" }).click();
+  await rows.first().getByRole("button", { name: "Clear?" }).click();
   await expect(rows.first()).toHaveText(/ChatGPT\s*None/);
 
   await popup.getByRole("button", { name: "Back" }).click();

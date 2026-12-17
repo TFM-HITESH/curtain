@@ -721,7 +721,7 @@ describe("chats shown in guest mode", () => {
     button("2 chats on Claude")?.click();
     expect(screen()).toBe("marked");
     button("Clear")?.click();
-    button("Clear them?")?.click();
+    button("Clear?")?.click();
     await vi.waitFor(() => {
       expect(clear).toHaveBeenCalledWith({ site: "claude" }, expect.anything());
     });
