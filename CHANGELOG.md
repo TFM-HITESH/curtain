@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/TFM-HITESH/curtain/compare/v0.1.0...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* ease the pill and page cover out when Guest mode ends ([#176](https://github.com/TFM-HITESH/curtain/issues/176)) ([a342105](https://github.com/TFM-HITESH/curtain/commit/a342105f2d693166e2907c5ed7c8b87b9215be43))
+* show that the Guest mode pill is on and opens the way out ([#170](https://github.com/TFM-HITESH/curtain/issues/170)) ([77500b5](https://github.com/TFM-HITESH/curtain/commit/77500b522dac04e7c1a7b4ebdebbb1da69132a92))
+* use the Curtain logo for the toolbar button ([#165](https://github.com/TFM-HITESH/curtain/issues/165)) ([d8d7085](https://github.com/TFM-HITESH/curtain/commit/d8d708514c5899cda0d260b1cf0bacad307d83be))
+* write Guest mode as a named feature ([#168](https://github.com/TFM-HITESH/curtain/issues/168)) ([81f3012](https://github.com/TFM-HITESH/curtain/commit/81f3012c36ad4db527b7f12246e684f82dc63bee))
+
+
+### Bug fixes
+
+* close the site's open submenu when hovering the Guest mode item ([#172](https://github.com/TFM-HITESH/curtain/issues/172)) ([87a05cc](https://github.com/TFM-HITESH/curtain/commit/87a05cc0817443c91e91285e293ddcf20cc81af9))
+* cover ChatGPT's Space page in Guest mode ([#174](https://github.com/TFM-HITESH/curtain/issues/174)) ([57dfa9c](https://github.com/TFM-HITESH/curtain/commit/57dfa9c7d271fbdcf9109a1aaa4cc44be1d31587))
+* keep the popup's Clear confirmation on one line ([#178](https://github.com/TFM-HITESH/curtain/issues/178)) ([c27bad2](https://github.com/TFM-HITESH/curtain/commit/c27bad28c342eaea0c2f6fc63ea03c05bd96619f))
+
 ## 0.1.0 (2026-12-12)
 
 
