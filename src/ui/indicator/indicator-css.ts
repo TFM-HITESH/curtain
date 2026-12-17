@@ -38,7 +38,7 @@ ${I} [data-curtain-indicator-pill] {
   gap: 6px;
   height: 32px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 10px 0 12px;
   border: 1px solid var(--curtain-border);
   border-radius: 9999px;
   background: transparent;
@@ -53,9 +53,27 @@ ${I} [data-curtain-indicator-pill] {
 ${I}[data-curtain-indicator-fallback] [data-curtain-indicator-pill] {
   background: var(--curtain-surface);
 }
+${I} [data-curtain-indicator-dot] {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 0.18);
+}
+${I} [data-curtain-indicator-label] {
+  /* Trims the font's spare space above and below, so the letters sit in the
+     exact middle like the dot and arrow. */
+  text-box: trim-both cap alphabetic;
+}
 ${I} [data-curtain-indicator-pill] svg {
   flex: none;
   color: var(--curtain-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 ${I} [data-curtain-indicator-pill]:hover,
 ${I} [data-curtain-indicator-pill][aria-expanded="true"] {

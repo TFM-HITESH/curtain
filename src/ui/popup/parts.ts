@@ -39,6 +39,7 @@ export const ICONS = {
   ],
   info: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 11v5", "M12 8h.01"],
   chevron: ["m9 6 6 6-6 6"],
+  chevronDown: ["m6 9 6 6 6-6"],
   external: ["M7 17 17 7", "M9 7h8v8"],
   sparkle: [
     "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",

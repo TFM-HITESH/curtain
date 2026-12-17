@@ -418,6 +418,13 @@ ol {
   font-weight: 600;
 }
 
+[data-pill] [data-dot] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
 [data-hello] {
   flex: 1;
   width: 40%;
