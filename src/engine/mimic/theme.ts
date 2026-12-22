@@ -11,6 +11,8 @@ import type { SiteTheme } from "../site/definition";
 
 export interface ResolvedTheme {
   readonly surface: string;
+  readonly raised: string;
+  readonly dialog: string;
   readonly text: string;
   readonly muted: string;
   readonly border: string;
@@ -62,6 +64,7 @@ export function resolveTheme(
 ): ResolvedTheme {
   const view = doc.defaultView ?? window;
   const surface = token(theme.surface, pageBackground(doc, view));
+  const raised = token(theme.raised, surface);
   const text = token(
     theme.text,
     view.getComputedStyle(pageElement(doc)).color || "CanvasText",
@@ -69,6 +72,8 @@ export function resolveTheme(
   const font = fontOf(doc, view, theme.fontFrom);
   return {
     surface,
+    raised,
+    dialog: token(theme.dialog, raised),
     text,
     muted: token(theme.muted, `color-mix(in srgb, ${text} 68%, ${surface})`),
     border: token(theme.border, `color-mix(in srgb, ${text} 16%, ${surface})`),

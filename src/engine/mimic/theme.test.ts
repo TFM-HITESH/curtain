@@ -15,6 +15,9 @@ describe("resolveTheme", () => {
     document.body.style.fontFamily = "Inter, sans-serif";
     const theme = resolveTheme(document);
     expect(theme.surface).toBe("rgb(33, 33, 33)");
+    // Without tokens of their own, menus and dialogs match the page.
+    expect(theme.raised).toBe("rgb(33, 33, 33)");
+    expect(theme.dialog).toBe("rgb(33, 33, 33)");
     expect(theme.text).toBe("rgb(236, 236, 236)");
     expect(theme.font).toBe("Inter, sans-serif");
     expect(theme.headingFont).toBe("Inter, sans-serif");

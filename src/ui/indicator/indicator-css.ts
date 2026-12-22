@@ -91,10 +91,9 @@ ${D} {
   width: max-content;
   max-width: min(280px, calc(100vw - 16px));
   padding: 14px;
-  border: 1px solid var(--curtain-border);
   border-radius: 16px;
-  background: var(--curtain-surface);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  background: ${theme.raised};
+  box-shadow: 0 0 0 0.5px var(--curtain-border), 0 8px 16px -4px rgb(0 0 0 / 0.2);
   color: var(--curtain-text);
   animation: curtain-indicator-in 120ms ease-out;
 }

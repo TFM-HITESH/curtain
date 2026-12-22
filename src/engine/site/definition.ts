@@ -189,6 +189,10 @@ export interface CoverSpec {
  */
 export interface SiteTheme {
   readonly surface?: string;
+  /** What floats over the page, like the site's menus. Defaults to `surface`. */
+  readonly raised?: string;
+  /** The site's dialogs. Defaults to `raised`. */
+  readonly dialog?: string;
   readonly text?: string;
   readonly muted?: string;
   readonly border?: string;

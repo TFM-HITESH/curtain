@@ -41,7 +41,7 @@ function isDark(color: string): boolean {
 
 /** The site's look as plain values, read from the live page. */
 export function frameTheme(doc: Document, theme: ResolvedTheme): FrameTheme {
-  const bg = concrete(doc, theme.surface);
+  const bg = concrete(doc, theme.dialog);
   return {
     bg,
     text: concrete(doc, theme.text),
