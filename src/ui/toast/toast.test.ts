@@ -32,7 +32,7 @@ describe("createToast", () => {
     toast.show();
     expect(toast.shown).toBe(true);
     expect(root()?.textContent).toBe(
-      "Guest mode on · Past chats are hiddenExit",
+      "Guest mode is on. Past chats are hidden.Exit",
     );
     expect(root()?.querySelector("button")?.type).toBe("button");
   });

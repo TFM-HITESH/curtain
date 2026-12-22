@@ -59,12 +59,7 @@ export function createToast({
     element.setAttribute(TOAST_ATTRIBUTE, "");
 
     const message = doc.createElement("p");
-    const title = doc.createElement("span");
-    title.textContent = text.title;
-    const detail = doc.createElement("span");
-    detail.setAttribute("data-curtain-toast-detail", "");
-    detail.textContent = ` · ${text.detail}`;
-    message.append(title, detail);
+    message.textContent = text.message;
 
     const exit = doc.createElement("button");
     exit.type = "button";

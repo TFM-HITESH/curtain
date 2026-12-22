@@ -38,8 +38,7 @@ export const INDICATOR_TEXT = {
 
 /** The notice that Guest mode just turned on. */
 export const TOAST_TEXT = {
-  title: t("toast_title"),
-  detail: t("toast_detail"),
+  message: t("toast_message"),
   exit: t("toast_exit"),
 } as const;
 

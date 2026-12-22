@@ -89,6 +89,19 @@ describe("createIndicator", () => {
     expect(document.querySelector("[data-curtain-indicator-style]")).toBeNull();
   });
 
+  it("reads the site's look again once the page has loaded", () => {
+    const state = vi
+      .spyOn(document, "readyState", "get")
+      .mockReturnValue("loading");
+    make().show();
+    document.body.style.fontFamily = "Late Font";
+    expect(style()).not.toContain("Late Font");
+    window.dispatchEvent(new Event("load"));
+    expect(style()).toContain("Late Font");
+    document.body.removeAttribute("style");
+    state.mockRestore();
+  });
+
   it("sits right before its anchor", () => {
     make().show();
     expect(root()?.nextElementSibling).toBe(find("[data-testid=temp-chat]"));
@@ -177,7 +190,7 @@ describe("createIndicator", () => {
     expect(status.getAttribute("role")).toBe("status");
     expect(status.textContent).toBe("");
     vi.advanceTimersByTime(200);
-    expect(status.textContent).toBe("Guest mode on");
+    expect(status.textContent).toBe("Guest mode is on");
     // Pinned, so it never makes the page taller and adds scrollbars.
     expect(status.style.position).toBe("fixed");
   });

@@ -143,11 +143,17 @@ export function createIndicator({
 
   function ensureStyle() {
     if (style) return;
-    // The look is read once the page has rendered enough to read it from.
-    style = doc.createElement("style");
-    style.setAttribute("data-curtain-indicator-style", "");
-    style.textContent = indicatorCss(resolveTheme(doc, theme));
-    doc.documentElement.append(style);
+    const sheet = doc.createElement("style");
+    const read = () => {
+      sheet.textContent = indicatorCss(resolveTheme(doc, theme));
+    };
+    style = sheet;
+    sheet.setAttribute("data-curtain-indicator-style", "");
+    read();
+    doc.documentElement.append(sheet);
+    // The site's own styles may still be loading, so the look is read again.
+    if (doc.readyState !== "complete")
+      view.addEventListener("load", read, { once: true });
   }
 
   /** Opens the details below the pill, inside the viewport. */

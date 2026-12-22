@@ -50,7 +50,7 @@ test("turns on from the keyboard and keeps the open chat", async ({
   await expect(toggle).toBeFocused();
   await popup.keyboard.press("Space");
 
-  await expect(popup.getByText("Since")).toContainText("1 chat this session");
+  await expect(popup.getByText("1 chat this session")).toBeVisible();
   await expect(sidebar(page).getByText("Trip plans")).toBeVisible();
   await expect(sidebar(page).getByText("Tax questions")).toBeHidden();
 });
@@ -167,7 +167,7 @@ test("reports a problem with only the listed details", async ({ context }) => {
 
   const details = popup.locator("pre");
   await expect(details).toHaveText(
-    /^Curtain \S+ · .+ · .+\nSite: ChatGPT\nPage check: .+\nPIN set: no · Pill: on · Sites off: none$/,
+    /^Curtain: \S+\nBrowser: .+ on .+\nSite: ChatGPT\nPage check: .+\nPIN set: no\nPill: on\nSites off: none$/,
   );
   // Nothing from the tab's address goes in.
   await expect(details).not.toContainText("c-old-today");

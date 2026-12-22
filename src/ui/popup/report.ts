@@ -58,15 +58,18 @@ export function formatDetails(details: ReportDetails): string {
             failures.length > 0 && `stopped ${failures.join(", ")}`,
           ]
             .filter(Boolean)
-            .join(" · ");
+            .join("; ");
   const off = SITE_IDS.filter((site) => details.sitesOff.includes(site)).map(
     (site) => SITE_NAMES[site],
   );
   return [
-    `Curtain ${details.version} · ${details.browser} · ${details.os}`,
+    `Curtain: ${details.version}`,
+    `Browser: ${details.browser} on ${details.os}`,
     `Site: ${SITE_NAMES[details.site]}`,
     `Page check: ${health}`,
-    `PIN set: ${details.pinSet ? "yes" : "no"} · Pill: ${details.showIndicator ? "on" : "off"} · Sites off: ${off.length > 0 ? off.join(", ") : "none"}`,
+    `PIN set: ${details.pinSet ? "yes" : "no"}`,
+    `Pill: ${details.showIndicator ? "on" : "off"}`,
+    `Sites off: ${off.length > 0 ? off.join(", ") : "none"}`,
   ].join("\n");
 }
 

@@ -33,10 +33,13 @@ describe("formatDetails", () => {
   it("lists versions, the site, the page check and a few settings", () => {
     expect(formatDetails(details)).toBe(
       [
-        "Curtain 1.2.0 · Chrome 142 · Windows",
+        "Curtain: 1.2.0",
+        "Browser: Chrome 142 on Windows",
         "Site: ChatGPT",
-        "Page check: missing sidebar, menu:user · stopped render",
-        "PIN set: yes · Pill: off · Sites off: Gemini",
+        "Page check: missing sidebar, menu:user; stopped render",
+        "PIN set: yes",
+        "Pill: off",
+        "Sites off: Gemini",
       ].join("\n"),
     );
   });
@@ -50,7 +53,7 @@ describe("formatDetails", () => {
       sitesOff: [],
     });
     expect(fresh).toContain("Page check: not checked yet");
-    expect(fresh).toContain("PIN set: no · Pill: on · Sites off: none");
+    expect(fresh).toContain("PIN set: no\nPill: on\nSites off: none");
     expect(
       formatDetails({
         ...details,
@@ -95,13 +98,14 @@ describe("formatDetails", () => {
     expect(leaky).not.toContain("part12");
 
     const lines = leaky.split("\n");
-    expect(lines).toHaveLength(4);
-    expect(lines[0]).toMatch(/^Curtain \S+ · .+ · .+$/);
-    expect(lines[1]).toMatch(/^Site: (ChatGPT|Claude|Gemini)$/);
-    expect(lines[2]).toMatch(/^Page check: [\w:., ·-]+$/);
-    expect(lines[3]).toMatch(
-      /^PIN set: (yes|no) · Pill: (on|off) · Sites off: [\w, ]+$/,
-    );
+    expect(lines).toHaveLength(7);
+    expect(lines[0]).toMatch(/^Curtain: \S+$/);
+    expect(lines[1]).toMatch(/^Browser: .+ on .+$/);
+    expect(lines[2]).toMatch(/^Site: (ChatGPT|Claude|Gemini)$/);
+    expect(lines[3]).toMatch(/^Page check: [\w:.,; -]+$/);
+    expect(lines[4]).toMatch(/^PIN set: (yes|no)$/);
+    expect(lines[5]).toMatch(/^Pill: (on|off)$/);
+    expect(lines[6]).toMatch(/^Sites off: [\w, ]+$/);
   });
 });
 
