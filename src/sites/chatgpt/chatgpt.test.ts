@@ -577,6 +577,8 @@ describe("ChatGPT's Guest mode pill", () => {
     document.body.innerHTML = fixture("header");
     const theme = resolveTheme(document, chatgpt.theme);
     expect(theme.surface).toMatch(/^var\(--color-token-main-surface-primary,/);
+    expect(theme.raised).toMatch(/^var\(--color-surface-elevated-secondary,/);
+    expect(theme.dialog).toMatch(/^var\(--color-surface-elevated,/);
     expect(theme.text).toMatch(/^var\(--color-token-text-primary,/);
     expect(theme.muted).toMatch(/^var\(--color-token-text-tertiary,/);
     expect(theme.border).toMatch(/^var\(--color-token-border-default,/);

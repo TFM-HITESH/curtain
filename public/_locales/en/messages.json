@@ -54,7 +54,7 @@
     "message": "Guest mode is on. Click to exit."
   },
   "indicator_announcement": {
-    "message": "Guest mode on"
+    "message": "Guest mode is on"
   },
   "indicator_details": {
     "message": "Guest mode is on. Only chats from this session are shown."
@@ -62,11 +62,8 @@
   "indicator_exit": {
     "message": "Exit Guest mode"
   },
-  "toast_title": {
-    "message": "Guest mode on"
-  },
-  "toast_detail": {
-    "message": "Past chats are hidden"
+  "toast_message": {
+    "message": "Guest mode is on. Past chats are hidden."
   },
   "toast_exit": {
     "message": "Exit"
@@ -347,10 +344,10 @@
     "message": "Reset everything?"
   },
   "popup_resetHint": {
-    "message": "Removes the PIN, marks and settings."
+    "message": "Removes your PIN, your settings and the list of chats you chose to show."
   },
   "popup_resetHintPin": {
-    "message": "Removes the PIN, marks and settings. Needs your PIN."
+    "message": "Removes your PIN, your settings and the list of chats you chose to show. Needs your PIN."
   },
   "popup_uninstall": {
     "message": "Uninstall Curtain"
@@ -466,7 +463,7 @@
     "message": "Rate"
   },
   "popup_version": {
-    "message": "v$VERSION$",
+    "message": "What's new in v$VERSION$",
     "placeholders": {
       "version": {
         "content": "$1"
@@ -527,7 +524,7 @@
     "message": "Lend someone your laptop or share your screen without showing your chat history."
   },
   "welcome_pointHideTitle": {
-    "message": "Past chats step out of view"
+    "message": "Past chats are hidden"
   },
   "welcome_pointHideText": {
     "message": "The sidebar, search and projects show only chats from this session."
@@ -593,7 +590,7 @@
     "message": "Those didn't match. Try again."
   },
   "welcome_pinStored": {
-    "message": "Stored only on this device, as a salted hash. Never sent anywhere."
+    "message": "Your PIN stays on this device and is never sent anywhere."
   },
   "welcome_pinAlreadySet": {
     "message": "A PIN is already set. You can change it in the popup's settings."
@@ -638,7 +635,7 @@
     "message": "From your toolbar"
   },
   "welcome_toolbarText": {
-    "message": "Chrome hides new extensions behind the puzzle piece. Pin Curtain once and it's always one click away; its icon fills in while Guest mode is on."
+    "message": "Chrome hides new extensions behind the puzzle piece. Pin Curtain once and it's always one click away; its icon gets a green dot while Guest mode is on."
   },
   "welcome_toolbarPuzzle": {
     "message": "1. Puzzle piece"

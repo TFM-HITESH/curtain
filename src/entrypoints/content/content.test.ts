@@ -1244,7 +1244,7 @@ describe("startContent", () => {
       await started();
       await writeState({ guest: createGuestState(Date.now()) });
       expect(mode()).toBe("guest");
-      expect(toast()?.textContent).toContain("Guest mode on");
+      expect(toast()?.textContent).toContain("Guest mode is on");
       expect(
         document.querySelector("[data-curtain-indicator-enter]"),
       ).not.toBeNull();

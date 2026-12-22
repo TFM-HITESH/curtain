@@ -12,8 +12,10 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
 });
 
-const resolved = (surface: string) => ({
-  surface,
+const resolved = (dialog: string) => ({
+  surface: "rgb(1, 2, 3)",
+  raised: "rgb(4, 5, 6)",
+  dialog,
   text: "rgb(13, 13, 13)",
   muted: "rgb(107, 107, 107)",
   border: "rgb(229, 229, 229)",

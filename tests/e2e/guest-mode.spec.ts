@@ -203,7 +203,9 @@ test.describe("with motion", () => {
     await expect(sidebar(page).getByText("Trip plans")).toBeHidden();
 
     const notice = page.locator("[data-curtain-toast]");
-    await expect(notice).toHaveText(/Guest mode on · Past chats are hidden/);
+    await expect(notice).toHaveText(
+      /Guest mode is on\. Past chats are hidden\./,
+    );
     await notice.getByRole("button", { name: "Exit" }).click();
     await expect(notice).toHaveCount(0);
     await expect(sidebar(page).getByText("Trip plans")).toBeVisible();

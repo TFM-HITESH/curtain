@@ -169,7 +169,7 @@ describe("renderHome", () => {
     it("shows only the status and Exit", () => {
       const { exit } = render({ kind: "on", startedAt: 0, chats: 2 });
       expect(document.querySelector("[data-status]")?.textContent).toBe(
-        "Guest mode is onSince 2:14 PM · 2 chats this session",
+        "Guest mode is onSince 2:14 PM2 chats this session",
       );
       expect([...document.querySelectorAll("button, a")]).toHaveLength(1);
       button("Exit Guest mode")?.click();
@@ -178,7 +178,7 @@ describe("renderHome", () => {
 
     it("counts one chat, and leaves out none", () => {
       render({ kind: "on", startedAt: 0, chats: 1 });
-      expect(text()).toContain("Since 2:14 PM · 1 chat this session");
+      expect(text()).toContain("Since 2:14 PM1 chat this session");
       document.body.replaceChildren();
       render({ kind: "on", startedAt: 0, chats: 0 });
       expect(document.querySelector("[data-status-detail]")?.textContent).toBe(
@@ -257,7 +257,10 @@ describe("home extras while Guest mode is off", () => {
     expect(links).toEqual([
       ["Help", "https://github.com/TFM-HITESH/curtain#readme"],
       ["Rate", "https://chromewebstore.google.com/detail/abc/reviews"],
-      ["v1.2.0 · What's new", "https://github.com/TFM-HITESH/curtain/releases"],
+      [
+        "What's new in v1.2.0",
+        "https://github.com/TFM-HITESH/curtain/releases",
+      ],
     ]);
   });
 
@@ -276,7 +279,7 @@ describe("home extras while Guest mode is off", () => {
     expect(seenWhatsNew).toHaveBeenCalledOnce();
     openLink(
       [...document.querySelectorAll("footer a")].find((link) =>
-        link.textContent.endsWith("What's new"),
+        link.textContent.startsWith("What's new"),
       ),
     );
     expect(seenWhatsNew).toHaveBeenCalledTimes(2);

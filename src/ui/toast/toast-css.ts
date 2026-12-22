@@ -13,9 +13,8 @@ const T = `[${TOAST_ATTRIBUTE}]`;
 export function toastCss(theme: ResolvedTheme): string {
   return `
 ${T} {
-  --curtain-surface: ${theme.surface};
+  --curtain-surface: ${theme.raised};
   --curtain-text: ${theme.text};
-  --curtain-muted: ${theme.muted};
   --curtain-border: ${theme.border};
   position: fixed;
   top: 56px;
@@ -24,15 +23,14 @@ ${T} {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: max-content;
   max-width: calc(100vw - 32px);
   min-height: 44px;
   padding: 6px 6px 6px 16px;
-  border: 1px solid var(--curtain-border);
   border-radius: 16px;
   background: var(--curtain-surface);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  box-shadow: 0 0 0 0.5px var(--curtain-border), 0 8px 16px -4px rgb(0 0 0 / 0.2);
   color: var(--curtain-text);
   font-family: ${theme.font};
   font-size: 14px;
@@ -43,15 +41,12 @@ ${T} {
 ${T} p {
   margin: 0;
 }
-${T} [data-curtain-toast-detail] {
-  color: var(--curtain-muted);
-}
 ${T} button {
   flex: none;
   min-height: 32px;
   margin: 0;
   padding: 0 14px;
-  border: 1px solid var(--curtain-border);
+  border: 0;
   border-radius: 9999px;
   background: transparent;
   color: var(--curtain-text);
@@ -61,7 +56,7 @@ ${T} button {
   cursor: pointer;
 }
 ${T} button:hover {
-  background: color-mix(in srgb, var(--curtain-text) 6%, transparent);
+  background: color-mix(in srgb, var(--curtain-text) 10%, transparent);
 }
 ${T} button:focus-visible {
   outline: 2px solid var(--curtain-text);

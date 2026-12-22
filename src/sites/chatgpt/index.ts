@@ -316,6 +316,8 @@ export const chatgpt = defineSite({
   // dark themes as they change.
   theme: {
     surface: "--color-token-main-surface-primary",
+    raised: "--color-surface-elevated-secondary",
+    dialog: "--color-surface-elevated",
     text: "--color-token-text-primary",
     muted: "--color-token-text-tertiary",
     border: "--color-token-border-default",

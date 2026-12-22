@@ -652,6 +652,10 @@ kbd {
   font: 600 13px/1 var(--font-ui);
 }
 
+[data-card-text] kbd + kbd {
+  margin-left: 4px;
+}
+
 [data-win] {
   position: absolute;
   top: 28px;

@@ -805,10 +805,13 @@ describe("reporting a problem", () => {
     ]);
     expect(document.querySelector("pre")?.textContent).toBe(
       [
-        "Curtain 2.0.0 · Chrome 142 · Linux",
+        "Curtain: 2.0.0",
+        "Browser: Chrome 142 on Linux",
         "Site: Claude",
         "Page check: missing sidebar",
-        "PIN set: no · Pill: on · Sites off: none",
+        "PIN set: no",
+        "Pill: on",
+        "Sites off: none",
       ].join("\n"),
     );
     button("Copy details")?.click();

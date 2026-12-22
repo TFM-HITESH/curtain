@@ -86,11 +86,9 @@ function onScreen(
         h("span", { "data-dot": true }),
         text.onStatus,
       ),
-      h(
-        "p",
-        { "data-muted": true, "data-status-detail": true },
-        model.chats > 0 ? `${since} · ${chats}` : since,
-      ),
+      h("p", { "data-muted": true, "data-status-detail": true }, since),
+      model.chats > 0 &&
+        h("p", { "data-muted": true, "data-status-detail": true }, chats),
     ),
     h(
       "button",
@@ -348,11 +346,7 @@ function footer({
       link(text.helpShort, LINKS.help),
       link(text.rateShort, rateUrl(extensionId)),
     ),
-    link(
-      `${text.version(version)} · ${text.whatsNew}`,
-      LINKS.whatsNew,
-      actions.seenWhatsNew,
-    ),
+    link(text.version(version), LINKS.whatsNew, actions.seenWhatsNew),
   );
 }
 
