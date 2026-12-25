@@ -504,7 +504,7 @@
     "message": "Curtain"
   },
   "welcome_step": {
-    "message": "Step $N$ of 3",
+    "message": "Step $N$ of 4",
     "placeholders": {
       "n": {
         "content": "$1"
@@ -514,89 +514,77 @@
   "welcome_progress": {
     "message": "Welcome steps"
   },
-  "welcome_introEyebrow": {
-    "message": "Welcome to Curtain"
-  },
   "welcome_introTitle": {
-    "message": "Guest mode for your AI chats"
+    "message": "Guest mode for ChatGPT"
   },
   "welcome_introLead": {
     "message": "Lend someone your laptop or share your screen without showing your chat history."
+  },
+  "welcome_howTitle": {
+    "message": "How it works"
   },
   "welcome_pointHideTitle": {
     "message": "Past chats are hidden"
   },
   "welcome_pointHideText": {
-    "message": "The sidebar, search and projects show only chats from this session."
+    "message": "Your sidebar and search only show chats started in Guest mode."
   },
   "welcome_pointWorkTitle": {
     "message": "New chats still work and save"
   },
   "welcome_pointWorkText": {
-    "message": "It's your own account, just without the history on show."
+    "message": "They're saved to your account, like any other chat."
   },
   "welcome_pointBackTitle": {
-    "message": "Everything comes back when you exit"
+    "message": "Exit to bring them back"
   },
   "welcome_pointBackText": {
-    "message": "Optionally behind a 4-digit PIN that only you know."
+    "message": "Your past chats are never deleted or changed."
   },
   "welcome_memoryNote": {
-    "message": "The assistant may still remember past chats and use them in its answers. To stop that, turn off memory in the site's settings."
-  },
-  "welcome_worksOn": {
-    "message": "Works on"
+    "message": "ChatGPT may still bring up things it remembers about you. To stop that, turn off memory in ChatGPT's settings."
   },
   "welcome_getStarted": {
     "message": "Get started"
   },
-  "welcome_underAMinute": {
-    "message": "Takes under a minute"
+  "welcome_comingSoon": {
+    "message": "Claude and Gemini are coming soon."
   },
   "welcome_videoLabel": {
-    "message": "Guest mode hiding past chats, then bringing them back"
-  },
-  "welcome_videoCaption": {
-    "message": "Turning Guest mode on and off in ChatGPT, Claude and Gemini, recorded on test accounts"
-  },
-  "welcome_standInVideo": {
-    "message": "Stand-in until the recording is made"
+    "message": "Turning on Guest mode in ChatGPT: the past chats disappear from the sidebar"
   },
   "welcome_pause": {
-    "message": "Pause animation"
+    "message": "Pause video"
   },
   "welcome_play": {
-    "message": "Play animation"
-  },
-  "welcome_pinEyebrow": {
-    "message": "Optional"
+    "message": "Play video"
   },
   "welcome_pinTitle": {
-    "message": "Protect exiting with a PIN"
+    "message": "Set a PIN for Guest mode"
   },
   "welcome_pinLead": {
-    "message": "Without a PIN, anyone at your computer can exit Guest mode. With one, only you can bring your chats back."
+    "message": "Anyone using your computer will need the PIN to exit Guest mode and see your past chats."
   },
   "welcome_pinChoose": {
-    "message": "Choose 4 digits"
+    "message": "Choose a 4-digit PIN"
   },
   "welcome_pinConfirm": {
-    "message": "Type it again"
-  },
-  "welcome_pinHint": {
-    "message": "You'll type it twice. Forgot it later? Reinstalling Curtain resets it."
+    "message": "Enter your PIN again"
   },
   "welcome_pinMismatch": {
-    "message": "Those didn't match. Try again."
+    "message": "The PINs didn't match. Try again."
   },
   "welcome_pinStored": {
-    "message": "Your PIN stays on this device and is never sent anywhere."
+    "message": "Your PIN is stored only on this device. If you forget it, you can reset it by reinstalling Curtain."
+  },
+  "welcome_pinSetTitle": {
+    "message": "Your PIN is set"
   },
   "welcome_pinAlreadySet": {
-    "message": "A PIN is already set. You can change it in the popup's settings."
+    "message": "You can change it in Curtain's settings."
   },
   "welcome_pinSaved": {
-    "message": "PIN set."
+    "message": "You'll be asked for it when you exit Guest mode."
   },
   "welcome_skip": {
     "message": "Skip for now"
@@ -604,65 +592,26 @@
   "welcome_continue": {
     "message": "Continue"
   },
-  "welcome_pinPreviewTitle": {
-    "message": "Exit Guest mode"
-  },
-  "welcome_pinPreviewPrompt": {
-    "message": "Enter your PIN"
-  },
-  "welcome_pinPreviewNote": {
-    "message": "Guest mode stays on until the right PIN is entered."
-  },
-  "welcome_pinPreviewCaption": {
-    "message": "What someone sees if they try to exit Guest mode"
-  },
-  "welcome_findEyebrow": {
-    "message": "You're all set"
-  },
   "welcome_findTitle": {
-    "message": "Ways to turn it on"
-  },
-  "welcome_closeTab": {
-    "message": "You can close this tab."
+    "message": "How to turn on Guest mode"
   },
   "welcome_done": {
     "message": "Done"
-  },
-  "welcome_standInShot": {
-    "message": "Stand-in screenshot"
   },
   "welcome_toolbarTitle": {
     "message": "From your toolbar"
   },
   "welcome_toolbarText": {
-    "message": "Chrome hides new extensions behind the puzzle piece. Pin Curtain once and it's always one click away; its icon gets a green dot while Guest mode is on."
-  },
-  "welcome_toolbarPuzzle": {
-    "message": "1. Puzzle piece"
-  },
-  "welcome_toolbarPin": {
-    "message": "2. Pin"
-  },
-  "welcome_extensions": {
-    "message": "Extensions"
-  },
-  "welcome_anotherExtension": {
-    "message": "Another extension"
+    "message": "Click the puzzle piece and pin Guest Mode for ChatGPT. You can then turn on Guest mode from its icon."
   },
   "welcome_menuTitle": {
-    "message": "From each site's menu"
+    "message": "From the ChatGPT menu"
   },
   "welcome_menuText": {
-    "message": "ChatGPT, Claude and Gemini each get a Guest mode item in their own profile menu, right where you'd expect it."
-  },
-  "welcome_menuCallout": {
-    "message": "Your profile menu"
-  },
-  "welcome_shortcutTitle": {
-    "message": "With a shortcut"
+    "message": "Click your profile picture in ChatGPT and choose Turn on Guest mode."
   },
   "welcome_shortcutText": {
-    "message": "Press $KEYS$ on any chat site and Guest mode turns on everywhere. Press it again to open Curtain and exit.",
+    "message": "You can also press $KEYS$ while you're on ChatGPT.",
     "placeholders": {
       "keys": {
         "content": "$1"
