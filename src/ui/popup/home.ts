@@ -5,7 +5,7 @@ import { SITE_NAMES, type PopupText } from "../strings";
 import { LINKS, rateUrl } from "./links";
 import { siteLogo } from "./logos";
 import { moreMenu, type MenuItem } from "./menu";
-import { ICONS, header, icon, infoTip, subHeader, toggle } from "./parts";
+import { ICONS, header, icon, subHeader, toggle } from "./parts";
 
 /**
  * The popup's home screen.
@@ -26,7 +26,7 @@ export type HomeModel =
   | {
       readonly kind: "off";
       /** The chat site in the current tab, if it is one. */
-      readonly current: { readonly site: SiteId; readonly host: string } | null;
+      readonly current: { readonly site: SiteId } | null;
       /** Sites whose last check found nothing wrong. */
       readonly healthy: Readonly<Record<SiteId, boolean>>;
       /** Chats chosen to show in Guest mode, per site. */
@@ -51,12 +51,10 @@ export interface HomeActions {
 export interface HomeOptions {
   readonly text: PopupText;
   readonly actions: HomeActions;
-  /** Curtain's version, for the footer. */
-  readonly version: string;
   /** Curtain's ID, which names its store page. */
   readonly extensionId: string;
-  /** The welcome page, which Welcome tour reopens. */
-  readonly welcomeUrl: string;
+  /** The welcome page, which Tutorial reopens. */
+  readonly tutorialUrl: string;
   /** Formats the time Guest mode started. */
   readonly formatTime?: (time: number) => string;
 }
@@ -207,11 +205,10 @@ function offScreen(
   }
 
   return [
-    h("p", { "data-site": true }, siteLogo(current.site), current.host),
     !model.healthy[current.site] && notice(current.site, options),
     h(
       "div",
-      { "data-card": true },
+      { "data-guest": true },
       h(
         "div",
         { "data-toggle-row": true },
@@ -233,120 +230,67 @@ function offScreen(
         text.guestModeBody,
       ),
     ),
-    shownInGuest(current.site, model.marks[current.site], options),
+    shownInGuest(model.marks[current.site], options),
   ];
 }
 
-function shownInGuest(
-  site: SiteId,
-  count: number,
-  { text, actions }: HomeOptions,
-) {
-  const name = SITE_NAMES[site];
-  const label =
+function shownInGuest(count: number, { text, actions }: HomeOptions) {
+  const chats =
     count === 0
-      ? text.marksOnSiteNone(name)
+      ? text.marksNone
       : count === 1
-        ? text.marksOnSiteOne(name)
-        : text.marksOnSiteMany(String(count), name);
+        ? text.marksOne
+        : text.marksMany(String(count));
   return h(
-    "section",
-    { "aria-labelledby": "curtain-shown-label" },
-    h(
-      "h2",
-      { id: "curtain-shown-label", "data-label": true },
-      text.shownInGuest,
-      " ",
-      infoTip("curtain-shown-tip", text.whatsThis, text.shownInGuestTip),
-    ),
-    h(
-      "button",
-      { type: "button", "data-nav-row": true, onClick: actions.openMarked },
-      h("span", null, label),
-      icon(ICONS.chevron),
-    ),
+    "button",
+    { type: "button", "data-nav-row": true, onClick: actions.openMarked },
+    h("span", null, text.marksRow),
+    h("span", { "data-nav-value": true }, chats, icon(ICONS.chevron)),
   );
 }
 
-function menuGroups(
-  { text, extensionId, welcomeUrl, actions }: HomeOptions,
-  report: () => void,
-): MenuItem[][] {
+function menuItems(
+  { text, tutorialUrl, actions }: HomeOptions,
+  news: boolean,
+): MenuItem[] {
   return [
-    [
-      {
-        label: text.whatsNew,
-        href: LINKS.whatsNew,
-        icon: ICONS.sparkle,
-        onOpen: actions.seenWhatsNew,
-      },
-      { label: text.help, href: LINKS.help, icon: ICONS.help },
-      { label: text.welcomeTour, href: welcomeUrl, icon: ICONS.video },
-    ],
-    [
-      { label: text.reportProblem, onSelect: report, icon: ICONS.flag },
-      { label: text.suggest, href: LINKS.suggest, icon: ICONS.bulb },
-    ],
-    [
-      {
-        label: text.source,
-        href: LINKS.source,
-        icon: ICONS.code,
-        external: true,
-      },
-      {
-        label: text.privacy,
-        href: LINKS.privacy,
-        icon: ICONS.shield,
-        external: true,
-      },
-      {
-        label: text.rate,
-        href: rateUrl(extensionId),
-        icon: ICONS.star,
-        external: true,
-      },
-    ],
+    {
+      label: text.whatsNew,
+      href: LINKS.whatsNew,
+      icon: ICONS.gift,
+      news,
+      onOpen: actions.seenWhatsNew,
+    },
+    { label: text.tutorial, href: tutorialUrl, icon: ICONS.video },
+    { label: text.suggest, href: LINKS.suggest, icon: ICONS.bulb },
+    { label: text.source, href: LINKS.source, icon: ICONS.code },
+    { label: text.privacy, href: LINKS.privacy, icon: ICONS.shield },
   ];
 }
 
-function footer({
-  text,
-  version,
-  extensionId,
-  actions,
-}: HomeOptions): HTMLElement {
-  const link = (label: string, href: string, onClick?: () => void) =>
-    h(
-      "a",
-      {
-        href,
-        target: "_blank",
-        rel: "noreferrer",
-        ...(onClick ? { onClick } : {}),
-      },
-      label,
-    );
+/** The links people need when something goes wrong, without opening the menu. */
+function footer({ text, extensionId, actions }: HomeOptions): HTMLElement {
+  const link = (label: string, href: string) =>
+    h("a", { href, target: "_blank", rel: "noreferrer" }, label);
   return h(
     "footer",
     { "data-foot": true },
     h(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          actions.report();
+        },
+      },
+      text.reportProblem,
+    ),
+    h(
       "span",
       { "data-foot-links": true },
-      h(
-        "button",
-        {
-          type: "button",
-          onClick: () => {
-            actions.report();
-          },
-        },
-        text.reportProblem,
-      ),
       link(text.helpShort, LINKS.help),
       link(text.rateShort, rateUrl(extensionId)),
     ),
-    link(text.version(version), LINKS.whatsNew, actions.seenWhatsNew),
   );
 }
 
@@ -365,9 +309,7 @@ export function renderHome(
           options.actions.openSettings,
           moreMenu(
             options.text,
-            menuGroups(options, () => {
-              options.actions.report();
-            }),
+            menuItems(options, model.whatsNew),
             model.whatsNew,
           ),
         )

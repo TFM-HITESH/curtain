@@ -38,8 +38,6 @@ test("turns on from the keyboard and keeps the open chat", async ({
 }) => {
   await open(page);
   const popup = await openPopup(context, `${MOCK_ORIGIN}/c/c-old-today`);
-  await expect(popup.getByText("chat.curtain.test")).toBeVisible();
-
   const toggle = popup.getByRole("switch", { name: "Guest mode" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await popup.keyboard.press("Tab");
@@ -101,19 +99,16 @@ test("the ⋯ menu works from the keyboard", async ({ context }) => {
   await popup.keyboard.press("Enter");
   const menu = popup.getByRole("menu", { name: "More" });
   await expect(menu.getByRole("menuitem")).toHaveText([
-    "What's new",
-    "Help and FAQ",
-    "Welcome tour",
-    "Report a problem",
-    "Suggest a feature",
+    "What's new(opens in a new tab)",
+    "Tutorial(opens in a new tab)",
+    "Suggest a feature(opens in a new tab)",
     "Source code(opens in a new tab)",
     "Privacy policy(opens in a new tab)",
-    "Rate Curtain(opens in a new tab)",
   ]);
   await expect(menu.getByRole("menuitem").first()).toBeFocused();
   await popup.keyboard.press("ArrowUp");
   await expect(
-    menu.getByRole("menuitem", { name: /Rate Curtain/ }),
+    menu.getByRole("menuitem", { name: /Privacy policy/ }),
   ).toBeFocused();
   await popup.keyboard.press("Escape");
   await expect(menu).toBeHidden();
@@ -127,7 +122,9 @@ test("shows and clears the chats shown in guest mode", async ({ context }) => {
   });
   await popup.reload();
 
-  await popup.getByRole("button", { name: "2 chats on ChatGPT" }).click();
+  await popup
+    .getByRole("button", { name: /^Chats shown in Guest mode\s*2 chats/ })
+    .click();
   const rows = popup.getByRole("listitem");
   await expect(rows).toHaveText([
     /ChatGPT\s*2 chats\s*Clear/,
@@ -141,7 +138,7 @@ test("shows and clears the chats shown in guest mode", async ({ context }) => {
 
   await popup.getByRole("button", { name: "Back" }).click();
   await expect(
-    popup.getByRole("button", { name: "None on ChatGPT" }),
+    popup.getByRole("button", { name: /^Chats shown in Guest mode\s*None/ }),
   ).toBeVisible();
 });
 

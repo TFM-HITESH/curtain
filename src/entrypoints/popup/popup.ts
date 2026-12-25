@@ -86,7 +86,7 @@ export function homeModel(state: StorageState, url: URL | null): HomeModel {
   ) as Record<SiteId, boolean>;
   return {
     kind: "off",
-    current: site && url ? { site, host: url.hostname } : null,
+    current: site ? { site } : null,
     healthy,
     marks: markCounts(state),
     whatsNew: state.prefs.whatsNew,
@@ -136,6 +136,9 @@ export function settingsModel(state: StorageState): SettingsModel {
   };
 }
 
+/** How a screen arrives: from the right, from the left, or in place. */
+type Enter = "forward" | "back" | "fade";
+
 /** PIN screens belong to exiting, which happens while Guest mode is on, or to settings, which are only open while it's off. */
 type Screen =
   | "home"
@@ -181,6 +184,8 @@ export async function startPopup({
   ]);
   let current = state;
   let screen: Screen = "home";
+  /** Whether home was last drawn with Guest mode on, or `null` before then. */
+  let homeOn: boolean | null = null;
   let pin: PinDialog | null = null;
   const text = POPUP_TEXT;
   const { id: extensionId, version } = info();
@@ -193,7 +198,7 @@ export async function startPopup({
    * gets it back. A new screen moves focus to its title, so it's announced,
    * and coming back home returns focus to what opened the screen.
    */
-  function show(next: Screen, element: HTMLElement) {
+  function show(next: Screen, element: HTMLElement, enter?: Enter) {
     const controls = () => [
       ...doc.body.querySelectorAll<HTMLElement>("button, a, input"),
     ];
@@ -206,6 +211,9 @@ export async function startPopup({
     pin?.destroy();
     pin = null;
     screen = next;
+    // The stylesheet eases it in. Drawn again after a change, it stays still.
+    const move = enter ?? (same ? null : next === "home" ? "back" : "forward");
+    if (move) element.setAttribute("data-enter", move);
     doc.body.replaceChildren(element);
 
     const restore = same ? active : next === "home" ? homeFocus : -1;
@@ -218,6 +226,9 @@ export async function startPopup({
   }
 
   function home() {
+    const on = current.guest !== null;
+    const switched = homeOn !== on;
+    homeOn = on;
     show(
       "home",
       renderHome(homeModel(current, url), {
@@ -231,11 +242,11 @@ export async function startPopup({
           checkForUpdate: updateCheck,
           seenWhatsNew,
         },
-        version,
         extensionId,
-        welcomeUrl: welcomePageUrl(),
+        tutorialUrl: welcomePageUrl(),
         ...(formatTime ? { formatTime } : {}),
       }),
+      switched ? "fade" : undefined,
     );
   }
 

@@ -11,9 +11,8 @@ afterEach(() => {
 const allHealthy = { chatgpt: true, claude: true, gemini: true };
 const noMarks = { chatgpt: 0, claude: 0, gemini: 0 };
 const INFO = {
-  version: "1.2.0",
   extensionId: "abc",
-  welcomeUrl: "chrome-extension://abc/welcome.html",
+  tutorialUrl: "chrome-extension://abc/welcome.html",
 };
 
 function render(
@@ -67,18 +66,14 @@ describe("renderHome", () => {
   describe("on a chat site", () => {
     const model: HomeModel = {
       kind: "off",
-      current: { site: "claude", host: "claude.ai" },
+      current: { site: "claude" },
       healthy: allHealthy,
       marks: noMarks,
       whatsNew: false,
     };
 
-    it("names the site and offers the switch", () => {
+    it("offers the switch", () => {
       const { turnOn } = render(model);
-      expect(document.querySelector("[data-site]")?.textContent).toBe(
-        "claude.ai",
-      );
-      expect(document.querySelector("[data-site] img")).not.toBeNull();
       const toggle = document.querySelector<HTMLButtonElement>("[role=switch]");
       expect(toggle?.getAttribute("aria-checked")).toBe("false");
       expect(toggle?.getAttribute("aria-labelledby")).toBe(
@@ -87,15 +82,6 @@ describe("renderHome", () => {
       toggle?.click();
       expect(turnOn).toHaveBeenCalledOnce();
       expect(document.querySelector("[data-notice]")).toBeNull();
-    });
-
-    it("shows ChatGPT's logo in both colours, for the stylesheet to pick", () => {
-      render({ ...model, current: { site: "chatgpt", host: "chatgpt.com" } });
-      const logos = [...document.querySelectorAll("[data-site] img")];
-      expect(logos.map((img) => img.getAttribute("data-logo"))).toEqual([
-        "light",
-        "dark",
-      ]);
     });
 
     it("says when the site seems to have changed, with a way to report it", () => {
@@ -215,7 +201,7 @@ describe("renderHome", () => {
 describe("home extras while Guest mode is off", () => {
   const model: HomeModel = {
     kind: "off",
-    current: { site: "claude", host: "claude.ai" },
+    current: { site: "claude" },
     healthy: allHealthy,
     marks: { chatgpt: 0, claude: 2, gemini: 0 },
     whatsNew: false,
@@ -223,21 +209,18 @@ describe("home extras while Guest mode is off", () => {
 
   it("shows how many chats are shown on this site, leading to the list", () => {
     const { openMarked } = render(model);
-    const row = button("2 chats on Claude");
+    const row = button("Chats shown in Guest mode2 chats");
     expect(row).toBeDefined();
     row?.click();
     expect(openMarked).toHaveBeenCalledOnce();
-    expect(document.querySelector("[role=tooltip]")?.textContent).toBe(
-      POPUP_TEXT.shownInGuestTip,
-    );
   });
 
   it("counts one, and none", () => {
     render({ ...model, marks: { ...noMarks, claude: 1 } });
-    expect(button("1 chat on Claude")).toBeDefined();
+    expect(button("Chats shown in Guest mode1 chat")).toBeDefined();
     document.body.replaceChildren();
     render({ ...model, marks: noMarks });
-    expect(button("None on Claude")).toBeDefined();
+    expect(button("Chats shown in Guest modeNone")).toBeDefined();
   });
 
   it("has Settings, the ⋯ menu and a footer", () => {
@@ -247,7 +230,7 @@ describe("home extras while Guest mode is off", () => {
     expect(document.querySelector("[role=menu]")).not.toBeNull();
     expect(
       [...document.querySelectorAll("[role=menuitem]")]
-        .find((item) => item.textContent === "Welcome tour")
+        .find((item) => item.textContent.startsWith("Tutorial"))
         ?.getAttribute("href"),
     ).toBe("chrome-extension://abc/welcome.html");
     const links = [...document.querySelectorAll("footer a")].map((a) => [
@@ -257,10 +240,6 @@ describe("home extras while Guest mode is off", () => {
     expect(links).toEqual([
       ["Help", "https://github.com/TFM-HITESH/curtain#readme"],
       ["Rate", "https://chromewebstore.google.com/detail/abc/reviews"],
-      [
-        "What's new in v1.2.0",
-        "https://github.com/TFM-HITESH/curtain/releases",
-      ],
     ]);
   });
 
@@ -272,17 +251,11 @@ describe("home extras while Guest mode is off", () => {
     const { seenWhatsNew } = render({ ...model, whatsNew: true });
     expect(document.querySelector("[data-news-dot]")).not.toBeNull();
     openLink(
-      [...document.querySelectorAll("[role=menuitem]")].find(
-        (item) => item.textContent === "What's new",
+      [...document.querySelectorAll("[role=menuitem]")].find((item) =>
+        item.textContent.startsWith("What's new"),
       ),
     );
     expect(seenWhatsNew).toHaveBeenCalledOnce();
-    openLink(
-      [...document.querySelectorAll("footer a")].find((link) =>
-        link.textContent.startsWith("What's new"),
-      ),
-    );
-    expect(seenWhatsNew).toHaveBeenCalledTimes(2);
   });
 
   it("leaves all of that out while Guest mode is on", () => {

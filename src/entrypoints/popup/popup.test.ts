@@ -120,7 +120,7 @@ describe("homeModel", () => {
     );
     expect(model).toEqual({
       kind: "off",
-      current: { site: "claude", host: "claude.ai" },
+      current: { site: "claude" },
       healthy: { chatgpt: false, claude: true, gemini: false },
       marks: { chatgpt: 0, claude: 0, gemini: 0 },
       whatsNew: false,
@@ -425,8 +425,8 @@ describe("startPopup", () => {
     expect(document.querySelector("[data-news-dot]")).not.toBeNull();
 
     const whatsNew = () =>
-      [...document.querySelectorAll("[role=menuitem]")].find(
-        (item) => item.textContent === "What's new",
+      [...document.querySelectorAll("[role=menuitem]")].find((item) =>
+        item.textContent.startsWith("What's new"),
       );
     openLink(whatsNew());
     await vi.waitFor(() => {
@@ -718,7 +718,7 @@ describe("chats shown in guest mode", () => {
       gemini: 0,
     });
 
-    button("2 chats on Claude")?.click();
+    button("Chats shown in Guest mode2 chats")?.click();
     expect(screen()).toBe("marked");
     button("Clear")?.click();
     button("Clear?")?.click();
@@ -730,12 +730,12 @@ describe("chats shown in guest mode", () => {
     });
 
     button("Back")?.click();
-    expect(button("None on Claude")).toBeDefined();
+    expect(button("Chats shown in Guest modeNone")).toBeDefined();
   });
 
   it("goes home if Guest mode turns on meanwhile", async () => {
     await startPopup({ activeUrl: () => url("https://claude.ai/") });
-    button("None on Claude")?.click();
+    button("Chats shown in Guest modeNone")?.click();
     expect(screen()).toBe("marked");
     await writeState({ guest: createGuestState(Date.now()) });
     expect(screen()).toBe("home");
@@ -847,12 +847,14 @@ describe("focus between screens", () => {
     button("Back")?.click();
     expect(document.activeElement).toBe(button("Settings"));
 
-    const row = button("None on Claude");
+    const row = button("Chats shown in Guest modeNone");
     row?.focus();
     row?.click();
     expect(document.activeElement?.tagName).toBe("H1");
     button("Back")?.click();
-    expect(document.activeElement).toBe(button("None on Claude"));
+    expect(document.activeElement).toBe(
+      button("Chats shown in Guest modeNone"),
+    );
   });
 
   it("falls back to the title when the control that had focus is gone", async () => {
