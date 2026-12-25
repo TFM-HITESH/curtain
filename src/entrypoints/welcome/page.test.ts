@@ -28,9 +28,10 @@ describe("startWelcome", () => {
     });
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(document.querySelector("h1")?.textContent).toBe(
-      "Guest mode for your AI chats",
+      "Guest mode for ChatGPT",
     );
 
+    document.querySelectorAll<HTMLButtonElement>("[data-primary]")[0]?.click();
     document.querySelectorAll<HTMLButtonElement>("[data-primary]")[0]?.click();
     document.querySelector<HTMLButtonElement>("[data-ghost]")?.click();
     document.querySelectorAll<HTMLButtonElement>("[data-primary]")[0]?.click();
@@ -41,6 +42,7 @@ describe("startWelcome", () => {
     const set = vi.fn((): ActionResult => ({ ok: true }));
     stopHandling = messages.handle({ "pin/set": set });
     await startWelcome({ shortcut: () => Promise.resolve("Alt+Shift+G") });
+    document.querySelector<HTMLButtonElement>("[data-primary]")?.click();
     document.querySelector<HTMLButtonElement>("[data-primary]")?.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     for (const pin of ["1234", "1234"]) {

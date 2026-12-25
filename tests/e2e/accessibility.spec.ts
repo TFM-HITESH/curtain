@@ -109,6 +109,8 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(welcome.getByRole("progressbar")).toBeVisible();
       await check(welcome);
       await welcome.getByRole("button", { name: "Get started" }).click();
+      await check(welcome);
+      await welcome.getByRole("button", { name: "Continue" }).click();
       await expect(
         welcome.getByRole("textbox", { name: "Digit 1" }),
       ).toBeFocused();

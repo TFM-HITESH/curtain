@@ -20,32 +20,34 @@ test("the welcome page opens after install and walks through", async ({
 }) => {
   await welcome.bringToFront();
   await expect(
-    welcome.getByRole("heading", { name: "Guest mode for your AI chats" }),
+    welcome.getByRole("heading", { name: "Guest mode for ChatGPT" }),
   ).toBeVisible();
   await expect(welcome.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",
-    "Step 1 of 3",
+    "Step 1 of 4",
   );
 
   await welcome.getByRole("button", { name: "Get started" }).click();
+  await welcome.getByRole("button", { name: "Continue" }).click();
   await expect(
-    welcome.getByRole("heading", { name: "Protect exiting with a PIN" }),
+    welcome.getByRole("heading", { name: "Set a PIN for Guest mode" }),
   ).toBeVisible();
   await expect(welcome.getByRole("textbox", { name: "Digit 1" })).toBeFocused();
   await welcome.keyboard.type("4321");
   await welcome.keyboard.type("4321");
-  await expect(welcome.getByRole("status")).toHaveText("PIN set.");
+  await expect(welcome.getByRole("status")).toHaveText(/^Your PIN is set/);
   await welcome.getByRole("button", { name: "Continue" }).click();
 
   await expect(
-    welcome.getByRole("heading", { name: "Ways to turn it on" }),
+    welcome.getByRole("heading", { name: "How to turn on Guest mode" }),
   ).toBeVisible();
   await closeWithDone(welcome);
 });
 
-test("skipping takes three clicks", async ({ welcome }) => {
+test("skipping takes four clicks", async ({ welcome }) => {
   await welcome.bringToFront();
   await welcome.getByRole("button", { name: "Get started" }).click();
+  await welcome.getByRole("button", { name: "Continue" }).click();
   await welcome.getByRole("button", { name: "Skip for now" }).click();
   await closeWithDone(welcome);
 });

@@ -54,10 +54,6 @@ export const ICONS = {
   ],
   plus: ["M12 5v14M5 12h14"],
   undo: ["M9 14 4 9l5-5", "M4 9h10.5a5.5 5.5 0 0 1 0 11H11"],
-  puzzle: [
-    "M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z",
-  ],
-  pin: ["M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"],
   pause: ["M9 6v12", "M15 6v12"],
   play: ["M8 5v14l11-7z"],
   video: ["M3 5h18v14H3z", "m10 9 5 3-5 3z"],
