@@ -1,8 +1,19 @@
 // @vitest-environment happy-dom
 import type { ActionResult } from "@/platform";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WELCOME_TEXT } from "../strings";
 import { renderWelcome, type WelcomeOptions } from "./welcome";
+
+function reduceMotion(matches: boolean) {
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches,
+  } as MediaQueryList);
+}
+
+// Without motion, each step replaces the last at once.
+beforeEach(() => {
+  reduceMotion(true);
+});
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -61,6 +72,7 @@ describe("renderWelcome", () => {
   });
 
   it("plays a silent video for each theme, with a way to pause it", () => {
+    reduceMotion(false);
     render();
     const clips = [...document.querySelectorAll("video")];
     expect(clips.map((clip) => clip.getAttribute("data-logo"))).toEqual([
@@ -80,9 +92,6 @@ describe("renderWelcome", () => {
   });
 
   it("shows a still instead when motion is reduced", () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
     render();
     for (const clip of document.querySelectorAll("video"))
       expect(clip.autoplay).toBe(false);
@@ -179,6 +188,76 @@ describe("renderWelcome", () => {
     expect(cards).toEqual([WELCOME_TEXT.toolbarTitle, WELCOME_TEXT.menuTitle]);
     button("Done")?.click();
     expect(done).toHaveBeenCalledOnce();
+  });
+
+  it("plays the two ways in turn, one at a time", () => {
+    reduceMotion(false);
+    render({ start: 4 });
+    const [toolbar, menu] = [...document.querySelectorAll("[data-way]")].map(
+      (way) => [...way.querySelectorAll("video")],
+    );
+    if (!toolbar?.[0] || !menu?.[0]) throw new Error("Missing videos");
+    expect(toolbar.every((clip) => clip.autoplay && !clip.loop)).toBe(true);
+    expect(menu.some((clip) => clip.autoplay)).toBe(false);
+    const play = vi.spyOn(menu[0], "play").mockResolvedValue(undefined);
+    const pause = vi.spyOn(toolbar[0], "pause");
+    toolbar[0].dispatchEvent(new Event("ended"));
+    expect(play).toHaveBeenCalledOnce();
+    menu[0].dispatchEvent(new Event("play"));
+    expect(pause).toHaveBeenCalled();
+  });
+
+  it("goes back a step, and remembers a PIN set on the way", async () => {
+    render({ start: 2 });
+    button("Back")?.click();
+    expect(title()).toBe(WELCOME_TEXT.introTitle);
+    expect(button("Back")).toBeUndefined();
+    button("Get started")?.click();
+    button("Continue")?.click();
+    await settle();
+    for (const heading of [WELCOME_TEXT.pinConfirm, null]) {
+      type("1234");
+      await vi.waitFor(() => {
+        if (heading) expect(pinTitle()).toBe(heading);
+        else expect(title()).toBe(WELCOME_TEXT.pinSetTitle);
+      });
+    }
+    button("Continue")?.click();
+    expect(document.body.textContent).toContain(WELCOME_TEXT.again);
+    button("Back")?.click();
+    expect(title()).toBe(WELCOME_TEXT.pinAlreadySetTitle);
+    expect(progress()?.getAttribute("aria-valuenow")).toBe("3");
+    button("Back")?.click();
+    expect(title()).toBe(WELCOME_TEXT.howTitle);
+  });
+
+  it("still offers a PIN on the way back if saving it failed", async () => {
+    render({ start: 3, setPin: () => Promise.reject(new Error("offline")) });
+    await settle();
+    type("1234");
+    await vi.waitFor(() => {
+      expect(pinTitle()).toBe(WELCOME_TEXT.pinConfirm);
+    });
+    type("1234");
+    await vi.waitFor(() => {
+      expect(document.querySelector("[role=alert]")).not.toBeNull();
+    });
+    button("Skip for now")?.click();
+    button("Back")?.click();
+    expect(title()).toBe(WELCOME_TEXT.pinTitle);
+  });
+
+  it("eases from one step to the next", async () => {
+    reduceMotion(false);
+    render();
+    button("Get started")?.click();
+    // The old step can't be used while it leaves.
+    expect(document.querySelector<HTMLElement>("main")?.inert).toBe(true);
+    await vi.waitFor(() => {
+      expect(title()).toBe(WELCOME_TEXT.howTitle);
+    });
+    expect(document.querySelectorAll("main")).toHaveLength(1);
+    expect(document.activeElement).toBe(document.querySelector("h1"));
   });
 
   it("adds the shortcut once there is one", () => {

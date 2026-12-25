@@ -19,7 +19,23 @@ import { MOCK_ORIGIN } from "./mock/origin.ts";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+/** Screens ease in, and text partway through a fade is paler than it ends up. */
+async function settled(page: Page) {
+  await page.waitForFunction(
+    () =>
+      !document.querySelector("[inert]") &&
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== "running" ||
+            animation.effect?.getComputedTiming().iterations === Infinity,
+        ),
+  );
+}
+
 async function check(page: Page, include?: string) {
+  await settled(page);
   let builder = new AxeBuilder({ page }).withTags(WCAG);
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
@@ -58,7 +74,9 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(popup.getByText("ChatGPT changed recently")).toBeVisible();
       await check(popup);
 
-      await popup.getByRole("button", { name: "2 chats on ChatGPT" }).click();
+      await popup
+        .getByRole("button", { name: /^Chats shown in Guest mode/ })
+        .click();
       await check(popup);
       await popup.getByRole("button", { name: "Back" }).click();
 
@@ -140,6 +158,9 @@ test("the popup can be used entirely from the keyboard", async ({
   await expect(settings).toBeFocused();
 
   // The ⓘ explanation shows on focus and hides with Escape.
+  await popup
+    .getByRole("button", { name: /^Chats shown in Guest mode/ })
+    .press("Enter");
   const info = popup.getByRole("button", { name: "What's this?" });
   await info.focus();
   await expect(popup.getByRole("tooltip")).toHaveCSS("opacity", "1");

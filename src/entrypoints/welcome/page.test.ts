@@ -8,9 +8,14 @@ let stopHandling: (() => void) | undefined;
 
 beforeEach(() => {
   fakeBrowser.reset();
+  // Without motion, each step replaces the last at once.
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: true,
+  } as MediaQueryList);
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   stopHandling?.();
   stopHandling = undefined;
   document.body.replaceChildren();

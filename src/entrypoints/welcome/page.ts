@@ -9,7 +9,7 @@ import { WELCOME_TEXT, applyTheme, renderWelcome } from "@/ui";
 
 /**
  * The welcome page, bundled with the extension. It opens once after install
- * and again from Welcome tour; nothing in it is fetched.
+ * and again from Tutorial in the popup; nothing in it is fetched.
  */
 
 export interface WelcomePageOptions {
