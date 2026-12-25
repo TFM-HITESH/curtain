@@ -171,7 +171,7 @@
     "message": "Guest mode"
   },
   "popup_guestModeBody": {
-    "message": "Hide your past chats while someone else is looking. New chats still work and save."
+    "message": "Hides your past chats. New chats still work and are saved to your account."
   },
   "popup_worksOn": {
     "message": "Guest mode works on"
@@ -214,7 +214,7 @@
     "message": "Exit Guest mode"
   },
   "popup_onNote": {
-    "message": "Only chats from this session are shown on ChatGPT, Claude and Gemini. Your other chats are safe and come back when you exit."
+    "message": "Only chats from this session are shown. Your other chats are safe and come back when you exit."
   },
   "popup_changedTitle": {
     "message": "$SITE$ changed recently",
@@ -382,33 +382,6 @@
   "popup_whatsThis": {
     "message": "What's this?"
   },
-  "popup_marksOnSiteOne": {
-    "message": "1 chat on $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_marksOnSiteMany": {
-    "message": "$N$ chats on $SITE$",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      },
-      "site": {
-        "content": "$2"
-      }
-    }
-  },
-  "popup_marksOnSiteNone": {
-    "message": "None on $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_marksOne": {
     "message": "1 chat"
   },
@@ -438,11 +411,8 @@
   "popup_whatsNew": {
     "message": "What's new"
   },
-  "popup_help": {
-    "message": "Help and FAQ"
-  },
-  "popup_welcomeTour": {
-    "message": "Welcome tour"
+  "popup_tutorial": {
+    "message": "Tutorial"
   },
   "popup_helpShort": {
     "message": "Help"
@@ -456,19 +426,8 @@
   "popup_privacy": {
     "message": "Privacy policy"
   },
-  "popup_rate": {
-    "message": "Rate Curtain"
-  },
   "popup_rateShort": {
     "message": "Rate"
-  },
-  "popup_version": {
-    "message": "What's new in v$VERSION$",
-    "placeholders": {
-      "version": {
-        "content": "$1"
-      }
-    }
   },
   "popup_opensInNewTab": {
     "message": "(opens in a new tab)"
@@ -550,6 +509,12 @@
   "welcome_comingSoon": {
     "message": "Claude and Gemini are coming soon."
   },
+  "welcome_toolbarVideoLabel": {
+    "message": "Pinning Guest Mode for ChatGPT to the toolbar and turning on Guest mode from its icon"
+  },
+  "welcome_menuVideoLabel": {
+    "message": "Choosing Turn on Guest mode in the ChatGPT profile menu"
+  },
   "welcome_videoLabel": {
     "message": "Turning on Guest mode in ChatGPT: the past chats disappear from the sidebar"
   },
@@ -580,11 +545,20 @@
   "welcome_pinSetTitle": {
     "message": "Your PIN is set"
   },
+  "welcome_pinAlreadySetTitle": {
+    "message": "You've already set a PIN"
+  },
   "welcome_pinAlreadySet": {
     "message": "You can change it in Curtain's settings."
   },
   "welcome_pinSaved": {
     "message": "You'll be asked for it when you exit Guest mode."
+  },
+  "welcome_back": {
+    "message": "Back"
+  },
+  "welcome_again": {
+    "message": "To see this tutorial again, open Curtain from your toolbar and choose Tutorial in the ⋯ menu."
   },
   "welcome_skip": {
     "message": "Skip for now"

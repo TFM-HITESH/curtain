@@ -8,26 +8,16 @@ import { ICONS, icon } from "./parts";
  * Escape closes and returns to the button, and a click elsewhere closes it.
  */
 
-interface MenuBase {
+/** A link out, opened in a new tab. */
+export interface MenuItem {
   readonly label: string;
   readonly icon: readonly string[];
-}
-
-/** A link out, opened in a new tab. */
-export interface MenuLink extends MenuBase {
   readonly href: string;
-  /** Marks links that leave for another site, like the store. */
-  readonly external?: boolean;
+  /** Something here is new: a dot marks it, as on the ⋯ button. */
+  readonly news?: boolean;
   /** Called as the link opens, besides opening it. */
   readonly onOpen?: () => void;
 }
-
-/** Something to do inside the popup. */
-export interface MenuAction extends MenuBase {
-  readonly onSelect: () => void;
-}
-
-export type MenuItem = MenuLink | MenuAction;
 
 const MENU_ID = "curtain-more-menu";
 const NEWS_ID = "curtain-more-news";
@@ -35,56 +25,30 @@ const NEWS_ID = "curtain-more-news";
 /** With `news`, a dot on the button says something new is in the menu. */
 export function moreMenu(
   text: PopupText,
-  groups: readonly (readonly MenuItem[])[],
+  items: readonly MenuItem[],
   news = false,
 ): HTMLElement {
-  const items = groups.map((group) =>
-    group.map((item): HTMLElement => {
-      if ("onSelect" in item) {
-        return h(
-          "button",
-          {
-            type: "button",
-            role: "menuitem",
-            tabindex: -1,
-            "data-menu-item": true,
-            onClick: () => {
-              close(false);
-              item.onSelect();
-            },
-          },
-          icon(item.icon),
-          h("span", null, item.label),
-        );
-      }
-      const link = item;
-      return h(
-        "a",
-        {
-          role: "menuitem",
-          href: link.href,
-          target: "_blank",
-          rel: "noreferrer",
-          tabindex: -1,
-          "data-menu-item": true,
-          onClick: () => {
-            close(false);
-            link.onOpen?.();
-          },
+  const all = items.map((item) =>
+    h(
+      "a",
+      {
+        role: "menuitem",
+        href: item.href,
+        target: "_blank",
+        rel: "noreferrer",
+        tabindex: -1,
+        "data-menu-item": true,
+        onClick: () => {
+          close(false);
+          item.onOpen?.();
         },
-        icon(link.icon),
-        h("span", null, link.label),
-        link.external &&
-          h(
-            "span",
-            { "data-external": true },
-            icon(ICONS.external, 14),
-            h("span", { "data-visually-hidden": true }, text.opensInNewTab),
-          ),
-      );
-    }),
+      },
+      icon(item.icon),
+      h("span", null, item.label),
+      h("span", { "data-visually-hidden": true }, text.opensInNewTab),
+      item.news && h("span", { "data-news-dot": true }),
+    ),
   );
-  const all = items.flat();
 
   const menu = h(
     "div",
@@ -98,10 +62,7 @@ export function moreMenu(
         onKey(event);
       },
     },
-    items.map((group, index) => [
-      index > 0 && h("div", { role: "separator", "data-separator": true }),
-      group,
-    ]),
+    all,
   );
 
   const button = h(
@@ -158,7 +119,7 @@ export function moreMenu(
   }
 
   function onKey(event: KeyboardEvent) {
-    const index = all.indexOf(event.target as HTMLElement);
+    const index = all.indexOf(event.target as HTMLAnchorElement);
     const move = (to: number) => {
       event.preventDefault();
       all[(to + all.length) % all.length]?.focus();

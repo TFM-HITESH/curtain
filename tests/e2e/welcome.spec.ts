@@ -41,6 +41,12 @@ test("the welcome page opens after install and walks through", async ({
   await expect(
     welcome.getByRole("heading", { name: "How to turn on Guest mode" }),
   ).toBeVisible();
+
+  await welcome.getByRole("button", { name: "Back" }).click();
+  await expect(
+    welcome.getByRole("heading", { name: "You've already set a PIN" }),
+  ).toBeVisible();
+  await welcome.getByRole("button", { name: "Continue" }).click();
   await closeWithDone(welcome);
 });
 

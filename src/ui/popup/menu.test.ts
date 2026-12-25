@@ -10,18 +10,9 @@ afterEach(() => {
 function render() {
   document.body.append(
     moreMenu(POPUP_TEXT, [
-      [
-        { label: "One", href: "https://example.com/1", icon: [] },
-        { label: "Two", href: "https://example.com/2", icon: [] },
-      ],
-      [
-        {
-          label: "Three",
-          href: "https://example.com/3",
-          icon: [],
-          external: true,
-        },
-      ],
+      { label: "One", href: "https://example.com/1", icon: [] },
+      { label: "Two", href: "https://example.com/2", icon: [] },
+      { label: "Three", href: "https://example.com/3", icon: [] },
     ]),
   );
   const button = document.querySelector<HTMLButtonElement>("[aria-haspopup]");
@@ -44,16 +35,15 @@ function key(target: Element, name: string) {
 }
 
 describe("moreMenu", () => {
-  it("is a closed menu button with links grouped by separators", () => {
+  it("is a closed menu button of links that open in a new tab", () => {
     const { button, menu, items } = render();
     expect(button.getAttribute("aria-label")).toBe("More");
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(button.getAttribute("aria-controls")).toBe(menu.id);
     expect(menu.hidden).toBe(true);
-    expect(menu.querySelectorAll("[role=separator]")).toHaveLength(1);
     expect(items.map((item) => item.textContent)).toEqual([
-      "One",
-      "Two",
+      "One(opens in a new tab)",
+      "Two(opens in a new tab)",
       "Three(opens in a new tab)",
     ]);
     for (const item of items) {
@@ -131,25 +121,6 @@ describe("moreMenu", () => {
   });
 });
 
-describe("moreMenu actions", () => {
-  it("runs an action item and closes", () => {
-    const onSelect = vi.fn();
-    document.body.append(
-      moreMenu(POPUP_TEXT, [[{ label: "Do it", onSelect, icon: [] }]]),
-    );
-    const button = document.querySelector<HTMLButtonElement>("[aria-haspopup]");
-    button?.click();
-    const item = document.querySelector<HTMLButtonElement>("[role=menuitem]");
-    expect(item?.tagName).toBe("BUTTON");
-    expect(document.activeElement).toBe(item);
-    item?.click();
-    expect(onSelect).toHaveBeenCalledOnce();
-    expect(document.querySelector<HTMLElement>("[role=menu]")?.hidden).toBe(
-      true,
-    );
-  });
-});
-
 describe("moreMenu news", () => {
   it("has no dot by default", () => {
     const { button } = render();
@@ -157,16 +128,19 @@ describe("moreMenu news", () => {
     expect(button.hasAttribute("aria-describedby")).toBe(false);
   });
 
-  it("shows a dot on the button and says why", () => {
+  it("shows a dot on the button and on what's new, and says why", () => {
     document.body.append(
       moreMenu(
         POPUP_TEXT,
-        [[{ label: "One", href: "https://example.com/1", icon: [] }]],
+        [{ label: "One", href: "https://example.com/1", icon: [], news: true }],
         true,
       ),
     );
     const button = document.querySelector<HTMLButtonElement>("[aria-haspopup]");
     expect(button?.querySelector("[data-news-dot]")).not.toBeNull();
+    expect(
+      document.querySelector("[role=menuitem] [data-news-dot]"),
+    ).not.toBeNull();
     expect(button?.getAttribute("aria-label")).toBe("More");
     const id = button?.getAttribute("aria-describedby") ?? "";
     expect(document.getElementById(id)?.textContent).toBe(POPUP_TEXT.news);
@@ -176,7 +150,7 @@ describe("moreMenu news", () => {
     const onOpen = vi.fn();
     document.body.append(
       moreMenu(POPUP_TEXT, [
-        [{ label: "One", href: "https://example.com/1", icon: [], onOpen }],
+        { label: "One", href: "https://example.com/1", icon: [], onOpen },
       ]),
     );
     const link = document.querySelector("[role=menuitem]");

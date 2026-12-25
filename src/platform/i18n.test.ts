@@ -29,9 +29,7 @@ describe("t", () => {
   });
 
   it("fills in placeholders", () => {
-    expect(t("popup_marksOnSiteMany", ["3", "Claude"])).toBe(
-      "3 chats on Claude",
-    );
+    expect(t("popup_marksMany", "3")).toBe("3 chats");
   });
 });
 

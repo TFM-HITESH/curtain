@@ -23,7 +23,7 @@ const BUDGET: readonly (readonly [path: string, limit: number])[] = [
   ["background.js", 16 * KB],
   // The message files count here: each language adds about 15 kB.
   ["", 195 * KB],
-  ["media", 1600 * KB],
+  ["media", 2800 * KB],
 ];
 
 /** The size of a file, or of the files in a folder that `counts` picks. */

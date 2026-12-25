@@ -1,10 +1,11 @@
 import videoDark from "@/assets/welcome/guest-mode-dark.webm";
 import videoLight from "@/assets/welcome/guest-mode-light.webm";
-import menuDark from "@/assets/welcome/menu-dark.webp";
-import menuLight from "@/assets/welcome/menu-light.webp";
-import toolbarDark from "@/assets/welcome/toolbar-dark.webp";
-import toolbarLight from "@/assets/welcome/toolbar-light.webp";
+import menuDark from "@/assets/welcome/menu-dark.webm";
+import menuLight from "@/assets/welcome/menu-light.webm";
+import toolbarDark from "@/assets/welcome/toolbar-dark.webm";
+import toolbarLight from "@/assets/welcome/toolbar-light.webm";
 import type { ActionResult } from "@/platform";
+import { easeAway } from "../dom/ease-away";
 import { h } from "../dom/h";
 import { createPinDialog, type PinDialog } from "../pin/pin-dialog";
 import { ICONS, icon } from "../popup/parts";
@@ -12,7 +13,7 @@ import { PIN_TEXT, type WelcomeText } from "../strings";
 
 /**
  * The welcome page: four short steps, opened once after install and again
- * from Welcome tour. Guest mode works whether or not it's finished.
+ * from Tutorial. Guest mode works whether or not it's finished.
  *
  * 1. What Guest mode is, over a short video of it being turned on.
  * 2. How it works, in three points.
@@ -58,25 +59,40 @@ function point(
   );
 }
 
-/** Where the video shows Guest mode on, as a still for reduced motion. */
-const STILL_SECONDS = 7.5;
+interface Clips {
+  readonly light: string;
+  readonly dark: string;
+  /** What the video shows, for screen readers. */
+  readonly label: string;
+  /** The moment to stand still on, for reduced motion. */
+  readonly still: number;
+  /** Plays once and waits, for videos that take turns. */
+  readonly turn?: "first" | "waits";
+}
 
-function video(text: WelcomeText): HTMLElement {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function video(text: WelcomeText, { light, dark, label, still, turn }: Clips) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const plays = !reduced && turn !== "waits";
   // The stylesheet shows the one that matches the page's theme. Browsers hold
   // back a muted video that isn't on show, so only that one plays.
   const clips = (["light", "dark"] as const).map((theme) => {
     const clip = h("video", {
-      src: theme === "light" ? videoLight : videoDark,
+      src: theme === "light" ? light : dark,
       "data-logo": theme,
       "aria-hidden": "true",
-      autoplay: !still,
-      loop: true,
+      autoplay: plays,
+      loop: turn === undefined,
+      onPlay: () => {
+        show(false);
+      },
+      onPause: () => {
+        show(true);
+      },
       playsinline: true,
     });
     // The attribute only counts in parsed HTML, and autoplay needs it.
     clip.muted = true;
-    if (still) clip.currentTime = STILL_SECONDS;
+    if (reduced) clip.currentTime = still;
     return clip;
   });
   const toggle = h("button", {
@@ -90,7 +106,7 @@ function video(text: WelcomeText): HTMLElement {
       }
     },
   });
-  let paused = still;
+  let paused = !plays;
   function show(next: boolean) {
     paused = next;
     toggle.setAttribute("aria-label", paused ? text.play : text.pause);
@@ -99,12 +115,47 @@ function video(text: WelcomeText): HTMLElement {
   }
   const figure = h(
     "figure",
-    { "data-video": true, "aria-label": text.videoLabel },
+    { "data-video": true, "aria-label": label },
     clips,
     toggle,
   );
-  show(still);
+  show(!plays);
   return figure;
+}
+
+/** Plays videos one after the other, so only one moves at a time. */
+function inTurn(figures: readonly HTMLElement[]) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  figures.forEach((figure, index) => {
+    const others = figures.filter((other) => other !== figure);
+    const next = figures[(index + 1) % figures.length];
+    for (const clip of figure.querySelectorAll("video")) {
+      clip.addEventListener("play", () => {
+        for (const other of others)
+          for (const playing of other.querySelectorAll("video"))
+            playing.pause();
+      });
+      clip.addEventListener("ended", () => {
+        if (reduced) return;
+        for (const waiting of next?.querySelectorAll("video") ?? [])
+          waiting.play().catch(() => undefined);
+      });
+    }
+  });
+}
+
+/** Back, and the way on, side by side. */
+function actions(text: WelcomeText, back: () => void, on: HTMLElement) {
+  return h(
+    "div",
+    { "data-actions": true },
+    h(
+      "button",
+      { type: "button", "data-quiet": true, onClick: back },
+      text.back,
+    ),
+    on,
+  );
 }
 
 function stepIntro(text: WelcomeText, next: () => void): HTMLElement[] {
@@ -120,12 +171,21 @@ function stepIntro(text: WelcomeText, next: () => void): HTMLElement[] {
       { type: "button", "data-primary": true, onClick: next },
       text.getStarted,
     ),
-    video(text),
+    video(text, {
+      light: videoLight,
+      dark: videoDark,
+      label: text.videoLabel,
+      still: 7.5,
+    }),
     h("p", { "data-note": true }, text.comingSoon),
   ];
 }
 
-function stepHow(text: WelcomeText, next: () => void): HTMLElement[] {
+function stepHow(
+  text: WelcomeText,
+  back: () => void,
+  next: () => void,
+): HTMLElement[] {
   return [
     title(text.howTitle),
     h(
@@ -141,16 +201,21 @@ function stepHow(text: WelcomeText, next: () => void): HTMLElement[] {
       icon(ICONS.info),
       text.memoryNote,
     ),
-    h(
-      "button",
-      { type: "button", "data-primary": true, onClick: next },
-      text.continue,
+    actions(
+      text,
+      back,
+      h(
+        "button",
+        { type: "button", "data-primary": true, onClick: next },
+        text.continue,
+      ),
     ),
   ];
 }
 
 function stepPin(
   options: WelcomeOptions,
+  back: () => void,
   next: () => void,
   track: (dialog: PinDialog | null) => void,
 ): HTMLElement[] {
@@ -169,13 +234,13 @@ function stepPin(
   );
 
   /** There's a PIN: the step says so, and Skip becomes Continue. */
-  function settled(message: string) {
+  function settled(name: string, message: string) {
     area.remove();
     heading.setAttribute("role", "status");
     heading.setAttribute("data-saved", "");
     heading.replaceChildren(
       h("span", { "data-point-icon": true }, icon(ICONS.check, 22)),
-      title(text.pinSetTitle),
+      title(name),
       h("p", { "data-lead": true }, message),
     );
     skip.textContent = text.continue;
@@ -219,7 +284,7 @@ function stepPin(
           return;
         }
         track(null);
-        settled(text.pinSaved);
+        settled(text.pinSetTitle, text.pinSaved);
         skip.focus();
       },
     });
@@ -231,7 +296,7 @@ function stepPin(
   const step = [
     heading,
     area,
-    skip,
+    actions(text, back, skip),
     h(
       "p",
       { "data-note": true, "data-stored": true },
@@ -245,7 +310,7 @@ function stepPin(
     });
     return step;
   }
-  settled(text.pinAlreadySet);
+  settled(text.pinAlreadySetTitle, text.pinAlreadySet);
   return step.filter((part) => part !== area);
 }
 
@@ -253,31 +318,43 @@ function keys(shortcut: string): HTMLElement[] {
   return shortcut.split("+").map((key) => h("kbd", null, key.trim()));
 }
 
-/** A way to turn Guest mode on: a screenshot in each theme, and how. */
-function way(
-  light: string,
-  dark: string,
-  heading: string,
-  body: string,
-): HTMLElement {
+/** A way to turn Guest mode on: what it looks like, and how. */
+function way(media: HTMLElement, heading: string, body: string): HTMLElement {
   return h(
     "li",
     { "data-way": true },
-    h("img", { src: light, alt: "", "data-logo": "light" }),
-    h("img", { src: dark, alt: "", "data-logo": "dark" }),
+    h("div", { "data-media": true }, media),
     h("h2", { "data-point-title": true }, heading),
     h("p", { "data-point-text": true }, body),
   );
 }
 
-function stepFind({ text, shortcut, done }: WelcomeOptions): HTMLElement[] {
+function stepFind(
+  { text, shortcut, done }: WelcomeOptions,
+  back: () => void,
+): HTMLElement[] {
+  const toolbar = video(text, {
+    light: toolbarLight,
+    dark: toolbarDark,
+    label: text.toolbarVideoLabel,
+    still: 4.4,
+    turn: "first",
+  });
+  const menu = video(text, {
+    light: menuLight,
+    dark: menuDark,
+    label: text.menuVideoLabel,
+    still: 2.4,
+    turn: "waits",
+  });
+  inTurn([toolbar, menu]);
   const step: HTMLElement[] = [
     title(text.findTitle),
     h(
       "ul",
       { "data-ways": true },
-      way(toolbarLight, toolbarDark, text.toolbarTitle, text.toolbarText),
-      way(menuLight, menuDark, text.menuTitle, text.menuText),
+      way(toolbar, text.toolbarTitle, text.toolbarText),
+      way(menu, text.menuTitle, text.menuText),
     ),
   ];
   if (shortcut) {
@@ -285,18 +362,38 @@ function stepFind({ text, shortcut, done }: WelcomeOptions): HTMLElement[] {
     step.push(h("p", { "data-shortcut": true }, before, keys(shortcut), after));
   }
   step.push(
-    h(
-      "button",
-      { type: "button", "data-primary": true, onClick: done },
-      text.done,
+    actions(
+      text,
+      back,
+      h(
+        "button",
+        { type: "button", "data-primary": true, onClick: done },
+        text.done,
+      ),
     ),
+    h("p", { "data-note": true }, text.again),
   );
   return step;
 }
 
+/** The old step leaves quickly; the new one arrives a little slower. */
+const LEAVE_MS = 120;
+const ARRIVE_MS = 260;
+const SHIFT = 24;
+
+function slide(from: number, to: number): Keyframe[] {
+  const at = (x: number) => ({
+    opacity: x === 0 ? 1 : 0,
+    transform: `translateX(${String(x)}px)`,
+  });
+  return [at(from), at(to)];
+}
+
 export function renderWelcome(options: WelcomeOptions): HTMLElement {
   const { text } = options;
+  let pinSet = options.pinSet;
   let pin: PinDialog | null = null;
+  let current: WelcomeStep = options.start ?? 1;
   const label = h("span", { "data-step-label": true, "aria-hidden": "true" });
   const progress = h("div", {
     "data-progress": true,
@@ -306,52 +403,80 @@ export function renderWelcome(options: WelcomeOptions): HTMLElement {
     "aria-valuemax": 4,
   });
   const segments = [1, 2, 3, 4].map(() => h("span", { "data-segment": true }));
-  const content = h("main", {
-    "data-content": true,
-    "aria-labelledby": TITLE_ID,
-  });
 
   function contentOf(step: WelcomeStep): HTMLElement[] {
+    const to = (next: WelcomeStep) => () => {
+      go(next);
+    };
     switch (step) {
       case 1:
-        return stepIntro(text, () => {
-          go(2);
-        });
+        return stepIntro(text, to(2));
       case 2:
-        return stepHow(text, () => {
-          go(3);
-        });
+        return stepHow(text, to(1), to(3));
       case 3:
         return stepPin(
-          options,
-          () => {
-            go(4);
+          {
+            ...options,
+            pinSet,
+            setPin: async (value) => {
+              const result = await options.setPin(value);
+              // Coming back to this step says there's a PIN already.
+              if (result.ok) pinSet = true;
+              return result;
+            },
           },
+          to(2),
+          to(4),
           (dialog) => {
             pin = dialog;
           },
         );
       case 4:
-        return stepFind(options);
+        return stepFind(options, to(3));
     }
   }
 
-  function go(step: WelcomeStep) {
-    pin?.destroy();
-    pin = null;
+  function draw(step: WelcomeStep): HTMLElement {
     label.textContent = text.step(String(step));
     progress.setAttribute("aria-valuenow", String(step));
     progress.setAttribute("aria-valuetext", label.textContent);
     segments.forEach((segment, index) => {
       segment.toggleAttribute("data-on", index < step);
     });
-    content.setAttribute("data-step", String(step));
-    content.replaceChildren(...contentOf(step));
-    // Moving on reads the new step's title, then the PIN step focuses its boxes.
-    content.querySelector<HTMLElement>(`#${TITLE_ID}`)?.focus();
+    return h(
+      "main",
+      {
+        "data-content": true,
+        "data-step": String(step),
+        "aria-labelledby": TITLE_ID,
+      },
+      contentOf(step),
+    );
   }
 
-  const page = h(
+  function go(step: WelcomeStep) {
+    pin?.destroy();
+    pin = null;
+    const way = step > current ? 1 : -1;
+    current = step;
+    const old = content;
+    easeAway(old, slide(0, -SHIFT * way), LEAVE_MS, () => {
+      content = draw(step);
+      old.replaceWith(content);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!still && typeof content.animate === "function")
+        content.animate(slide(SHIFT * way, 0), {
+          duration: ARRIVE_MS,
+          easing: "cubic-bezier(0.2, 0, 0, 1)",
+        });
+      // Moving on reads the new step's title, then the PIN step focuses its boxes.
+      content.querySelector<HTMLElement>(`#${TITLE_ID}`)?.focus();
+    });
+  }
+
+  progress.append(label, ...segments);
+  let content = draw(current);
+  return h(
     "div",
     { "data-welcome": true },
     h(
@@ -362,8 +487,4 @@ export function renderWelcome(options: WelcomeOptions): HTMLElement {
     ),
     content,
   );
-  progress.append(label, ...segments);
-
-  go(options.start ?? 1);
-  return page;
 }
