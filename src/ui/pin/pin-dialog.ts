@@ -14,7 +14,7 @@ export const PIN_LENGTH = 4;
 
 export interface PinDialogOptions {
   readonly title: string;
-  readonly body: string;
+  readonly body?: string;
   readonly text: PinText;
   /** Checks the PIN and acts on it, for example by turning Guest mode off. */
   readonly submit: (pin: string) => Promise<ActionResult>;
@@ -113,7 +113,7 @@ export function createPinDialog({
       role: inline ? "group" : "dialog",
       "aria-modal": inline ? null : "true",
       "aria-labelledby": TITLE_ID,
-      "aria-describedby": BODY_ID,
+      "aria-describedby": body === undefined ? null : BODY_ID,
       "data-pin-dialog": true,
       "data-inline": inline,
       onKeydown: (event) => {
@@ -121,7 +121,7 @@ export function createPinDialog({
       },
     },
     heading,
-    h("p", { id: BODY_ID, "data-pin-body": true }, body),
+    body !== undefined && h("p", { id: BODY_ID, "data-pin-body": true }, body),
     digitRow,
     message,
     !inline && h("div", { "data-pin-actions": true }, cancel),
